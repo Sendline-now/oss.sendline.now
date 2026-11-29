@@ -45,3 +45,26 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The public responses after the deploy: robots.txt, the sitemap, every URL in it and the address variants, checked
+  # without following redirects. The report goes to the job summary and, as Markdown and CSV, to the run's artifacts;
+  # a failing rule fails the run, and GitHub mails whoever pushed.
+  live-check:
+    if: github.event_name != 'pull_request'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # GitHub Pages serves through a CDN that can hold the previous version for a moment after the deploy.
+      - run: sleep 60
+      - run: npm run live-check -- https://oss.sendline.now live-report
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-report
+          path: live-report.*

@@ -189,6 +189,40 @@ export const idsOf = (tokens) =>
     return html.flatMap((node) => [...node.content.matchAll(/<a\s[^>]*\b(?:id|name)="([^"]+)"/g)].map((m) => m[1]));
   });
 
+const prose = (inline) =>
+  inline.children
+    .map((child) => (child.type === 'text' || child.type === 'code_inline' ? child.content : /break$/.test(child.type) ? ' ' : ''))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const onlyLinkOrImage = (inline) => {
+  const children = inline.children.filter((child) => !/break$/.test(child.type));
+  const links = children.filter((child) => child.type === 'link_open').length;
+  return children.every((child) => child.type === 'image') || (links === 1 && children[0]?.type === 'link_open' && children.at(-1)?.type === 'link_close');
+};
+
+// What a search result shows under a page's title: the page's own opening prose, cut at a sentence when one ends in
+// time, at a word otherwise. A paragraph that is only a link or an image, such as "← back to the README", is skipped.
+// A page that opens with a list or a table and no prose has its list items read instead.
+export const summary = (tokens, max = 160) => {
+  const read = (hidden) => {
+    const said = [];
+    for (let i = 0; i < tokens.length && said.join(' ').length < 90; i++) {
+      if (tokens[i].type !== 'paragraph_open' || Boolean(tokens[i].hidden) !== hidden || onlyLinkOrImage(tokens[i + 1])) continue;
+      const text = prose(tokens[i + 1]);
+      if (text) said.push(text.replace(/:$/, '.').replace(/([^.!?…])$/, '$1.'));
+    }
+    return said.join(' ');
+  };
+  const text = read(false) || read(true);
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentence = cut.lastIndexOf('. ');
+  if (sentence >= max / 2) return cut.slice(0, sentence + 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–(-]+$/, '')}…`;
+};
+
 export const render = (tokens, env) => md.renderer.render(tokens, md.options, env);
 
 export function renderInline(inline, env = { resolve: (href) => href }) {

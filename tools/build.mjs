@@ -7,7 +7,8 @@ import * as pagefind from 'pagefind';
 
 import { libraries, site } from '../site.config.mjs';
 import { check } from './check.mjs';
-import { headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro } from './lib/docs.mjs';
+import { checkIndexing } from './check-indexing.mjs';
+import { headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro, summary } from './lib/docs.mjs';
 import { local, readFacts, sourceDir } from './lib/sources.mjs';
 import { hubPage, libraryPage, notFoundPage } from './lib/templates.mjs';
 
@@ -155,6 +156,15 @@ const legacyMap = (plan, overview) => {
   return map;
 };
 
+// A page's meta description: its own from site.config.mjs if it has one, otherwise its opening prose, named after its
+// library when the prose does not name it, so the same contributing text in two repositories reads as two pages.
+const describe = (lib, page) => {
+  if (!page.slug) return lib.description;
+  if (page.description) return page.description;
+  const text = summary(page.tokens);
+  return text.includes(lib.id) ? text : `${lib.id}: ${summary(page.tokens, 160 - lib.id.length - 2)}`;
+};
+
 // ---------- write ----------
 
 await rm(out, { recursive: true, force: true });
@@ -194,7 +204,7 @@ for (const plan of plans.values()) {
 
     const path = `/${lib.id}/${page.slug ? `${page.slug}/` : ''}`;
     urls.push(path);
-    await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, assets, legacy, mermaid: env.mermaid }));
+    await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, description: describe(lib, page), assets, legacy, mermaid: env.mermaid }));
   }
 
   for (const asset of plan.assets) {
@@ -231,9 +241,10 @@ await pagefind.close();
 // ---------- check ----------
 
 problems.push(...(await check(out)));
+problems.push(...(await checkIndexing(out)));
 
 if (problems.length) {
   console.error(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}:\n${problems.map((p) => `  ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`site/ written: ${urls.length} pages, every internal link resolves`);
+console.log(`site/ written: ${urls.length} pages, every internal link resolves and every page passes the indexing rules`);
