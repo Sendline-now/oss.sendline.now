@@ -69,8 +69,7 @@ library's `main` reaches the site on the next run of the Pages workflow (Actions
 
 `.github/workflows/pages.yml` builds on every push and pull request and deploys `main` to GitHub Pages. The repository's
 Pages source is **GitHub Actions** and its custom domain is `oss.sendline.now`, with a `CNAME` record for `oss` pointing
-at `sendline-now.github.io` and **Enforce HTTPS** on. `main` takes changes through pull requests, and the `build` job has
-to pass before one merges.
+at `sendline-now.github.io` and **Enforce HTTPS** on. `main` takes changes through pull requests.
 
 ## Indexing
 
