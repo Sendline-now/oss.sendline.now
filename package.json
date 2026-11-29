@@ -5,15 +5,18 @@
   "scripts": {
     "fetch": "node tools/fetch-sources.mjs",
     "build": "node tools/build.mjs",
-    "check": "node tools/check.mjs site",
+    "check": "node tools/check.mjs site && node tools/check-indexing.mjs site",
+    "live-check": "node tools/live-check.mjs",
     "serve": "node tools/serve.mjs site 4173",
     "brand": "node tools/brand.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
+    "fast-xml-parser": "5.11.2",
     "github-slugger": "2.0.0",
     "markdown-it": "15.0.3",
     "mermaid": "12.2.0",
+    "node-html-parser": "9.0.5",
     "pagefind": "1.5.2",
     "shiki": "4.5.0"
   }

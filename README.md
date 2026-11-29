@@ -69,7 +69,39 @@ library's `main` reaches the site on the next run of the Pages workflow (Actions
 
 `.github/workflows/pages.yml` builds on every push and pull request and deploys `main` to GitHub Pages. The repository's
 Pages source is **GitHub Actions** and its custom domain is `oss.sendline.now`, with a `CNAME` record for `oss` pointing
-at `sendline-now.github.io`.
+at `sendline-now.github.io` and **Enforce HTTPS** on. `main` takes changes through pull requests.
+
+## Indexing
+
+Every page is static HTML at `https://oss.sendline.now/<path>/`, and that one address is its canonical, its `og:url`,
+its sitemap entry and every internal link to it.
+
+- **Before a deploy.** `npm run build` ends with `tools/check-indexing.mjs`: robots.txt names the sitemap and allows
+  everything; the sitemap lists exactly the pages the build wrote, read from `site/` rather than from the sitemap code;
+  each page has `lang="en"`, one self canonical, a matching `og:url`, no `noindex`, one title and one description of
+  50–200 characters that no other page shares, the same in `og:title` and `og:description`, one `h1`, text in
+  `<main>`, and a path of plain links from the home page; no link points at an `index.html`; the 404 page is `noindex`.
+  Any failure fails the build, naming the URL, the rule, what was expected and what was found.
+- **After a deploy.** `npm run live-check` (the `live-check` job) asks the public site the same questions without
+  following redirects, adds the address variants below, and writes `live-report.md` and `live-report.csv`: the job
+  summary and the run's artifacts.
+- **Descriptions.** A page's meta description is its own opening prose, prefixed with the library's name when the
+  prose does not say it. A page whose opening says too little, or that matters most in search, has a `description` of
+  its own in `site.config.mjs`.
+- **lastmod.** Left out of the sitemap: a page is built from a section of a file at a tag, and nothing records when
+  that section last changed, so any date would be a guess.
+
+| Address | Answer |
+| --- | --- |
+| `http://…/<path>` | `301` to `https://…/<path>`, query kept |
+| `https://…/<lib>` | `301` to `https://…/<lib>/` |
+| `http://…/<lib>` | two `301`s, HTTPS first and then the slash; GitHub Pages does them one at a time |
+| `…/index.html`, `…/<lib>/index.html` | `200` with the canonical on the slash address: GitHub Pages cannot redirect them, and nothing links to them |
+| `…/?utm_source=…` | `200` with the canonical on the address without the query |
+| an unknown path | `404`, `noindex` |
+| `mongo4s.org`, `logging4s.org` | set at the registrar, outside this repository; the live check reports them without failing |
+
+Search Console and Bing Webmaster Tools are the site owner's: the sitemap is `https://oss.sendline.now/sitemap.xml`.
 
 ## Brand
 

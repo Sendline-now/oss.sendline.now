@@ -226,7 +226,7 @@ const pager = (lib, prev, next) => !prev && !next ? '' : `
       ${next ? `<a class="next" href="${pageUrl(lib, next.slug)}"><small>Next</small><b>${esc(next.label)} →</b></a>` : ''}
     </nav>`;
 
-export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, assets, legacy, mermaid }) => {
+export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, description, assets, legacy, mermaid }) => {
   const index = pages.indexOf(page);
   const path = pageUrl(lib, page.slug);
   const title = page.slug ? `${page.label} · ${lib.id}` : `${lib.id} — ${lib.what}`;
@@ -237,7 +237,7 @@ export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, asse
     ? [{ id: 'install', text: 'Install' }, ...(overview.glance ? [{ id: 'at-a-glance', text: 'At a glance' }] : []), ...toc, { id: 'where-next', text: 'Where next' }]
     : toc;
 
-  return `${head({ title: `${title} · ${site.title}`, description: page.slug ? `${page.label} — ${lib.description}` : lib.description, path, lib, assets, extra: redirect })}
+  return `${head({ title: `${title} · ${site.title}`, description, path, lib, assets, extra: redirect })}
 <body${mermaid ? ' data-mermaid' : ''}>
 ${symbols()}
 ${topbar(lib)}
