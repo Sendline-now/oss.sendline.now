@@ -30,7 +30,7 @@ export const libraries = [
     no: '01',
     what: 'MongoDB for Scala 3',
     repo: 'Sendline-now/mongo4s',
-    ref: 'v6.1.0',
+    ref: 'v6.2.0',
     description: 'Effect-agnostic MongoDB client and repository layer for Scala 3: any runtime, any BSON codec, AST-free by default.',
     versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: (v) => [['driver', v.mongo]],
@@ -119,7 +119,7 @@ export const libraries = [
     no: '02',
     what: 'Logging for Scala 3',
     repo: 'Sendline-now/logging4s',
-    ref: 'v7.0.1',
+    ref: 'v7.0.2',
     description: 'Structured logging for Scala 3: describe how a type renders once with Loggable, and log values directly.',
     versions: { scala: 'scalaLTS', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [],
@@ -172,7 +172,7 @@ export const libraries = [
     no: '03',
     what: 'Metrics for Scala 3',
     repo: 'Sendline-now/metrics4s',
-    ref: 'v1.0.0',
+    ref: 'v1.0.1',
     description: 'Typed, effect-agnostic metrics for Scala 3 on the native Prometheus Java client: a badly named metric is a compile error.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: (v) => [['Prometheus client', v.prometheus]],
@@ -224,7 +224,7 @@ export const libraries = [
     no: '04',
     what: 'OAuth for Scala 3',
     repo: 'Sendline-now/oauth4s',
-    ref: 'v0.1.1',
+    ref: 'v1.0.0',
     description: 'OAuth 2.0 / 2.1 and OpenID Connect client for Scala 3, with Google, Microsoft, Apple and five more providers ready to use.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [],
@@ -283,10 +283,11 @@ export const hub = {
     // / oauth4s "`core` depends on nothing"
     ['Cores depend on nothing', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
-    // .github/workflows/ci.yml in all four runs mimaReportBinaryIssues, and oauth4s build.sbt has binaryCompatibleWith =
-    // Set.empty at 0.1.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs,
-    // oauth4s CONTRIBUTING.md "DocsItSpec fails on a block that matches no example"
-    ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI, oauth4s from its second release on. mongo4s, metrics4s and oauth4s also check the code in their docs against the code itself.'],
+    // .github/workflows/ci.yml in all four runs mimaReportBinaryIssues; oauth4s CHANGELOG.md 1.0.0 "The first stable
+    // release. From here on MiMa holds every module but oauth4s-kyo", its build.sbt binaryCompatibleWith = Set.empty at
+    // 1.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs, oauth4s
+    // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example"
+    ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI, oauth4s from 1.0.0, its first stable release, on. mongo4s, metrics4s and oauth4s also check the code in their docs against the code itself.'],
   ],
   together: {
     // metrics4s README, Integrations: MongoMetrics(...).register[IO], listeners.applyTo(MongoClientSettings.builder()),
