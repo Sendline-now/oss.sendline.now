@@ -55,6 +55,11 @@ that points nowhere, or a release tag whose `build.sbt` says a different version
   list of section links becomes the sidebar. The rest of the intro is "At a glance".
 - **Search.** [Pagefind](https://pagefind.app), indexed at build time, filtered to the current library by default.
 - **Diagrams.** mermaid blocks render in the browser, loaded only on pages that have one, in the theme's colours.
+- **Look.** sendline.now's design: its color tokens (light and dark, following the reader's system until they pick
+  one), IBM Plex Sans, Sans Condensed and Mono, square corners and 1px rules. Each library wears its own hue as the
+  accent on its pages; the hub wears the house orange. The header carries the horizontal lockup and the hub's tab the
+  favicon, both from sendline.now's `brand-kit/` (`brand/sendline/`; the lockups are the kit's full-dark and full-light
+  masters cut to their content and scaled to 56 px high, the icons are the kit's files as they are).
 
 ## Releasing a library's docs
 
