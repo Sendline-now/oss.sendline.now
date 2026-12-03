@@ -12,7 +12,7 @@
     String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const isDark = () =>
-    root.dataset.theme ? root.dataset.theme === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches;
+    root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 
   // ---------- theme ----------
 
@@ -40,7 +40,7 @@
     });
   });
 
-  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (!root.dataset.theme) themeListeners.forEach((listener) => listener());
   });
 
@@ -135,22 +135,22 @@
         startOnLoad: false,
         securityLevel: 'strict',
         theme: 'base',
-        fontFamily: token('--font-ui'),
+        fontFamily: token('--f-body'),
         themeVariables: {
           darkMode: isDark(),
-          fontFamily: token('--font-ui'),
+          fontFamily: token('--f-body'),
           fontSize: '14px',
-          background: token('--card'),
-          primaryColor: token('--raised'),
-          primaryTextColor: token('--ink'),
-          primaryBorderColor: token('--line-strong'),
-          secondaryColor: token('--card'),
-          tertiaryColor: token('--card'),
-          lineColor: token('--ink-dim'),
-          textColor: token('--ink'),
-          clusterBkg: token('--code'),
-          clusterBorder: token('--section'),
-          edgeLabelBackground: token('--card'),
+          background: token('--panel'),
+          primaryColor: token('--panel'),
+          primaryTextColor: token('--tx'),
+          primaryBorderColor: token('--line-2'),
+          secondaryColor: token('--panel-2'),
+          tertiaryColor: token('--panel'),
+          lineColor: token('--tx-3'),
+          textColor: token('--tx'),
+          clusterBkg: token('--panel-2'),
+          clusterBorder: token('--acc-bar'),
+          edgeLabelBackground: token('--panel'),
         },
       });
       diagrams.forEach((diagram) => {

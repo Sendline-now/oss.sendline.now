@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Sendline open source">
+  <!-- The tab icon of oss.sendline.now: the slanted orange bar the sendline.now header types before its name, on the
+       dark ground. Not the logo: brand-kit/ is not cleared for public use yet. -->
+  <rect width="32" height="32" fill="#0c0f12"/>
+  <path fill="#ff5f2e" d="M14 6h8l-5 20H9z"/>
+</svg>

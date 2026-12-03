@@ -1,6 +1,6 @@
 import { hub, libraries, runtimes, site } from '../../site.config.mjs';
 import { esc, highlight } from './docs.mjs';
-import { marks, patch, rim, sendline } from './marks.mjs';
+import { marks, patch, rim } from './marks.mjs';
 
 const wordmark = (id) => id.replace(/4s$/, '<b>4s</b>');
 const pageUrl = (lib, slug) => `/${lib.id}/${slug ? `${slug}/` : ''}`;
@@ -17,11 +17,10 @@ const symbols = () => {
   const library = Object.entries(marks).map(([id, mark]) => `
     <symbol id="m-${id}" viewBox="0 0 120 120"><path style="fill:var(--m-patch,${mark.colour})" d="${patch}"/><path style="fill:none;stroke:var(--m-ink,${mark.ink});stroke-width:4;opacity:var(--m-rim,.85)" d="${rim}"/><g style="${stroke(mark.ink, 10)}">${paths(mark.glyph)}</g></symbol>
     <symbol id="m-${id}-small" viewBox="0 0 120 120"><path style="fill:var(--m-patch,${mark.colour})" d="${patch}"/><g style="${stroke(mark.ink, mark.smallStroke)}">${paths(mark.small)}</g></symbol>`);
-  const [cx, cy, r] = sendline.start;
 
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="m-sendline" viewBox="0 0 120 120"><path style="fill:var(--house)" d="${patch}"/><path style="fill:none;stroke:#fff;stroke-width:4;opacity:.85" d="${rim}"/><path style="fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round" d="${sendline.route}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/><path fill="#fff" d="${sendline.arrow}"/></symbol>${library.join('')}
+${library.join('')}
     <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
     <symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></g></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></symbol>
@@ -42,8 +41,9 @@ const head = ({ title, description, path, lib, assets, extra = '' }) => `<!DOCTY
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}"/>
   <link rel="canonical" href="${site.url}${path}"/>
-  <meta name="theme-color" content="#0c0d0f"/>
-  <link rel="icon" href="/brand/${lib ? lib.id : 'sendline'}-favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#11151a" media="(prefers-color-scheme: dark)"/>
+  <link rel="icon" href="/brand/${lib ? `${lib.id}-favicon` : 'oss-favicon'}.svg" type="image/svg+xml"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="${esc(site.title)}"/>
   <meta property="og:title" content="${esc(title)}"/>
@@ -54,7 +54,8 @@ const head = ({ title, description, path, lib, assets, extra = '' }) => `<!DOCTY
   <meta property="og:image:height" content="640"/>
   <meta name="twitter:card" content="summary_large_image"/>` : ''}
   <script>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t } catch {}</script>${extra}
-  <link rel="preload" href="/assets/fonts/roboto-flex-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="stylesheet" href="/assets/site.css?v=${assets.css}"/>
 </head>`;
 
@@ -64,16 +65,12 @@ const topbar = (lib) => `
     <button class="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open navigation" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>` : ''}
-    <a class="brand" href="/">
-      <svg class="mark" width="26" height="26" aria-hidden="true"><use href="#m-sendline"/></svg>
-      <span class="brand-name">SENDLINE</span>
-      <span class="brand-sub">open source</span>
-    </a>
+    <a class="brand" href="/" aria-label="sendline oss, home"><i aria-hidden="true"></i><span class="brand-name">sendline</span><span class="brand-sub">oss</span></a>
     <nav class="libs" aria-label="Libraries">
-      ${libraries.map((l) => `<a href="/${l.id}/"${l.id === lib?.id ? ' aria-current="page"' : ''} style="--fill:var(--${l.id})">${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
+      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
     </nav>
     <div class="topbar-tools">
-      <button class="search" type="button" data-search-open><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><span>Search ${lib ? lib.id : 'all docs'}</span><kbd>/</kbd></button>
+      <button class="search" type="button" data-search-open aria-label="Search ${lib ? lib.id : 'all docs'}"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><span>Search ${lib ? lib.id : 'all docs'}</span><kbd>/</kbd></button>
       <a class="icon-btn" href="https://github.com/${lib ? lib.repo : site.org}" aria-label="${lib ? lib.id : 'Sendline'} on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></button>
     </div>
@@ -96,7 +93,7 @@ const footer = (lib, facts) => `
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="/"><svg class="mark" width="26" height="26" aria-hidden="true"><use href="#m-sendline"/></svg><span class="brand-name">SENDLINE</span></a>
+      <a class="brand" href="/" aria-label="sendline oss, home"><i aria-hidden="true"></i><span class="brand-name">sendline</span><span class="brand-sub">oss</span></a>
       <p>Effect-agnostic Scala 3 libraries, published under the Apache License 2.0.</p>
     </div>
     <div>
@@ -152,7 +149,7 @@ const sidebar = (lib, facts, current) => {
   return `
   <aside class="sidebar" aria-label="${lib.id} documentation">
     <nav class="mobile-libs" aria-label="Libraries">
-      ${libraries.map((l) => `<a href="/${l.id}/"${l.id === lib.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true })}${l.id}</a>`).join('\n      ')}
+      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}"${l.id === lib.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true })}${l.id}</a>`).join('\n      ')}
     </nav>
 
     <a class="side-lib" href="/${lib.id}/">
@@ -284,11 +281,11 @@ ${tail(lib, assets)}`;
 // ---------- hub ----------
 
 const lane = (lib, facts) => `
-    <article class="lane" style="--fill:var(--${lib.id});--fill-ink:var(--${lib.id}-ink)">
+    <article class="lane" data-lib="${lib.id}">
       <div class="lane-plate">
         <span class="no">${lib.no} · ${esc(facts.organization)}</span>
-        ${mark(lib.id, { style: '--m-patch:var(--fill-ink);--m-ink:var(--fill);--m-rim:.6' })}
-        <div class="wordmark">${lib.id}</div>
+        ${mark(lib.id)}
+        <div class="wordmark">${wordmark(lib.id)}</div>
         <div class="what">${esc(lib.what)}</div>
       </div>
       <div class="lane-body">
@@ -389,7 +386,7 @@ ${matrix(all)}
           ${mark('mongo4s')}
         </div>
         <span class="eyebrow">Better together</span>
-        <h2 style="margin-top:.5rem">${esc(hub.together.title)}</h2>
+        <h2 style="margin-top:4px">${esc(hub.together.title)}</h2>
         <p class="dim">${hub.together.text}</p>
         <p class="dim">${hub.together.series.map((series) => `<code>${esc(series)}</code>`).join(', ')}</p>
         <p><a href="/metrics4s/integrations/">metrics4s integrations →</a></p>
@@ -418,7 +415,7 @@ ${topbar(null)}
       own page:</p>
   </section>
   <section class="gate-mini">
-    ${libraries.map((lib) => `<a class="next-card" href="/${lib.id}/" style="--section:var(--${lib.id})"><b>${lib.id}</b><span>${esc(lib.what)}</span></a>`).join('\n    ')}
+    ${libraries.map((lib) => `<a class="next-card" href="/${lib.id}/" data-lib="${lib.id}"><b>${lib.id}</b><span>${esc(lib.what)}</span></a>`).join('\n    ')}
   </section>
 </main>
 ${footer(null, null)}
