@@ -178,7 +178,7 @@ const hash = async (path) => createHash('sha256').update(await readFile(path)).d
 const assets = { css: await hash('theme/site.css'), js: await hash('theme/site.js') };
 
 await mkdir(join(out, 'brand'), { recursive: true });
-await copyFile('brand/oss-favicon.svg', join(out, 'brand/oss-favicon.svg'));
+await cp('brand/sendline', join(out, 'brand/sendline'), { recursive: true });
 
 const urls = ['/'];
 

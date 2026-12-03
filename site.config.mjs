@@ -51,7 +51,13 @@ export const libraries = [
         pages: [
           { slug: 'core-concepts', file: 'README.md', section: 'Core concepts', blurb: 'Fields, filters, updates, queries, sessions, aggregation, change streams' },
           { slug: 'bson-codecs', file: 'README.md', section: 'BSON codecs', blurb: 'bson-direct, the bridges, and the driver’s registry' },
-          { slug: 'repositories', file: 'README.md', section: 'Repositories', blurb: 'BaseMongoRepository, pages and counters' },
+          {
+            slug: 'repositories',
+            file: 'README.md',
+            section: 'Repositories',
+            blurb: 'BaseMongoRepository, counters, leases, and an in-memory fake for tests',
+            sub: [['Counters', 'counters'], ['Leases', 'leases'], ['Testing without a server', 'testing-without-a-server']],
+          },
           { slug: 'runtime-backends', file: 'README.md', section: 'Runtime backends', blurb: 'cats-effect, ZIO, Kyo and rapid, and the bridge between them and the driver' },
           { slug: 'modules', file: 'README.md', section: 'Modules', blurb: 'Every artifact, and what each one promises' },
         ],

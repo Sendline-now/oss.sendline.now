@@ -43,7 +43,9 @@ const head = ({ title, description, path, lib, assets, extra = '' }) => `<!DOCTY
   <link rel="canonical" href="${site.url}${path}"/>
   <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)"/>
   <meta name="theme-color" content="#11151a" media="(prefers-color-scheme: dark)"/>
-  <link rel="icon" href="/brand/${lib ? `${lib.id}-favicon` : 'oss-favicon'}.svg" type="image/svg+xml"/>
+${lib ? `  <link rel="icon" href="/brand/${lib.id}-favicon.svg" type="image/svg+xml"/>` : `  <link rel="icon" href="/brand/sendline/favicon.ico" sizes="16x16 32x32 48x48"/>
+  <link rel="icon" href="/brand/sendline/favicon-32.png" type="image/png" sizes="32x32"/>`}
+  <link rel="apple-touch-icon" href="/brand/sendline/apple-touch-icon-180.png"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="${esc(site.title)}"/>
   <meta property="og:title" content="${esc(title)}"/>
@@ -65,7 +67,7 @@ const topbar = (lib) => `
     <button class="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open navigation" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>` : ''}
-    <a class="brand" href="/" aria-label="sendline oss, home"><i aria-hidden="true"></i><span class="brand-name">sendline</span><span class="brand-sub">oss</span></a>
+    <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/sendline-lockup-dark.png" width="138" height="28" alt=""/><img class="lockup art-light" src="/brand/sendline/sendline-lockup-light.png" width="138" height="28" alt=""/><span class="brand-sub">oss</span></a>
     <nav class="libs" aria-label="Libraries">
       ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
     </nav>
@@ -93,7 +95,7 @@ const footer = (lib, facts) => `
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="/" aria-label="sendline oss, home"><i aria-hidden="true"></i><span class="brand-name">sendline</span><span class="brand-sub">oss</span></a>
+      <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/sendline-lockup-dark.png" width="138" height="28" alt=""/><img class="lockup art-light" src="/brand/sendline/sendline-lockup-light.png" width="138" height="28" alt=""/><span class="brand-sub">oss</span></a>
       <p>Effect-agnostic Scala 3 libraries, published under the Apache License 2.0.</p>
     </div>
     <div>
@@ -123,8 +125,9 @@ const tail = (lib, assets) => `${searchDialog(lib)}
 
 // ---------- library pages ----------
 
-const navLink = (href, label, { current = false, external = false } = {}) =>
-  `<li><a${external ? ' class="ext"' : ''} href="${href}"${current ? ' aria-current="page"' : ''}>${label}</a></li>`;
+// A page can list a few of its sections under its own link, where a reader looks for a feature by name.
+const navLink = (href, label, { current = false, external = false, sub = null } = {}) =>
+  `<li><a${external ? ' class="ext"' : ''} href="${href}"${current ? ' aria-current="page"' : ''}>${label}</a>${sub?.length ? `<ul class="sub">${sub.map(([to, text]) => `<li><a href="${to}">${esc(text)}</a></li>`).join('')}</ul>` : ''}</li>`;
 
 const sidebar = (lib, facts, current) => {
   const extra = {
@@ -140,7 +143,7 @@ const sidebar = (lib, facts, current) => {
       <ul>
         ${[
           ...(group.title === 'Project' ? extra.Project : []),
-          ...group.pages.map((page) => navLink(pageUrl(lib, page.slug), esc(page.label), { current: page === current })),
+          ...group.pages.map((page) => navLink(pageUrl(lib, page.slug), esc(page.label), { current: page === current, sub: page.sub?.map(([label, id]) => [`${pageUrl(lib, page.slug)}#${id}`, label]) })),
           ...(group.title === 'Reference' ? extra.Reference : []),
         ].join('\n        ')}
       </ul>
