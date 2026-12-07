@@ -285,6 +285,8 @@ export const libraries = [
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
   lead: 'Four Scala 3 libraries — a MongoDB client, structured logging, typed metrics and an OAuth 2.0 / OpenID Connect client — built the same way: <strong>no core module depends on an effect system</strong>, and cats-effect, ZIO, Kyo or rapid plug in through a <code>given</code> import. Apache 2.0, on Maven Central.',
+  // Companies that run the libraries in production, as each library's README lists them under Adopters.
+  adopters: [{ name: 'Sendline', url: 'https://sendline.now', libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'] }],
   principles: [
     // each library's README, first paragraph: "core depends on neither" / "no dependency on any of them" / "depends on nothing"
     // / oauth4s "`core` depends on nothing"

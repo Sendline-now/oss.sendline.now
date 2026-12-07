@@ -270,7 +270,7 @@ ${pager(lib, pages[index - 1], pages[index + 1])}
       ${fullToc.map((entry) => `<li><a href="#${esc(entry.id)}">${esc(entry.text)}</a></li>`).join('\n      ')}
     </ul>` : ''}
     <div class="toc-extra">
-      <a href="https://github.com/${lib.repo}">GitHub ↗</a>
+      <a class="star" href="https://github.com/${lib.repo}">★ Star on GitHub ↗</a>
       ${pages.some((p) => p.slug === 'changelog') ? `<a href="/${lib.id}/changelog/">Changelog</a>` : ''}
       <a href="https://github.com/${lib.repo}/issues">Report an issue ↗</a>
     </div>
@@ -299,7 +299,7 @@ const lane = (lib, facts) => `
         </ul>
         <div class="runtimes">${runtimes.map((runtime) => `<span>${runtime.label}</span>`).join('')}</div>
         <p class="lane-install"><span class="s">"${esc(facts.organization)}"</span> %% <span class="s">"${lib.install.runtime.replace('{rt}', 'cats')}"</span> % <span class="s">"${esc(facts.version)}"</span></p>
-        <div class="lane-links"><a class="go" href="/${lib.id}/">Docs →</a><a href="https://github.com/${lib.repo}">GitHub</a><a href="/${lib.id}/${lib.lane.third.slug}/">${lib.lane.third.title}</a></div>
+        <div class="lane-links"><a class="go" href="/${lib.id}/">Docs →</a><a href="https://github.com/${lib.repo}" aria-label="Star ${lib.id} on GitHub">★ Star</a><a href="/${lib.id}/${lib.lane.third.slug}/">${lib.lane.third.title}</a></div>
       </div>
     </article>`;
 
@@ -378,6 +378,20 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
       <p>Read from each library’s own build, so this table moves when a release does.</p>
     </div>
 ${matrix(all)}
+  </section>
+
+  <section class="band" id="adopters">
+    <div class="band-head">
+      <div>
+        <span class="eyebrow">Adopters</span>
+        <h2>Who runs them</h2>
+      </div>
+      <p>Running one of these libraries in production? Open a pull request adding your company to the Adopters section of
+        its README, and we add it here as well.</p>
+    </div>
+    <ul class="adopters">
+      ${hub.adopters.map((adopter) => `<li><a href="${adopter.url}"><b>${esc(adopter.name)}</b><span>${adopter.libraries.join(' · ')}</span></a></li>`).join('\n      ')}
+    </ul>
   </section>
 
   <section class="band" id="together">
