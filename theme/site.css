@@ -593,6 +593,12 @@ td .lib:hover { color: var(--acc-tx); }
 td .lib .mark { width: 20px; height: 20px; }
 .note { color: var(--tx-3); font-size: 13px; }
 
+.adopters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.adopters a { display: block; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--tx); }
+.adopters a:hover { background: var(--panel-2); border-color: var(--line-2); }
+.adopters b { display: block; font: 600 18px/1.25 var(--f-cond); margin-bottom: 4px; }
+.adopters span { color: var(--tx-3); font-size: 14px; }
+
 .together { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
 .together h2 { text-transform: uppercase; letter-spacing: .03em; }
 .together-pair { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -706,6 +712,7 @@ td .lib .mark { width: 20px; height: 20px; }
 .toc-extra { margin-top: 24px; display: grid; }
 .toc-extra a { display: flex; align-items: center; min-height: 36px; color: var(--tx-2); }
 .toc-extra a:hover { color: var(--tx); }
+.toc-extra a.star { color: var(--tx); font-weight: 600; }
 
 /* ---------- prose: what each library's markdown renders to ----------
 
