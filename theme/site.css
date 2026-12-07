@@ -593,11 +593,29 @@ td .lib:hover { color: var(--acc-tx); }
 td .lib .mark { width: 20px; height: 20px; }
 .note { color: var(--tx-3); font-size: 13px; }
 
-.adopters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.adopters a { display: block; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--tx); }
-.adopters a:hover { background: var(--panel-2); border-color: var(--line-2); }
-.adopters b { display: block; font: 600 18px/1.25 var(--f-cond); margin-bottom: 4px; }
-.adopters span { color: var(--tx-3); font-size: 14px; }
+/* Adopters: small cards, so a long list stays a grid of three or four a row. */
+.adopters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.adopter { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 12px 14px; align-items: start; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); }
+.adopter:hover { border-color: var(--line-2); }
+.adopter-logo { width: 40px; height: 40px; object-fit: contain; }
+.adopter-initial { display: grid; place-items: center; background: var(--panel-3); color: var(--tx-2); font: 700 20px/1 var(--f-cond); }
+.adopter-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.adopter-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; color: var(--tx); font: 700 19px/1.2 var(--f-cond); letter-spacing: .01em; }
+.adopter-name span { color: var(--tx-3); font: 400 13px/1.2 var(--f-mono); letter-spacing: 0; }
+.adopter-name:hover span { color: var(--tx-2); }
+.adopter p { margin: 0; color: var(--tx-2); font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adopter-libs { grid-column: 1 / -1; list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px; }
+.adopter-libs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 5px;
+  border: 1px solid var(--line-2);
+  color: var(--tx-2);
+  font: 600 13px/1.4 var(--f-cond);
+  letter-spacing: .02em;
+}
+.adopter-libs a:hover { color: var(--tx); border-color: var(--acc-bar); background: var(--panel-2); }
 
 .together { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
 .together h2 { text-transform: uppercase; letter-spacing: .03em; }

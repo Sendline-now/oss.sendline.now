@@ -283,6 +283,24 @@ ${tail(lib, assets)}`;
 
 // ---------- hub ----------
 
+// One adopter: its logo, who it is, and a tag per library it runs, each in that library's accent and linking to it.
+const adopterLogo = (adopter) => {
+  const img = (src, className) => `<img class="adopter-logo${className}" src="${src}" width="40" height="40" alt="" loading="lazy"/>`;
+  if (!adopter.logo) return `<span class="adopter-logo adopter-initial" aria-hidden="true">${esc(adopter.name.slice(0, 1))}</span>`;
+  return typeof adopter.logo === 'string' ? img(adopter.logo, '') : img(adopter.logo.dark, ' art-dark') + img(adopter.logo.light, ' art-light');
+};
+
+const adopterCard = (adopter) => `<li class="adopter">
+        ${adopterLogo(adopter)}
+        <div class="adopter-main">
+          <a class="adopter-name" href="${adopter.url}">${esc(adopter.name)}<span>${esc(new URL(adopter.url).host)} ↗</span></a>
+          <p>${esc(adopter.about)}</p>
+        </div>
+        <ul class="adopter-libs" aria-label="Libraries ${esc(adopter.name)} uses">
+          ${adopter.libraries.map((id) => `<li><a href="/${id}/" data-lib="${id}">${mark(id, { small: true, size: 14 })}${id}</a></li>`).join('')}
+        </ul>
+      </li>`;
+
 const lane = (lib, facts) => `
     <article class="lane" data-lib="${lib.id}">
       <div class="lane-plate">
@@ -390,7 +408,7 @@ ${matrix(all)}
         its README, and we add it here as well.</p>
     </div>
     <ul class="adopters">
-      ${hub.adopters.map((adopter) => `<li><a href="${adopter.url}"><b>${esc(adopter.name)}</b><span>${adopter.libraries.join(' · ')}</span></a></li>`).join('\n      ')}
+      ${hub.adopters.map(adopterCard).join('\n      ')}
     </ul>
   </section>
 
