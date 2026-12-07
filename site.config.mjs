@@ -157,6 +157,13 @@ export const libraries = [
           { slug: 'benchmarks', file: 'README.md', section: 'Benchmarks' },
           { slug: 'migration', file: 'README.md', section: 'Migration', description: 'How to move logging4s up a version. From 6.1 to 7.0 only the organization changes, to now.sendline, and org.logging4s 7.0.0 relocates there.' },
           { slug: 'design', file: 'README.md', section: 'Design notes' },
+          {
+            slug: 'how-it-compares',
+            file: 'README.md',
+            sections: ['How it compares', 'Adopters'],
+            title: 'How it compares',
+            description: 'logging4s next to log4cats, zio-logging, scribe and scala-logging, and the companies that run it in production.',
+          },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every logging4s release, newest first: what was added, changed and fixed, and what each one asks of the code that uses it.' },
         ],
       },
