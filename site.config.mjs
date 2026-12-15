@@ -193,7 +193,7 @@ export const libraries = [
     no: '03',
     what: 'Metrics for Scala 3',
     repo: 'Sendline-now/metrics4s',
-    ref: 'v2.0.0',
+    ref: 'v2.1.0',
     description: 'Typed, effect-agnostic metrics for Scala 3 on the native Prometheus Java client: a badly named metric is a compile error.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: (v) => [['Prometheus client', v.prometheus]],
@@ -331,7 +331,7 @@ export const hub = {
     ['Cores depend on nothing', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
     // .github/workflows/ci.yml in all four runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
-    // 7.1.0 and logging4s 7.1.0, the 1.x releases in metrics4s 2.0.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs, oauth4s
+    // 7.1.0 and logging4s 7.1.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example"
     ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI; oauth4s starts a new baseline at 2.0.0, a major release. mongo4s, metrics4s and oauth4s also check the code in their docs against the code itself.'],
   ],
