@@ -14,6 +14,7 @@ const types = {
   '.woff2': 'font/woff2',
   '.json': 'application/json',
   '.xml': 'application/xml',
+  '.scala': 'text/plain; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 };
 

@@ -7,6 +7,8 @@
     "build": "node tools/build.mjs",
     "check": "node tools/check.mjs site && node tools/check-indexing.mjs site",
     "live-check": "node tools/live-check.mjs",
+    "test": "node --test tools/site.test.mjs",
+    "check:examples": "node tools/check-examples.mjs",
     "serve": "node tools/serve.mjs site 4173",
     "brand": "node tools/brand.mjs"
   },

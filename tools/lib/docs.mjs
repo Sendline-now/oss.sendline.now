@@ -33,7 +33,7 @@ md.renderer.rules.fence = (tokens, idx, options, env) => {
   const lang = token.info.trim().split(/\s+/)[0];
   if (lang === 'mermaid') {
     env.mermaid = true;
-    return `<figure class="diagram"><pre class="mermaid">${esc(token.content)}</pre></figure>\n`;
+    return `<figure class="diagram" data-pagefind-ignore><pre class="mermaid">${esc(token.content)}</pre></figure>\n`;
   }
   return codeBlock(token.content, lang, lang || null);
 };

@@ -1,3 +1,5 @@
+import { buildFiles, dependencies, installation } from './dependencies.js';
+
 (() => {
   const root = document.documentElement;
 
@@ -44,59 +46,173 @@
     if (!root.dataset.theme) themeListeners.forEach((listener) => listener());
   });
 
-  // ---------- runtime tabs: one choice, remembered across pages and libraries ----------
+  // ---------- runtime and installation ----------
 
-  const runtimes = ['cats', 'zio', 'kyo', 'rapid'];
+  const builder = document.querySelector('[data-builder]');
+  const config = builder && JSON.parse(builder.dataset.builder);
+  const runtimes = [...new Set([...document.querySelectorAll('[data-runtime-tab]')].map((tab) => tab.dataset.runtimeTab))];
+  let runtime = 'cats';
 
-  const selectRuntime = (runtime) => {
+  function updateBuild() {
+    if (!builder) return;
+    const selected = [...builder.querySelectorAll('input:checked')].map((input) => input.value);
+    const libs = config.libs.filter((lib) => selected.includes(lib.id));
+    const backend = builder.querySelector('[name=backend]');
+    const tool = builder.querySelector('[name=tool]').value;
+    const output = builder.querySelector('.outputs');
+    const status = builder.querySelector('[role=status]');
+    backend.disabled = !selected.includes('logging4s');
+    output.hidden = !libs.length;
+    if (!libs.length) {
+      status.textContent = 'Choose at least one library.';
+      return;
+    }
+    const choice = config.runtimes.find((r) => r.id === runtime);
+    const { modules, imports, jdk } = installation(libs, choice, backend.value);
+    const [build, scala] = output.querySelectorAll('pre code');
+    build.textContent = dependencies(modules, tool);
+    scala.textContent = imports;
+    output.querySelector('.code-lang').textContent = buildFiles[tool];
+    status.textContent = `Scala ${libs[0].scala} · JDK ${jdk}+ · ${modules.length} module${modules.length === 1 ? '' : 's'}`;
+  }
+
+  const selectRuntime = (id) => {
+    runtime = runtimes.includes(id) ? id : 'cats';
     document.querySelectorAll('[data-runtime-tab]').forEach((tab) => {
-      tab.setAttribute('aria-selected', String(tab.dataset.runtimeTab === runtime));
+      tab.setAttribute('aria-pressed', String(tab.dataset.runtimeTab === runtime));
+    });
+    document.querySelectorAll('.starter').forEach((starter) => {
+      const current = starter.querySelector('[data-runtime-panel]:not([hidden]) .source-code');
+      const next = starter.querySelector(`[data-runtime-panel="${runtime}"] .source-code`);
+      if (next && current) next.open = current.open;
     });
     document.querySelectorAll('[data-runtime-panel]').forEach((panel) => {
       panel.hidden = panel.dataset.runtimePanel !== runtime;
     });
+    updateBuild();
   };
 
+  builder?.addEventListener('change', updateBuild);
   document.querySelectorAll('[data-runtime-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
-      selectRuntime(tab.dataset.runtimeTab);
       store('runtime', tab.dataset.runtimeTab);
+      selectRuntime(tab.dataset.runtimeTab);
     });
   });
+  selectRuntime(stored('runtime'));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) selectRuntime(stored('runtime')); });
+  window.addEventListener('storage', (e) => { if (e.key === 'runtime') selectRuntime(e.newValue); });
 
-  const remembered = stored('runtime');
-  selectRuntime(runtimes.includes(remembered) ? remembered : 'cats');
-
-  // ---------- copy ----------
-
-  document.querySelectorAll('.code').forEach((block) => {
-    const button = block.querySelector('.copy') ?? block.appendChild(Object.assign(document.createElement('button'), {
-      type: 'button',
-      className: 'copy',
-      textContent: 'Copy',
-    }));
-
+  document.querySelectorAll('[data-snippet]').forEach((button) => {
+    const sample = button.closest('.sample');
     button.addEventListener('click', () => {
-      const visible = [...block.querySelectorAll('pre')].find((pre) => !pre.closest('[hidden]'));
-      navigator.clipboard.writeText(visible.textContent).then(() => {
-        button.textContent = 'Copied';
-        button.classList.add('done');
-        setTimeout(() => {
-          button.textContent = 'Copy';
-          button.classList.remove('done');
-        }, 1400);
-      });
+      sample.querySelectorAll('[data-snippet]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      sample.querySelectorAll('[data-snippet-panel]').forEach((p) => { p.hidden = p.dataset.snippetPanel !== button.dataset.snippet; });
     });
   });
+  document.querySelectorAll('.tabs').forEach((group) => group.addEventListener('keydown', (event) => {
+    const buttons = [...group.querySelectorAll('button')];
+    const i = buttons.indexOf(event.target);
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: buttons.length - 1 }[event.key];
+    if (i < 0 || next === undefined) return;
+    event.preventDefault();
+    const choice = buttons[(next + buttons.length) % buttons.length];
+    choice.focus();
+    choice.click();
+  }));
+
+  // ---------- code ----------
+
+  const codeDialog = document.createElement('dialog');
+  codeDialog.className = 'code-dialog';
+  codeDialog.setAttribute('aria-label', 'Expanded code');
+  document.body.append(codeDialog);
+  codeDialog.addEventListener('click', (e) => { if (e.target === codeDialog) codeDialog.close(); });
+  codeDialog.addEventListener('close', () => codeDialog.replaceChildren());
+
+  const control = (text, action) => Object.assign(document.createElement('button'), {
+    type: 'button', className: 'code-action', textContent: text, onclick: action,
+  });
+
+  function enableCode(block, expanded = false) {
+    const pre = () => [...block.querySelectorAll('pre')].find((el) => !el.closest('[hidden]'));
+    let head = block.querySelector('.code-head');
+    if (!head) {
+      head = document.createElement('div');
+      head.className = 'code-head';
+      block.prepend(head);
+    }
+    const copy = head.querySelector('.copy') ?? head.appendChild(control('Copy'));
+    copy.className = 'copy';
+    copy.setAttribute('aria-live', 'polite');
+    let timer;
+    copy.onclick = async () => {
+      const target = pre();
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        copy.textContent = 'Copied';
+        copy.classList.add('done');
+      } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(target);
+        copy.textContent = 'Selected';
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        copy.textContent = 'Copy';
+        copy.classList.remove('done');
+      }, 1600);
+    };
+    if (block.classList.contains('sample')) return;
+    const wrap = control('Wrap', () => {
+      const on = block.classList.toggle('nowrap');
+      wrap.setAttribute('aria-pressed', String(!on));
+    });
+    wrap.setAttribute('aria-pressed', String(!block.classList.contains('nowrap')));
+    head.insertBefore(wrap, copy);
+    if (expanded) {
+      head.append(control('Close', () => codeDialog.close()));
+    } else {
+      head.insertBefore(control('Expand', () => {
+        const clone = block.cloneNode(true);
+        clone.querySelectorAll('.code-action').forEach((btn) => btn.remove());
+        clone.querySelector('.copy').textContent = 'Copy';
+        codeDialog.replaceChildren(clone);
+        enableCode(clone, true);
+        codeDialog.showModal();
+        clone.querySelector('pre').focus();
+      }), copy);
+    }
+  }
+  document.querySelectorAll('.code').forEach((block) => enableCode(block));
 
   // ---------- navigation ----------
 
-  document.querySelectorAll('[data-nav-toggle]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const open = document.body.classList.toggle('nav-open');
-      button.setAttribute('aria-expanded', String(open));
-    });
+  const menu = document.querySelector('[data-nav-toggle]');
+  const sections = document.querySelector('.page-sections');
+  const showNav = (open) => {
+    document.body.classList.toggle('nav-open', open);
+    menu?.setAttribute('aria-expanded', String(open));
+    menu?.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    if (open && sections) sections.open = false;
+  };
+  menu?.addEventListener('click', () => showNav(!document.body.classList.contains('nav-open')));
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-nav-toggle], .sidebar') || e.target.closest('.sidebar a')) showNav(false);
+    if (sections && !e.target.closest('.page-sections summary')) sections.open = false;
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (document.body.classList.contains('nav-open')) {
+      showNav(false);
+      menu.focus();
+    }
+    if (sections?.open) {
+      sections.open = false;
+      sections.querySelector('summary').focus();
+    }
+  });
+  matchMedia('(max-width: 860px)').addEventListener('change', () => showNav(false));
 
   const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
   const targets = tocLinks.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
@@ -126,6 +242,31 @@
       script.onerror = reject;
       document.head.append(script);
     });
+
+    const sizeControls = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const width = target.querySelector('svg')?.viewBox.baseVal.width;
+        const button = target.previousElementSibling;
+        if (!width || !button) continue;
+        button.hidden = width <= contentRect.width + 1;
+        target.tabIndex = target.classList.contains('full-size') && !button.hidden ? 0 : -1;
+      }
+    });
+
+    const enableZoom = (diagram) => {
+      const width = diagram.querySelector('svg')?.viewBox.baseVal.width;
+      if (!width) return;
+      diagram.style.setProperty('--diagram-width', `${width}px`);
+      if (diagram.previousElementSibling) return;
+      const zoom = control('Full size', () => {
+        const full = diagram.classList.toggle('full-size');
+        zoom.textContent = full ? 'Fit to width' : 'Full size';
+        diagram.tabIndex = full ? 0 : -1;
+      });
+      zoom.hidden = true;
+      diagram.before(zoom);
+      sizeControls.observe(diagram);
+    };
 
     const draw = async () => {
       await load();
@@ -158,6 +299,7 @@
         diagram.textContent = diagram.dataset.source;
       });
       await window.mermaid.run({ nodes: diagrams });
+      diagrams.forEach(enableZoom);
     };
 
     const watch = new IntersectionObserver((entries) => {
@@ -179,62 +321,109 @@
     const list = dialog.querySelector('[data-search-results]');
     const status = dialog.querySelector('[data-search-status]');
     const all = dialog.querySelector('[data-search-all]');
+    const more = dialog.querySelector('[data-search-more]');
     const lib = dialog.dataset.lib;
-    let pagefind = null;
+    let pagefind;
     let latest = 0;
-
-    const engine = async () => {
-      if (!pagefind) {
-        pagefind = await import('/pagefind/pagefind.js');
-        await pagefind.init?.();
-      }
-      return pagefind;
+    let results = [];
+    const engine = () => pagefind ??= import('/pagefind/pagefind.js').then(async (module) => {
+      await module.init?.();
+      return module;
+    });
+    const unavailable = () => {
+      pagefind = null;
+      status.textContent = 'Search is unavailable. Try again.';
     };
-
     const open = () => {
+      showNav(false);
+      if (sections) sections.open = false;
       if (!dialog.open) dialog.showModal();
       input.select();
-      engine().catch(() => { status.textContent = 'Search is not available here.'; });
+      engine().catch(unavailable);
+    };
+
+    const resultItem = (result) => {
+      const from = result.filters?.lib?.[0];
+      const title = result.meta?.title ?? '';
+      const name = from && from !== 'hub' ? title.replace(`${from} · `, '') : title;
+      const badge = from && from !== 'hub' && name !== from ? `<span class="search-lib">${esc(from)}</span>` : '';
+      const sub = result.sub_results?.find((s) => s.url !== result.url && !title.endsWith(s.title));
+      return `<li><a href="${esc(sub?.url ?? result.url)}">${badge}<b>${esc(name)}</b>${sub ? ` <span class="sub">› ${esc(sub.title)}</span>` : ''}<p>${sub?.excerpt ?? result.excerpt}</p></a></li>`;
+    };
+
+    const showPage = async () => {
+      const mine = latest;
+      const start = list.children.length;
+      more.disabled = true;
+      try {
+        const page = await Promise.all(results.slice(start, start + 12).map((item) => item.data()));
+        if (mine !== latest) return;
+        list.insertAdjacentHTML('beforeend', page.map(resultItem).join(''));
+        const count = list.children.length;
+        more.hidden = count >= results.length;
+        status.textContent = results.length
+          ? `${count} of ${results.length} page${results.length === 1 ? '' : 's'}${lib && !all.checked ? ` in ${lib}` : ''}`
+          : `Nothing found${lib && !all.checked ? ` in ${lib} — try all libraries` : ''}`;
+        if (start) list.children[start]?.firstElementChild.focus();
+      } catch {
+        if (mine === latest) unavailable();
+      } finally {
+        if (mine === latest) more.disabled = false;
+      }
     };
 
     const run = async () => {
       const query = input.value.trim();
       const mine = ++latest;
-      if (!query) {
-        list.innerHTML = '';
-        status.textContent = '';
-        return;
+      list.replaceChildren();
+      more.hidden = true;
+      results = [];
+      status.textContent = query ? 'Searching…' : '';
+      if (!query) return;
+      try {
+        const index = await engine();
+        if (mine !== latest) return;
+        const search = await index.debouncedSearch(query, lib && !all.checked ? { filters: { lib } } : {}, 120);
+        if (!search || mine !== latest) return;
+        results = search.results;
+        await showPage();
+      } catch {
+        if (mine === latest) unavailable();
       }
-
-      const search = await (await engine()).debouncedSearch(query, lib && !all?.checked ? { filters: { lib } } : {}, 120);
-      if (!search || mine !== latest) return;
-      const results = await Promise.all(search.results.slice(0, 12).map((result) => result.data()));
-      if (mine !== latest) return;
-
-      list.innerHTML = results.map((result) => {
-        const title = result.meta?.title ?? '';
-        const sub = result.sub_results?.find((s) => s.url !== result.url && !title.endsWith(s.title));
-        const from = result.filters?.lib?.[0];
-        return `<li><a href="${esc(sub?.url ?? result.url)}">${from && from !== 'hub' ? `<span class="search-lib">${esc(from)}</span>` : ''}<b>${esc(title)}</b>${sub ? ` <span class="sub">› ${esc(sub.title)}</span>` : ''}<p>${sub?.excerpt ?? result.excerpt}</p></a></li>`;
-      }).join('');
-      status.textContent = search.results.length
-        ? `${search.results.length} page${search.results.length === 1 ? '' : 's'}${lib && !all?.checked ? ` in ${lib}` : ''}`
-        : `Nothing found${lib && !all?.checked ? ` in ${lib} — try all libraries` : ''}`;
     };
 
     document.querySelectorAll('[data-search-open]').forEach((button) => button.addEventListener('click', open));
     dialog.querySelector('[data-search-close]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target.closest('.search-results a')) dialog.close();
+    });
     dialog.querySelector('[data-search-form]').addEventListener('submit', (event) => {
       event.preventDefault();
       list.querySelector('a')?.click();
     });
     input.addEventListener('input', run);
     all?.addEventListener('change', run);
+    more.addEventListener('click', showPage);
+    dialog.addEventListener('keydown', (e) => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dialog.close();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp'].includes(e.key) || !list.children.length) return;
+      e.preventDefault();
+      const links = [...list.querySelectorAll('a')];
+      if (!more.hidden) links.push(more);
+      const index = links.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') (links[index + 1] ?? input).focus();
+      else (index < 0 ? links.at(-1) : links[index - 1] ?? input).focus();
+    });
 
     document.addEventListener('keydown', (event) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable;
-      if (event.key === '/' && !typing && !dialog.open) {
+      const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+      if ((shortcut || (event.key === '/' && !typing)) && !codeDialog.open) {
         event.preventDefault();
         open();
       }

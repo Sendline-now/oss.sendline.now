@@ -137,7 +137,7 @@ export const libraries = [
     versions: { scala: 'scalaLTS', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [],
     jdk: { base: '17', notes: [['kyo', '25']] },
-    install: { runtime: 'logging4s-{rt}', modules: ['logging4s-logback'], import: 'logging4s.{rt}' },
+    install: { runtime: 'logging4s-{rt}', modules: ['logging4s-{backend}'], import: 'logging4s.{rt}' },
     installNote: 'A backend goes next to the runtime: logback here, or log4j2, slf4j or the console. <code>logging4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'logging4s-core_3',
     lane: {
@@ -313,7 +313,7 @@ export const libraries = [
 
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
-  lead: 'Four Scala 3 libraries — a MongoDB client, structured logging, typed metrics and an OAuth 2.0 / OpenID Connect client — built the same way: <strong>no core module depends on an effect system</strong>, and cats-effect, ZIO, Kyo or rapid plug in through a <code>given</code> import. Apache 2.0, on Maven Central.',
+  lead: 'MongoDB, structured logging, Prometheus metrics and OAuth. Choose your runtime once across all four libraries.',
   // Companies that run the libraries in production, as each library's README lists them under Adopters.
   // An adopter's logo is one image, or { dark, light } for a mark drawn for each scheme; square, shown at 40px.
   adopters: [
@@ -321,7 +321,7 @@ export const hub = {
       name: 'Sendline',
       url: 'https://sendline.now',
       logo: { dark: '/brand/sendline/small-mark-full-dark-120.svg', light: '/brand/sendline/small-mark-full-light-120.svg' },
-      about: 'A catalog of action and extreme sports: gear, places, riders and results, by discipline.',
+      about: 'Sendline uses all four libraries in its action sports catalog, which covers gear, places, riders and results.',
       libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
     },
   ],

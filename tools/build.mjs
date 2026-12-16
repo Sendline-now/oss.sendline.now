@@ -5,7 +5,8 @@ import { dirname, join, posix } from 'node:path';
 
 import * as pagefind from 'pagefind';
 
-import { libraries, site } from '../site.config.mjs';
+import { libraries, runtimes, site } from '../site.config.mjs';
+import { example, spec } from './lib/examples.mjs';
 import { check } from './check.mjs';
 import { checkIndexing } from './check-indexing.mjs';
 import { headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro, summary } from './lib/docs.mjs';
@@ -56,7 +57,9 @@ for (const lib of libraries) {
       Object.assign(page, {
         label: page.title,
         intro,
-        tokens: parts.flatMap((s) => [...s.heading, ...s.tokens]),
+        // The overview renders its own Quick start heading above the runtime-specific downloads.
+        tokens: parts.flatMap((s, index) => intro && index === 0 ? s.tokens : [...s.heading, ...s.tokens]),
+        quickStart: intro && parts[0]?.id,
         ids: [...(intro ? idsOf(intro.tokens) : []), ...parts.map((s) => s.id), ...parts.flatMap((s) => idsOf(s.tokens))],
       });
     } else if (page.section) {
@@ -175,7 +178,9 @@ await mkdir(join(out, 'assets/vendor'), { recursive: true });
 await copyFile('node_modules/mermaid/dist/mermaid.min.js', join(out, 'assets/vendor/mermaid.min.js'));
 
 const hash = async (path) => createHash('sha256').update(await readFile(path)).digest('hex').slice(0, 10);
-const assets = { css: await hash('theme/site.css'), js: await hash('theme/site.js') };
+const script = (await readFile('theme/site.js', 'utf8')).replace('./dependencies.js', `./dependencies.js?v=${await hash('theme/dependencies.js')}`);
+await write('assets/site.js', script);
+const assets = { css: await hash('theme/site.css'), js: await hash(join(out, 'assets/site.js')) };
 
 await mkdir(join(out, 'brand'), { recursive: true });
 await cp('brand/sendline', join(out, 'brand/sendline'), { recursive: true });
@@ -197,8 +202,9 @@ for (const plan of plans.values()) {
         glance: page.intro.tokens.length ? render(page.intro.tokens, env) : '',
       };
     }
-    const html = render(page.tokens, env);
     const toc = headingsOf(page.tokens, 'h2');
+    if (overview && page.quickStart !== 'quick-start') throw new Error(`${lib.id}: missing Quick start`);
+    const html = render(page.tokens, env);
     const legacy = page.slug === '' ? legacyMap(plan, page) : null;
 
     const path = `/${lib.id}/${page.slug ? `${page.slug}/` : ''}`;
@@ -220,6 +226,12 @@ for (const plan of plans.values()) {
 }
 
 const all = [...plans.values()];
+for (const selection of [all, ...all.map((plan) => [plan])]) {
+  for (const runtime of runtimes) {
+    const { name, source } = example(selection.map(spec), runtime);
+    await write(`examples/${name}`, source);
+  }
+}
 await write('index.html', hubPage({ all, assets }));
 await write('404.html', notFoundPage({ assets }));
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
