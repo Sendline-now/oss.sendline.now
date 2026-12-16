@@ -3,7 +3,7 @@
 The site for Sendline's open-source Scala 3 libraries: [mongo4s](https://github.com/Sendline-now/mongo4s),
 [logging4s](https://github.com/Sendline-now/logging4s), [metrics4s](https://github.com/Sendline-now/metrics4s) and
 [oauth4s](https://github.com/Sendline-now/oauth4s). It is a static site on GitHub Pages, built by a small Node generator
-from each library's own markdown at its release tag.
+from each library's own markdown at the ref `site.config.mjs` names.
 Release versions and Scala and runtime versions come from each library's build. The site adds a dependency builder,
 runnable examples and a sign-in demo that combines all four libraries.
 
@@ -12,6 +12,7 @@ runnable examples and a sign-in demo that combines all four libraries.
 | Path                        | What it is                                                                                 |
 |-----------------------------|--------------------------------------------------------------------------------------------|
 | `site.config.mjs`           | the libraries, the ref each one is built from, how its docs split into pages, the hub copy |
+| `moved.mjs`                 | where each section of the old long READMEs went, so their addresses keep working           |
 | `tools/build.mjs`           | the build: plan pages, resolve links, render, search index, link check                     |
 | `tools/lib/docs.mjs`        | markdown: GitHub heading ids, sections, Shiki highlighting, mermaid blocks                 |
 | `tools/lib/sources.mjs`     | where the docs are read from, and the facts read from each `build.sbt`                     |
@@ -52,22 +53,25 @@ OSS_SOURCES=/path/to/folder-with-the-library-repos npm run build
 ```
 
 The build fails on anything that would publish a broken page: a section named in `site.config.mjs` that a README no
-longer has, a link to a heading that does not exist, an image missing from the repository, an old anchor in `legacy`
-that points nowhere, or a release tag whose `build.sbt` says a different version.
+longer has, a link to a heading that does not exist, an image missing from the repository, an old address in `moved.mjs`
+or `legacy` that points nowhere, or a release tag whose `build.sbt` says a different version.
 
 ## How a library's docs become pages
 
 - **Pages.** `site.config.mjs` names, per library, which document or which H2 sections of the README make each page.
-  A section on a page of its own becomes the page title, and its headings move up one level.
-- **Anchors.** Heading ids are GitHub's, counted over the whole file, so `README.md#filters` on GitHub and
-  `/mongo4s/core-concepts/#filters` here name the same heading. Links between a library's documents, and links to
+  Every guide in a library's `docs/` is a page, in the groups of its `docs/README.md`, which is the "All guides" page. A
+  new guide needs a line there: the build fails on a guide that has no page. A section on a page of its own becomes the
+  page title, and its headings move up one level.
+- **Anchors.** Heading ids are GitHub's, counted over the whole file, so `docs/queries.md#partial-reads` on GitHub and
+  `/mongo4s/queries/#partial-reads` here name the same heading. Links between a library's documents, and links to
   the libraries' repositories on GitHub, resolve to the page that has the target; links to anything else in the
   repository go to GitHub at the same ref.
 - **Old addresses.** mongo4s.org and logging4s.org redirect to `/mongo4s/` and `/logging4s/`, keeping the
   fragment. The overview page sends an anchor of the old single-page site (`legacy` in the config), or any README
-  anchor that now lives on another page, on to where it is.
+  anchor that now lives on another page, on to where it is. `moved.mjs` does the same for the pages that were sections
+  of the long READMEs: a page that is gone answers with a redirect, and one that stayed sends on the anchors it lost.
 - **The overview.** The README's first paragraph is the tagline; its badges become the chips under the title and its
-  list of section links becomes the sidebar. The rest of the intro is "At a glance".
+  list of section links becomes the sidebar. The rest of the intro opens "What you get".
 - **Quick start.** The overview offers one file per runtime. The README's cats-effect example follows as a
   walkthrough. The selected runtime carries across the cards, builder and downloads in the same browser.
 - **Search.** [Pagefind](https://pagefind.app), indexed at build time, filtered to the current library by default.

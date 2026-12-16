@@ -151,3 +151,15 @@ test('each download matches its visible source, Scala version and run command', 
   }
   assert.deepEqual((await readdir('site/examples')).sort(), files.sort());
 });
+
+test('an address from before the guides leads to the section that has its text', async () => {
+  const page = (path) => readFile(`site${path}index.html`, 'utf8');
+  const overview = await page('/mongo4s/');
+  const gone = await page('/mongo4s/core-concepts/');
+  const kept = await page('/mongo4s/repositories/');
+  assert.match(overview, /"partial-reads":"\/mongo4s\/queries\/#partial-reads"/);
+  assert.match(gone, /"partial-reads":"\/mongo4s\/queries\/#partial-reads"/);
+  assert.match(gone, /http-equiv="refresh" content="0; url=\/mongo4s\/guides\/"/);
+  assert.match(kept, /"leases":"\/mongo4s\/counters-and-leases\/#leases"/);
+  assert.doesNotMatch(await readFile('site/sitemap.xml', 'utf8'), /core-concepts|known-gaps/);
+});

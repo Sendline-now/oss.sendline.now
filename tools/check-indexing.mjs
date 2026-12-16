@@ -9,7 +9,8 @@ import { disallowsAll, duplicates, internalRoute, pageRules, reachable, readPage
 // What the built site tells a search engine, checked before it is published: robots.txt, a sitemap that lists exactly
 // the pages the build wrote, and on every page one self canonical, metadata of its own, one h1, real text, and a path
 // of plain links from the home page. The set of pages comes from the files in site/, not from the sitemap, so the two
-// are compared rather than one trusted.
+// are compared rather than one trusted. A redirect left at an old address is not one of them: nothing may list it or link
+// to it, and it has to lead to a page that is.
 
 const pageFiles = async (dir) => {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -27,7 +28,14 @@ export const checkIndexing = async (root) => {
   const problems = [];
   const fail = (url, rule, expected, actual) => problems.push(`${url} · ${rule}: expected ${expected}, got ${actual}`);
 
-  const routes = (await pageFiles(root)).map((file) => `/${relative(root, file).split(sep).slice(0, -1).join('/')}${file === join(root, 'index.html') ? '' : '/'}`);
+  const written = (await pageFiles(root)).map((file) => `/${relative(root, file).split(sep).slice(0, -1).join('/')}${file === join(root, 'index.html') ? '' : '/'}`);
+  const redirects = new Map();
+  for (const route of written) {
+    const { movedTo } = readPage(await readFile(join(root, route, 'index.html'), 'utf8'));
+    if (movedTo) redirects.set(route, movedTo.split('#')[0]);
+  }
+  const routes = written.filter((route) => !redirects.has(route));
+  for (const [route, to] of redirects) if (!routes.includes(to)) fail(route, 'redirect', 'a page the build wrote', to);
   const expected = new Set(routes.map((route) => `${site.url}${route}`));
 
   const robots = existsSync(join(root, 'robots.txt')) ? await readFile(join(root, 'robots.txt'), 'utf8') : '';
@@ -62,6 +70,7 @@ export const checkIndexing = async (root) => {
 
   const toRoute = internalRoute(site.url);
   const linked = reachable('/', (route) => pages.get(route)?.links, (href, from) => toRoute(href.startsWith(site.url) ? href.slice(site.url.length) || '/' : href, from));
+  for (const route of redirects.keys()) if (linked.has(route)) fail(route, 'redirect', 'no internal link to an old address', 'a link');
   for (const route of routes) if (!linked.has(route)) fail(route, 'reachable from /', 'a chain of <a href> links from the home page', 'none');
 
   const notFound = readPage(await readFile(join(root, '404.html'), 'utf8'));

@@ -170,12 +170,13 @@ const onlyImages = (inline) =>
   );
 
 // A README opens with what the site already shows another way: badges become the chips under the title, and the
-// list of section links becomes the sidebar. The first paragraph becomes the tagline.
+// list of section links becomes the sidebar, and every page has a star link already. The first paragraph becomes the
+// tagline.
 export const splitIntro = (tokens) => {
   const kept = [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
-    if (token.type === 'paragraph_open' && token.level === 0 && onlyImages(tokens[i + 1])) {
+    if (token.type === 'paragraph_open' && token.level === 0 && (onlyImages(tokens[i + 1]) || tokens[i + 1].content.includes('⭐'))) {
       i += 2;
     } else if (token.type === 'bullet_list_open' && token.level === 0) {
       const end = closing(tokens, i);
@@ -190,6 +191,12 @@ export const splitIntro = (tokens) => {
   const first = kept.findIndex((token) => token.type === 'paragraph_open');
   if (first < 0) return { tagline: null, tokens: kept };
   return { tagline: kept[first + 1], tokens: [...kept.slice(0, first), ...kept.slice(first + 3)] };
+};
+
+// A document opens with links back to the README and to the guides, which the sidebar has.
+export const dropBackLinks = (tokens) => {
+  const text = tokens[0]?.type === 'paragraph_open' ? tokens[1].content : '';
+  return /^\[← [^\]]+\]\([^)]+\)( · \[[^\]]+\]\([^)]+\))*$/.test(text.trim()) ? tokens.slice(3) : tokens;
 };
 
 export const headingsOf = (tokens, tag) =>
