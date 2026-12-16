@@ -21,7 +21,9 @@ export function dependencies(modules, tool) {
   const coords = modules.map(({ organization, name, version }) => `${organization}::${name}:${version}`);
   if (tool === 'cli') return coords.map((coord) => `//> using dep ${coord}`).join('\n');
   if (tool === 'mill') return `def mvnDeps = Seq(\n${coords.map((coord) => `  mvn"${coord}"`).join(',\n')}\n)`;
-  const rows = modules.map(({ organization, name, version }) => `"${organization}" %% "${name}" % "${version}"`);
+  const keys = modules.map(({ organization, name }) => `"${organization}" %% "${name}"`);
+  const width = Math.max(...keys.map((key) => key.length));
+  const rows = modules.map(({ version }, i) => `${keys[i].padEnd(width)} % "${version}"`);
   if (rows.length === 1) return `libraryDependencies += ${rows[0]}`;
-  return `libraryDependencies ++= Seq(\n  ${rows.join(',\n  ')}\n)`;
+  return `libraryDependencies ++= Seq(\n${rows.map((row) => `  ${row},`).join('\n')}\n)`;
 }

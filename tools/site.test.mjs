@@ -39,8 +39,15 @@ test('the builder covers every library selection, runtime, backend and build too
         assert.ok(sbt.startsWith(modules.length > 1 ? 'libraryDependencies ++= Seq(' : 'libraryDependencies += "'));
         assert.ok(mill.startsWith('def mvnDeps = Seq('));
         assert.equal(cli.split('\n').length, modules.length);
-        for (const { organization, name, version } of modules) {
-          assert.ok(sbt.includes(`"${organization}" %% "${name}" % "${version}"`));
+        const rows = modules.length === 1 ? [sbt] : sbt.split('\n').slice(1, -1);
+        assert.equal(rows.length, modules.length);
+        const column = rows[0].lastIndexOf(' % ');
+        for (const [i, { organization, name, version }] of modules.entries()) {
+          const coordinate = `"${organization}" %% "${name}"`;
+          assert.equal(rows[i].lastIndexOf(' % '), column);
+          assert.equal(rows[i].replace(/ +% "/, ' % "'), modules.length === 1
+            ? `libraryDependencies += ${coordinate} % "${version}"`
+            : `  ${coordinate} % "${version}",`);
           assert.ok(cli.includes(`//> using dep ${organization}::${name}:${version}`));
           assert.ok(mill.includes(`mvn"${organization}::${name}:${version}"`));
         }
@@ -60,13 +67,27 @@ test('all install snippets use the same dependencies as the project builder', as
     for (const rt of runtimes) {
       const panel = `[data-runtime-panel="${rt.id}"]`;
       const { modules, imports } = installation([lib], rt);
-      const build = dependencies(modules, 'sbt');
+      const snippet = `${dependencies(modules, 'sbt')}\n\n${imports}`;
       const install = doc.querySelector(panel);
       assert.equal(install.hasAttribute('hidden'), rt !== runtimes[0]);
-      assert.deepEqual(install.querySelectorAll('pre').map((pre) => pre.text), [build, imports]);
-      assert.equal(card.querySelector(`[data-snippet-panel="install"] ${panel} pre`).text, build);
+      const preview = card.querySelector(`[data-snippet-panel="install"] ${panel}`);
+      for (const block of [install, preview]) {
+        assert.deepEqual(block.querySelectorAll('pre').map((pre) => pre.text), [snippet]);
+      }
     }
   }
+});
+
+test('oauth4s cats install preserves the aligned sbt block and the Scala import', () => {
+  const { version } = libs.find((lib) => lib.id === 'oauth4s');
+  const snippet = home.querySelector('.lane[data-lib="oauth4s"] [data-snippet-panel="install"] [data-runtime-panel="cats"] pre');
+  assert.equal(snippet.text, `libraryDependencies ++= Seq(
+  "now.sendline" %% "oauth4s-cats"      % "${version}",
+  "now.sendline" %% "oauth4s-http-jdk"  % "${version}",
+  "now.sendline" %% "oauth4s-providers" % "${version}",
+)
+
+import oauth4s.runtime.cats.CatsInstances.given`);
 });
 
 test('one runtime picker controls every example on a page', async () => {

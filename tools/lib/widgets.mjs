@@ -14,12 +14,14 @@ export const runtimePicker = () => `
 export const variants = (render) => runtimes.map((runtime, i) =>
   `<div data-runtime-panel="${runtime.id}"${i ? ' hidden' : ''}>${render(runtime)}</div>`).join('\n');
 
+function installCode(lib, facts, runtime) {
+  const { modules, imports } = installation([spec({ lib, facts })], runtime);
+  return `${dependencies(modules, 'sbt')}\n\n${imports}`;
+}
+
 export const install = (lib, facts) => `
   <div data-pagefind-ignore>
-    ${variants((runtime) => {
-      const { modules, imports } = installation([spec({ lib, facts })], runtime);
-      return codeBlock(dependencies(modules, 'sbt'), 'scala', 'build.sbt') + codeBlock(imports, 'scala', 'Scala imports');
-    })}
+    ${variants((runtime) => codeBlock(installCode(lib, facts, runtime), 'scala', 'build.sbt + Scala imports'))}
   </div>`;
 
 const logRecord = JSON.stringify({
@@ -40,7 +42,7 @@ export const sample = (lib, facts) => `
     <div data-snippet-panel="example">${variants((runtime) => highlight(cardExample(lib.id, runtime), 'scala'))}</div>
     ${lib.id === 'logging4s' ? `<div data-snippet-panel="output" hidden>${highlight(logRecord, 'json')}</div>` : ''}
     <div data-snippet-panel="install" hidden>
-      ${variants((runtime) => highlight(dependencies(installation([spec({ lib, facts })], runtime).modules, 'sbt'), 'scala'))}
+      ${variants((runtime) => highlight(installCode(lib, facts, runtime), 'scala'))}
     </div>
   </div>`;
 
