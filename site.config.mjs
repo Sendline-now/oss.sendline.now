@@ -320,7 +320,7 @@ export const hub = {
     {
       name: 'Sendline',
       url: 'https://sendline.now',
-      logo: { dark: '/brand/sendline/sendline-mark-dark.png', light: '/brand/sendline/sendline-mark-light.png' },
+      logo: { dark: '/brand/sendline/small-mark-full-dark-120.svg', light: '/brand/sendline/small-mark-full-light-120.svg' },
       about: 'A catalog of action and extreme sports: gear, places, riders and results, by discipline.',
       libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
     },

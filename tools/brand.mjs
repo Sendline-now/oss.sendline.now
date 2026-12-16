@@ -1,13 +1,14 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { Resvg } from '@resvg/resvg-js';
 
-import { lockupWidth, markBody, markGap, marks, patch, sendlineMark, sendlineSmall, smallBody, wordBody, wordWidth } from './lib/marks.mjs';
+import { lockupWidth, markBody, markGap, marks, patch, smallBody, wordBody, wordWidth } from './lib/marks.mjs';
 
 const out = 'brand';
 
-const ground = { dark: '#0c0d0f', light: '#f7f5f0' };
+// The card's ground is the brand kit's Carbon, the one its full-dark lockup is drawn for.
+const ground = '#0c0f12';
 const ink = { dark: '#f1f0ec', light: '#16130e' };
 
 const svg = (comment, viewBox, label, body) => `<!--
@@ -50,22 +51,23 @@ const files = (id, mark) => {
   };
 };
 
+// The brand kit's lockup, placed by its own canvas: 512 × 160, with its clear space inside.
+const sendlineLockup = (await readFile(join(out, 'sendline/lockup-horizontal-full-dark-512.svg'), 'utf8'))
+  .replace('width="512" height="160"', 'x="68" y="540" width="256" height="80"');
+
 const social = (mark) => {
   const scale = 2;
   const x = (1280 - lockupWidth(mark.word) * scale) / 2;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
-  <rect width="1280" height="640" fill="${ground.dark}"/>
+  <rect width="1280" height="640" fill="${ground}"/>
   <g transform="translate(940 330) scale(4.2)" opacity="0.07"><path fill="${mark.colour}" d="${patch}"/></g>
   <g transform="translate(${x} 170) scale(${scale})">
   ${markBody(mark)}
   ${wordBody(mark.word, ink.dark, mark.colour, markGap, 31)}
   </g>
   <path stroke="#272a2e" stroke-width="2" d="M80 520 H1200"/>
-  <g transform="translate(80 548) scale(0.42)">
-  ${sendlineMark()}
-  ${wordBody('SENDLINE', '#959aa1', '#959aa1', markGap, 31, { rule: false })}
-  </g>
+  ${sendlineLockup}
 </svg>`;
 };
 
@@ -73,18 +75,6 @@ const png = (source, width) =>
   new Resvg(source, { fitTo: { mode: 'width', value: width }, background: 'rgba(0,0,0,0)' }).render().asPng();
 
 const strip = (source) => source.replace(/<!--[\s\S]*?-->\s*/, '');
-
-// The house mark itself, in the orange the sendline.now header wears (web/app/components/BrandLogo.vue), for the
-// site's own header and tab. The geometry is BRAND.md's, unchanged.
-await mkdir(out, { recursive: true });
-await writeFile(join(out, 'sendline-mark.svg'), svg(
-  'sendline-mark.svg — the Sendline mark from sendline.now design/logos/chosen, in the header orange.',
-  '0 0 120 120', 'Sendline mark', `<g id="sendline-mark">
-    ${sendlineMark()}
-  </g>`));
-await writeFile(join(out, 'sendline-favicon.svg'), svg(
-  'sendline-favicon.svg — the Sendline sixteen-pixel mark from sendline.now design/logos/chosen, in the header orange.',
-  '0 0 120 120', 'Sendline mark, small', sendlineSmall()));
 
 for (const [id, mark] of Object.entries(marks)) {
   const dir = join(out, id);

@@ -58,8 +58,8 @@ that points nowhere, or a release tag whose `build.sbt` says a different version
 - **Look.** sendline.now's design: its color tokens (light and dark, following the reader's system until they pick
   one), IBM Plex Sans, Sans Condensed and Mono, square corners and 1px rules. Each library wears its own hue as the
   accent on its pages; the hub wears the house orange. The header carries the horizontal lockup and the hub's tab the
-  favicon, both from sendline.now's `brand-kit/` (`brand/sendline/`; the lockups are the kit's full-dark and full-light
-  masters cut to their content and scaled to 56 px high, the icons are the kit's files as they are).
+  favicon, both from sendline.now's `brand-kit/` (1E). `brand/sendline/` holds the kit's own files byte for byte: the
+  `web/` lockups and small marks, the icons and the link preview. Keep the full canvas, the clear space is in it.
 
 ## Releasing a library's docs
 
