@@ -212,13 +212,27 @@ const overviewHead = (lib, facts, overview) => `
       ${heading('quick-start', 'Quick start')}
       ${starter([{ lib, facts }])}
     </section>
-${overview.glance ? `\n    ${heading('at-a-glance', 'At a glance')}\n    <div class="prose">\n${overview.glance}    </div>` : ''}`;
+${overview.glance ? `\n    ${heading(overview.heading.id, esc(overview.heading.text))}\n    <div class="prose">\n${overview.glance}    </div>` : ''}`;
 
 const whereNext = (lib, pages) => `
     ${heading('where-next', 'Where next')}
     <div class="next-cards">
       ${lib.next.map((slug) => pages.find((page) => page.slug === slug)).map((page) => `<a class="next-card" href="${pageUrl(lib, page.slug)}"><b>${esc(page.label)}</b><span>${esc(page.blurb ?? '')}</span></a>`).join('\n      ')}
     </div>`;
+
+// What an address that moved answers with. Its anchors went to different pages, so the script reads the fragment first.
+export const movedPage = ({ lib, to, anchors }) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Moved · ${lib.id} · ${site.title}</title>
+  <link rel="canonical" href="${site.url}${to.split('#')[0]}"/>
+  <script>location.replace(${JSON.stringify(anchors)}[decodeURIComponent(location.hash.slice(1))] ?? ${JSON.stringify(to)})</script>
+  <noscript><meta http-equiv="refresh" content="0; url=${to}"/></noscript>
+</head>
+<body><p>This page moved to <a href="${to}">${new URL(site.url).host}${to}</a>.</p></body>
+</html>
+`;
 
 const pager = (lib, prev, next) => !prev && !next ? '' : `
     <nav class="pager" aria-label="Pages">
@@ -234,7 +248,7 @@ export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, desc
     ? `\n  <script>(() => { const to = ${JSON.stringify(legacy)}[decodeURIComponent(location.hash.slice(1))]; if (to) location.replace(to) })()</script>`
     : '';
   const fullToc = overview
-    ? [{ id: 'install', text: 'Install' }, { id: 'quick-start', text: 'Quick start' }, ...(overview.glance ? [{ id: 'at-a-glance', text: 'At a glance' }] : []),
+    ? [{ id: 'install', text: 'Install' }, { id: 'quick-start', text: 'Quick start' }, ...(overview.glance ? [overview.heading] : []),
       { id: 'cats-example', text: 'Walkthrough · cats-effect' }, ...toc, { id: 'where-next', text: 'Where next' }]
     : toc;
 

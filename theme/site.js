@@ -228,6 +228,13 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
   });
   matchMedia('(max-width: 860px)').addEventListener('change', () => showNav(false));
 
+  // The menu scrolls on its own, and the open page can be below its fold.
+  const openPage = document.querySelector('.nav-group a[aria-current="page"]');
+  const sidebar = openPage?.closest('.sidebar');
+  if (sidebar && openPage.getBoundingClientRect().bottom > sidebar.getBoundingClientRect().bottom) {
+    sidebar.scrollTop = openPage.offsetTop - sidebar.clientHeight / 2;
+  }
+
   const tocLinks = [...document.querySelectorAll('.toc a[href^="#"]')];
   const targets = tocLinks.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
 

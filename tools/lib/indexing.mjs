@@ -20,6 +20,7 @@ export const readPage = (html) => {
     h1: root.querySelectorAll('h1').length,
     mainText: (root.querySelector('main')?.text ?? '').replace(/\s+/g, ' ').trim().length,
     links: all('a[href]', 'href'),
+    movedTo: html.match(/<meta http-equiv="refresh" content="0; url=([^"]+)"/)?.[1] ?? null,
   };
 };
 

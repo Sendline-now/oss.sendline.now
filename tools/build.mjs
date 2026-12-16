@@ -1,17 +1,18 @@
 import { createHash } from 'node:crypto';
 import { existsSync, statSync } from 'node:fs';
-import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix } from 'node:path';
 
 import * as pagefind from 'pagefind';
 
+import { moved } from '../moved.mjs';
 import { libraries, runtimes, site } from '../site.config.mjs';
 import { example, spec } from './lib/examples.mjs';
 import { check } from './check.mjs';
 import { checkIndexing } from './check-indexing.mjs';
-import { headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro, summary } from './lib/docs.mjs';
+import { dropBackLinks, headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro, summary } from './lib/docs.mjs';
 import { local, readFacts, sourceDir } from './lib/sources.mjs';
-import { hubPage, libraryPage, notFoundPage } from './lib/templates.mjs';
+import { hubPage, libraryPage, movedPage, notFoundPage } from './lib/templates.mjs';
 
 const out = 'site';
 const problems = [];
@@ -53,20 +54,28 @@ for (const lib of libraries) {
 
     if (page.sections) {
       const intro = page.sections.includes('') ? splitIntro(d.intro) : null;
-      const parts = page.sections.filter(Boolean).map(section);
+      // What stands before the Quick start section is the overview's introduction to the library.
+      const named = page.sections.filter(Boolean);
+      const glance = intro ? named.slice(0, named.indexOf('Quick start')).map(section) : [];
+      const parts = named.slice(glance.length).map(section);
+      if (glance.length) {
+        intro.heading = { id: glance[0].id, text: glance[0].title };
+        intro.tokens.push(...glance.flatMap((s, index) => (index ? [...s.heading, ...s.tokens] : s.tokens)));
+      }
       Object.assign(page, {
         label: page.title,
         intro,
         // The overview renders its own Quick start heading above the runtime-specific downloads.
         tokens: parts.flatMap((s, index) => intro && index === 0 ? s.tokens : [...s.heading, ...s.tokens]),
         quickStart: intro && parts[0]?.id,
-        ids: [...(intro ? idsOf(intro.tokens) : []), ...parts.map((s) => s.id), ...parts.flatMap((s) => idsOf(s.tokens))],
+        ids: [...(intro?.heading ? [intro.heading.id] : []), ...(intro ? idsOf(intro.tokens) : []), ...parts.map((s) => s.id), ...parts.flatMap((s) => idsOf(s.tokens))],
       });
     } else if (page.section) {
       const s = section(page.section);
-      Object.assign(page, { label: page.title ?? s.title, titleHtml: s.titleHtml, topId: s.id, tokens: promote(s.tokens), ids: idsOf(s.tokens) });
+      const tokens = [...promote(s.tokens), ...(page.also ?? []).map(section).flatMap((other) => [...other.heading, ...other.tokens])];
+      Object.assign(page, { label: page.title ?? s.title, titleHtml: s.titleHtml, topId: s.id, tokens, ids: idsOf(tokens) });
     } else {
-      const tokens = [...d.intro, ...d.sections.flatMap((s) => [...s.heading, ...s.tokens])];
+      const tokens = [...dropBackLinks(d.intro), ...d.sections.flatMap((s) => [...s.heading, ...s.tokens])];
       Object.assign(page, { label: page.title ?? d.title, titleHtml: d.titleHtml, topId: d.id, tokens, ids: idsOf(tokens) });
       locations.set(page.file, { slug: page.slug, id: null });
     }
@@ -74,6 +83,11 @@ for (const lib of libraries) {
     page.titleHtml ??= page.label;
     if (page.topId) locations.set(`${page.file}#${page.topId}`, { slug: page.slug, id: null });
     for (const id of page.ids) locations.set(`${page.file}#${id}`, { slug: page.slug, id });
+  }
+
+  // A guide the library added and this site does not know would only show as a link to GitHub.
+  for (const name of await readdir(join(dir, 'docs'))) {
+    if (name.endsWith('.md') && !files.has(`docs/${name}`)) problems.push(`${lib.id}: docs/${name} has no page in site.config.mjs`);
   }
 
   if (!locations.has('README.md')) locations.set('README.md', { slug: '', id: null });
@@ -132,6 +146,15 @@ const resolver = (plan, file, slug) => {
   };
 };
 
+// An address in moved.mjs or `legacy`, checked against the pages this build writes.
+const published = (plan, target, old) => {
+  const [slug, id] = target.split('#');
+  const page = plan.pages.find((p) => `${p.slug ? `${p.slug}/` : ''}` === slug);
+  const known = page && (!id || page.ids.includes(id) || page.topId === id || (!page.slug && id === 'install'));
+  if (!known) problems.push(`${plan.lib.id}: old anchor #${old} points at ${target}, which does not exist`);
+  return `/${plan.lib.id}/${target}`;
+};
+
 // The old single-page sites and GitHub-style README anchors both arrive at /<id>/#anchor. Anything that is not on the
 // overview is sent on to the page that has it.
 const legacyMap = (plan, overview) => {
@@ -147,16 +170,18 @@ const legacyMap = (plan, overview) => {
     if (to && !to.startsWith('#')) map[id] = to;
   }
 
-  for (const [old, target] of Object.entries(plan.lib.legacy)) {
-    const [slug, id] = target.split('#');
-    const page = plan.pages.find((p) => `${p.slug ? `${p.slug}/` : ''}` === slug);
-    const known = page && (!id || page.ids.includes(id) || page.topId === id || (page === overview && ['install', 'at-a-glance'].includes(id)));
-    if (!known) problems.push(`${plan.lib.id}: legacy #${old} points at ${target}, which does not exist`);
-    if (here.has(old)) continue;
-    map[old] = `/${plan.lib.id}/${target}`;
+  for (const [old, target] of [...Object.values(moved[plan.lib.id]).flatMap(Object.entries), ...Object.entries(plan.lib.legacy)]) {
+    const to = published(plan, target, old);
+    if (old && !here.has(old)) map[old] = to;
   }
 
   return map;
+};
+
+// The anchors a page lost when its README section became a guide.
+const lostAnchors = (plan, page) => {
+  const lost = Object.entries(moved[plan.lib.id][page.slug] ?? {}).filter(([old, target]) => target !== `${page.slug}/` && !page.ids.includes(old));
+  return Object.fromEntries(lost.map(([old, target]) => [old, published(plan, target, old)]));
 };
 
 // A page's meta description: its own from site.config.mjs if it has one, otherwise its opening prose, named after its
@@ -200,16 +225,25 @@ for (const plan of plans.values()) {
       overview = {
         tagline: page.intro.tagline ? renderInline(page.intro.tagline, env) : null,
         glance: page.intro.tokens.length ? render(page.intro.tokens, env) : '',
+        heading: page.intro.heading ?? { id: 'at-a-glance', text: 'At a glance' },
       };
     }
     const toc = headingsOf(page.tokens, 'h2');
     if (overview && page.quickStart !== 'quick-start') throw new Error(`${lib.id}: missing Quick start`);
     const html = render(page.tokens, env);
-    const legacy = page.slug === '' ? legacyMap(plan, page) : null;
+    const legacy = page.slug === '' ? legacyMap(plan, page) : lostAnchors(plan, page);
 
     const path = `/${lib.id}/${page.slug ? `${page.slug}/` : ''}`;
     urls.push(path);
     await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, description: describe(lib, page), assets, legacy, mermaid: env.mermaid }));
+  }
+
+  // A page that is gone stays as a redirect, out of the sitemap and the search index.
+  for (const [slug, anchors] of Object.entries(moved[lib.id])) {
+    if (pages.some((page) => page.slug === slug)) continue;
+    const { '': to, ...rest } = Object.fromEntries(Object.entries(anchors).map(([old, target]) => [old, published(plan, target, old)]));
+    if (to) await write(`/${lib.id}/${slug}/index.html`, movedPage({ lib, to, anchors: rest }));
+    else problems.push(`${lib.id}: ${slug}/ is gone and moved.mjs does not say where its address leads`);
   }
 
   for (const asset of plan.assets) {

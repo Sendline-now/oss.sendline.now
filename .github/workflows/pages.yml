@@ -1,6 +1,6 @@
 name: Pages
 
-# Builds oss.sendline.now from each library's docs at the tag site.config.mjs names, and publishes it to GitHub Pages.
+# Builds oss.sendline.now from each library's docs at the ref site.config.mjs names, and publishes it to GitHub Pages.
 # A library release lands on the site through a commit here that bumps its tag; Run workflow rebuilds on demand.
 on:
   push:

@@ -19,9 +19,11 @@ export const runtimes = [
 
 // A page is one of:
 //   { slug, file }                       a whole document; its H1 is the title
-//   { slug, file, section }              one H2 section of a document; its headings move up a level
+//   { slug, file, section, also }        one H2 section of a document; its headings move up a level. `also` names
+//                                        sections that follow it under headings of their own
 //   { slug, file, sections, title }      several H2 sections in order, '' standing for the text before the first one
 //   { title, href }                      a link out
+// Addresses that moved are in moved.mjs.
 // `aliases` sends links to README sections that have no page of their own somewhere that does. `legacy` maps the
 // anchors of the library's old single-page site, which its old domain now redirects to /<id>/, onto the new pages.
 export const libraries = [
@@ -30,7 +32,7 @@ export const libraries = [
     no: '01',
     what: 'MongoDB for Scala 3',
     repo: 'Sendline-now/mongo4s',
-    ref: 'v7.1.0',
+    ref: 'main',
     description: 'Effect-agnostic MongoDB client and repository layer for Scala 3: any runtime, any BSON codec, AST-free by default.',
     versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: (v) => [['driver', v.mongo]],
@@ -43,63 +45,84 @@ export const libraries = [
       chips: (v) => [`driver ${v.mongo}`, 'MongoDB 7.0, 8.2 and 9.0 tested'],
       third: { title: 'Changelog', slug: 'changelog' },
     },
-    next: ['core-concepts', 'bson-codecs', 'repositories', 'benchmarks'],
+    next: ['getting-started', 'fields-and-filters', 'bson-codecs', 'repositories'],
     groups: [
-      { title: 'Start', pages: [{ slug: '', title: 'Overview', file: 'README.md', sections: ['', 'Quick start'] }] },
       {
-        title: 'Guide',
+        title: 'Start',
         pages: [
-          { slug: 'core-concepts', file: 'README.md', section: 'Core concepts', blurb: 'Fields, filters, updates, queries, sessions, aggregation, change streams' },
-          { slug: 'bson-codecs', file: 'README.md', section: 'BSON codecs', blurb: 'bson-direct, the bridges, and the driver’s registry' },
-          {
-            slug: 'repositories',
-            file: 'README.md',
-            section: 'Repositories',
-            blurb: 'BaseMongoRepository, counters, leases, change streams that resume, and an in-memory fake for tests',
-            sub: [['Counters', 'counters'], ['Leases', 'leases'], ['Following a change stream', 'following-a-change-stream'], ['Testing without a server', 'testing-without-a-server']],
-          },
-          { slug: 'runtime-backends', file: 'README.md', section: 'Runtime backends', blurb: 'cats-effect, ZIO, Kyo and rapid, and the bridge between them and the driver' },
-          { slug: 'modules', file: 'README.md', section: 'Modules', blurb: 'Every artifact, and what each one promises' },
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime or codec' },
+          { slug: 'connecting', file: 'docs/connecting.md' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every mongo4s guide and when to read it: fields and filters, updates, queries, aggregation, codecs, repositories, transactions, change streams and testing.' },
+        ],
+      },
+      {
+        title: 'Reading and writing',
+        pages: [
+          { slug: 'fields-and-filters', file: 'docs/fields-and-filters.md', blurb: 'Typed paths into a document, and every filter operator' },
+          { slug: 'updates', file: 'docs/updates.md' },
+          { slug: 'queries', file: 'docs/queries.md', description: 'Reading with mongo4s: find and its options, projections, partial reads into named tuples, bad documents, distinct, text search, tailable cursors and explain.' },
+          { slug: 'aggregation', file: 'docs/aggregation.md' },
+          { slug: 'indexes-and-collections', file: 'docs/indexes-and-collections.md', description: 'Indexes in mongo4s: TTL, text, geospatial, wildcard and partial, plus capped and time series collections, views and renaming a collection.' },
+          { slug: 'atlas-search', file: 'docs/atlas-search.md', description: 'Full-text and vector search with mongo4s: creating Atlas Search indexes, the $search and $vectorSearch stages, and running them locally and in tests.' },
+          { slug: 'transactions', file: 'docs/transactions.md' },
+          { slug: 'change-streams', file: 'docs/change-streams.md', description: 'Change streams in mongo4s: typed events from watch, resume tokens, filtering, and following a stream across restarts.' },
+        ],
+      },
+      {
+        title: 'Models and repositories',
+        pages: [
+          { slug: 'bson-codecs', file: 'docs/codecs.md', blurb: 'Deriving WireCodec, field naming, and the bridges to medeia, zio-bson and calypso' },
+          { slug: 'repositories', file: 'docs/repositories.md', blurb: 'Primary keys, BaseMongoRepository, conditional writes and keyset paging' },
+          { slug: 'counters-and-leases', file: 'docs/counters-and-leases.md' },
+          { slug: 'testing', file: 'docs/testing.md', title: 'Testing' },
+        ],
+      },
+      {
+        title: 'Runtime and errors',
+        pages: [
+          { slug: 'runtime-backends', file: 'docs/runtimes.md' },
+          { slug: 'errors', file: 'docs/errors.md' },
         ],
       },
       {
         title: 'Reference',
         pages: [
-          { slug: 'benchmarks', file: 'BENCHMARKS.md', blurb: 'Codec backends, the wire codec, and real MongoDB on every runtime' },
-          { slug: 'design', file: 'DESIGN.md', blurb: 'Why the library is shaped the way it is' },
-          { slug: 'compatibility', file: 'COMPATIBILITY.md', title: 'Compatibility & migration', blurb: 'What each release promises, and how to move between them' },
-          {
-            slug: 'how-it-compares',
-            file: 'README.md',
-            sections: ['How it compares', 'Adopters'],
-            title: 'How it compares',
-            description: 'mongo4s next to mongo4cats, ReactiveMongo and the official Scala driver, and the companies that run it in production.',
-          },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every mongo4s module: the core, four BSON codec backends, four runtimes, repositories and the testkit, and the Scala, Java and MongoDB versions they need.' },
+          { slug: 'benchmarks', file: 'BENCHMARKS.md' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md', title: 'Compatibility & migration' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'mongo4s next to mongo4cats, ReactiveMongo and the official Scala driver, and the companies that run it in production.' },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every mongo4s release, newest first: what was added, changed and fixed, and whether MiMa found it binary compatible with the release before.' },
           { slug: 'roadmap', file: 'ROADMAP.md' },
         ],
       },
-      { title: 'Project', pages: [{ slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' }] },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
     ],
-    aliases: { benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {
       start: '#quick-start',
-      core: 'core-concepts/',
-      queries: 'core-concepts/#filters',
-      'partial-reads': 'core-concepts/#partial-reads',
-      results: 'core-concepts/#results',
-      errors: 'core-concepts/#errors-the-server-raises',
-      keys: 'core-concepts/#primary-keys',
-      sessions: 'core-concepts/#sessions--transactions',
-      aggregation: 'core-concepts/#aggregation-pipelines',
-      expressions: 'core-concepts/#aggregation-expressions',
-      indexes: 'core-concepts/#indexes',
-      search: 'core-concepts/#atlas-search',
-      'create-collection': 'core-concepts/#creating-a-collection',
+      core: 'guides/',
+      queries: 'fields-and-filters/#filter-operators',
+      'partial-reads': 'queries/#partial-reads',
+      results: 'updates/#write-results',
+      errors: 'errors/',
+      keys: 'repositories/#primary-keys',
+      sessions: 'transactions/',
+      aggregation: 'aggregation/',
+      expressions: 'aggregation/#aggregation-expressions',
+      indexes: 'indexes-and-collections/',
+      search: 'atlas-search/',
+      'create-collection': 'indexes-and-collections/#creating-a-collection',
       codecs: 'bson-codecs/',
       registry: 'bson-codecs/#codecs-and-the-drivers-registry',
       repositories: 'repositories/',
-      counters: 'repositories/#counters',
+      counters: 'counters-and-leases/#counters',
       runtime: 'runtime-backends/',
       'bridge-config': 'runtime-backends/#bridge-configuration',
       modules: 'modules/',
@@ -132,7 +155,7 @@ export const libraries = [
     no: '02',
     what: 'Logging for Scala 3',
     repo: 'Sendline-now/logging4s',
-    ref: 'v7.2.0',
+    ref: 'main',
     description: 'Structured logging for Scala 3: describe how a type renders once with Loggable, and log values directly.',
     versions: { scala: 'scalaLTS', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [],
@@ -145,38 +168,58 @@ export const libraries = [
       chips: () => ['logback · log4j2 · slf4j · console'],
       third: { title: 'Migration', slug: 'migration' },
     },
-    next: ['loggable', 'logging', 'backends', 'configuration'],
+    next: ['getting-started', 'logging', 'loggable', 'backends'],
     groups: [
-      { title: 'Start', pages: [{ slug: '', title: 'Overview', file: 'README.md', sections: ['', 'Quick start'] }] },
       {
-        title: 'Guide',
+        title: 'Start',
         pages: [
-          { slug: 'loggable', file: 'README.md', section: 'The Loggable type class', blurb: 'Derivation, named tuples, existing codecs and per-field policies' },
-          { slug: 'logging', file: 'README.md', section: 'Logging', blurb: 'Loggers, multi-line values, context that follows a fiber, and testing' },
-          { slug: 'backends', file: 'README.md', section: 'Backends', blurb: 'logback, log4j2, slf4j and the standalone console' },
-          { slug: 'configuration', file: 'README.md', section: 'Configuration', blurb: 'How values render, from one config' },
-          { slug: 'modules', file: 'README.md', section: 'Modules', blurb: 'Every artifact, and what each one promises' },
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a backend', 'Choose a runtime'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, then another runtime, backend or JSON library' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every logging4s guide and when to read it: logging, context, Loggable, secrets, configuration, backends, runtimes and testing.' },
+        ],
+      },
+      {
+        title: 'Writing records',
+        pages: [
+          { slug: 'logging', file: 'docs/logging.md', blurb: 'Log methods, keys, the interpolator, levels and multi-line values', description: 'Logging values with logging4s: creating a logger, choosing keys, the interpolator, levels, multi-line values, and what happens when a value fails to render.' },
+          { slug: 'context', file: 'docs/context.md' },
+        ],
+      },
+      {
+        title: 'Describing values',
+        pages: [
+          { slug: 'loggable', file: 'docs/loggable.md', blurb: 'Deriving, existing codecs, writing one by hand and per-field policies' },
+          { slug: 'secrets', file: 'docs/secrets.md' },
+          { slug: 'configuration', file: 'docs/configuration.md' },
+        ],
+      },
+      {
+        title: 'Output and runtime',
+        pages: [
+          { slug: 'backends', file: 'docs/backends.md', blurb: 'logback, log4j2, slf4j and the console, or a backend of your own' },
+          { slug: 'runtimes', file: 'docs/runtimes.md' },
+          { slug: 'testing', file: 'docs/testing.md' },
         ],
       },
       {
         title: 'Reference',
         pages: [
-          { slug: 'benchmarks', file: 'README.md', section: 'Benchmarks' },
-          { slug: 'migration', file: 'COMPATIBILITY.md', title: 'Migration', description: 'How to move logging4s up a version, from 1.x to 7.1: what each release changes in your code and in the records it writes, and what to do about it.' },
-          { slug: 'design', file: 'README.md', section: 'Design notes' },
-          {
-            slug: 'how-it-compares',
-            file: 'README.md',
-            sections: ['How it compares', 'Adopters'],
-            title: 'How it compares',
-            description: 'logging4s next to log4cats, zio-logging, scribe and scala-logging, and the companies that run it in production.',
-          },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every logging4s module: the core, four logging backends, four runtimes and eleven JSON libraries, and the Scala and Java versions they need.' },
+          { slug: 'benchmarks', file: 'BENCHMARKS.md' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'migration', file: 'COMPATIBILITY.md', title: 'Compatibility & migration', description: 'How to move logging4s up a version, from 1.x to 7.x: what each release changes in your code and in the records it writes, and what to do about it.' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'logging4s next to log4cats, zio-logging, scribe and scala-logging, and the companies that run it in production.' },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every logging4s release, newest first: what was added, changed and fixed, and what each one asks of the code that uses it.' },
         ],
       },
-      { title: 'Project', pages: [{ slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' }] },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
     ],
-    aliases: { migration: 'COMPATIBILITY.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    aliases: { migration: 'COMPATIBILITY.md', documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {
       start: '#quick-start',
       loggable: 'loggable/',
@@ -193,7 +236,7 @@ export const libraries = [
     no: '03',
     what: 'Metrics for Scala 3',
     repo: 'Sendline-now/metrics4s',
-    ref: 'v2.1.0',
+    ref: 'main',
     description: 'Typed, effect-agnostic metrics for Scala 3 on the native Prometheus Java client: a badly named metric is a compile error.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: (v) => [['Prometheus client', v.prometheus]],
@@ -206,46 +249,59 @@ export const libraries = [
       chips: (v) => [`Prometheus client ${v.prometheus}`, 'Grafana dashboards'],
       third: { title: 'Recipes', slug: 'recipes' },
     },
-    next: ['defining-metrics', 'recording', 'recipes', 'dashboards'],
+    next: ['getting-started', 'defining-metrics', 'dashboards', 'recipes'],
     groups: [
-      { title: 'Start', pages: [{ slug: '', title: 'Overview', file: 'README.md', sections: ['', 'Quick start', 'Running it in a service'] }] },
       {
-        title: 'Guide',
+        title: 'Start',
         pages: [
-          { slug: 'defining-metrics', file: 'README.md', section: 'Defining metrics', blurb: 'Counters, gauges and histograms as values, and their labels' },
-          { slug: 'recording', file: 'README.md', section: 'Recording', blurb: 'Recording from an effect, and timing one' },
-          { slug: 'scrape-time', file: 'README.md', section: 'Reading at scrape time' },
-          { slug: 'runtimes', file: 'README.md', section: 'Runtimes' },
-          { slug: 'prometheus', file: 'README.md', section: 'The Prometheus backend' },
-          { slug: 'testing', file: 'README.md', section: 'Testing' },
-          { slug: 'dashboards', file: 'README.md', section: 'Dashboards', blurb: 'Grafana dashboards, Prometheus alerts and README tables from the same definitions' },
-          { slug: 'integrations', file: 'README.md', section: 'Integrations', description: 'metrics4s integrations: http4s, tapir and sttp share one set of HTTP definitions, so one dashboard row fits any of them; metrics4s-mongo listens to MongoDB.' },
-          { slug: 'modules', file: 'README.md', section: 'Modules', description: 'Every metrics4s module and what it depends on: a core with no dependencies, the Prometheus backend, four runtimes, testkit, Grafana, HTTP and MongoDB.' },
-          { slug: 'known-gaps', file: 'README.md', section: 'Known gaps' },
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose an integration'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'A whole service, and what to check before production' },
+          { slug: 'runtimes', file: 'docs/runtimes.md' },
+          { slug: 'recipes', file: 'RECIPES.md', blurb: 'A ZIO service, labels known at startup, errors as a label, and more', description: 'metrics4s recipes: serving /metrics from your own routes, a ZIO service, labels known only at startup, errors as a label, dashboards kept in the repository.' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every metrics4s guide and when to read it: definitions, labels, recording, Prometheus, dashboards, alerts, integrations, testing and errors.' },
+        ],
+      },
+      {
+        title: 'Metrics',
+        pages: [
+          { slug: 'defining-metrics', file: 'docs/defining-metrics.md', blurb: 'Constructors, names, units, buckets and info metrics' },
+          { slug: 'labels', file: 'docs/labels.md' },
+          { slug: 'recording', file: 'docs/recording.md' },
+          { slug: 'scrape-time', file: 'docs/scrape-time.md' },
+          { slug: 'prometheus', file: 'docs/prometheus.md' },
+        ],
+      },
+      {
+        title: 'Around the metrics',
+        pages: [
+          { slug: 'dashboards', file: 'docs/dashboards.md', blurb: 'Grafana dashboards and a table of metrics from the same definitions' },
+          { slug: 'alerts', file: 'docs/alerts.md' },
+          { slug: 'integrations', file: 'docs/integrations.md', description: 'metrics4s integrations: http4s, tapir and sttp share one set of HTTP definitions, so one dashboard row fits any of them; metrics4s-mongo listens to MongoDB.' },
+          { slug: 'testing', file: 'docs/testing.md' },
+          { slug: 'errors', file: 'docs/errors.md' },
         ],
       },
       {
         title: 'Reference',
         pages: [
-          { slug: 'recipes', file: 'RECIPES.md', blurb: 'A ZIO service, labels known at startup, errors as a label, and more', description: 'metrics4s recipes: serving /metrics from your own routes, a ZIO service, labels known only at startup, errors as a label, dashboards kept in the repository.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every metrics4s module and what it depends on: a core with no dependencies, the Prometheus backend, four runtimes, testkit, Grafana, HTTP and MongoDB.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
-          { slug: 'migration', file: 'MIGRATION.md', title: 'Migration to 2.0', blurb: 'Renamed series, checked units and series limits, and what to check before rolling out', description: 'Moving metrics4s from 1.x to 2.0.0: the renamed sttp series, checked byte counts and ratios, series limits, scoped registration, dashboards and alert rules.' },
+          { slug: 'migration', file: 'MIGRATION.md', title: 'Migration to 2.0', description: 'Moving metrics4s from 1.x to 2.0.0: the renamed sttp series, checked byte counts and ratios, series limits, scoped registration, dashboards and alert rules.' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
-          {
-            slug: 'how-it-compares',
-            file: 'README.md',
-            sections: ['How it compares', 'Adopters'],
-            title: 'How it compares',
-            description: 'metrics4s next to prometheus4cats, otel4s, Kamon and the metrics built into ZIO, and the companies that run it in production.',
-          },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'metrics4s next to prometheus4cats, otel4s, Kamon and the metrics built into ZIO, and the companies that run it in production.' },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every metrics4s release, newest first: what was added, changed and fixed. How to move from 1.x to 2.0 is on the migration page.' },
           { slug: 'roadmap', file: 'ROADMAP.md', description: 'metrics4s roadmap: 1.0.0 is the first release whose API is kept. What it fixed and added after the 0.2.0 preview, release by release.' },
         ],
       },
-      { title: 'Project', pages: [{ slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' }] },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
     ],
-    aliases: { contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {},
   },
   {
@@ -253,7 +309,7 @@ export const libraries = [
     no: '04',
     what: 'OAuth for Scala 3',
     repo: 'Sendline-now/oauth4s',
-    ref: 'v2.0.0',
+    ref: 'main',
     description: 'OAuth 2.0 / 2.1 and OpenID Connect client for Scala 3, with Google, Microsoft, Apple and five more providers ready to use.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [],
@@ -266,47 +322,62 @@ export const libraries = [
       chips: () => ['OAuth 2.1 · OpenID Connect', '8 providers'],
       third: { title: 'Providers', slug: 'providers' },
     },
-    next: ['authorization-code', 'openid-connect', 'providers', 'recipes'],
+    next: ['getting-started', 'providers', 'authorization-code', 'recipes'],
     groups: [
-      { title: 'Start', pages: [{ slug: '', title: 'Overview', file: 'README.md', sections: ['', 'Quick start'] }] },
       {
-        title: 'Guide',
+        title: 'Start',
         pages: [
-          { slug: 'authorization-code', file: 'README.md', section: 'The authorization code flow', blurb: 'authorize, complete, and the flow kept between them' },
-          { slug: 'other-grants', file: 'README.md', section: 'Other grants', description: 'oauth4s beyond the code flow: client credentials, refresh, token exchange, the device flow, revocation, introspection, and a token source that stays fresh.' },
-          { slug: 'openid-connect', file: 'README.md', section: 'OpenID Connect', blurb: 'Discovery, ID token validation, UserInfo and logout' },
-          { slug: 'providers', file: 'README.md', section: 'Providers', blurb: 'Google, Microsoft, Apple, Facebook, Instagram, Strava, VK ID and X', description: 'Sign-in with Google, Microsoft, Apple, Facebook, Instagram, Strava, VK ID and X in oauth4s: endpoints, scopes, PKCE and what each provider does differently.' },
-          { slug: 'jwt', file: 'README.md', section: 'JWT, JWK and JWKS' },
-          { slug: 'errors', file: 'README.md', section: 'Errors' },
-          { slug: 'runtimes', file: 'README.md', section: 'Runtimes' },
-          { slug: 'http-clients', file: 'README.md', section: 'HTTP clients' },
-          { slug: 'json-codecs', file: 'README.md', section: 'JSON codecs' },
-          { slug: 'testing', file: 'README.md', section: 'Testing' },
-          { slug: 'modules', file: 'README.md', section: 'Modules', description: 'Every oauth4s module and its dependencies: a dependency-free core, JWT, OpenID Connect, eight providers, four runtimes, three HTTP clients, three JSON codecs.' },
-          { slug: 'known-gaps', file: 'README.md', section: 'Known gaps' },
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose an HTTP client', 'Choose a JSON codec'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'A first run without an account, and the quick start line by line' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every oauth4s guide and when to read it: providers, OpenID Connect, the authorization code flow, other grants, JWT, HTTP clients, JSON and testing.' },
+        ],
+      },
+      {
+        title: 'Signing users in',
+        pages: [
+          { slug: 'providers', file: 'docs/providers.md', blurb: 'Google, Microsoft, Apple, Facebook, Instagram, Strava, VK ID and X', description: 'Sign-in with Google, Microsoft, Apple, Facebook, Instagram, Strava, VK ID and X in oauth4s: endpoints, scopes, PKCE and what each provider does differently.' },
+          { slug: 'openid-connect', file: 'docs/openid-connect.md' },
+          { slug: 'authorization-code', file: 'docs/authorization-code.md', blurb: 'authorize, complete, and the flow kept between them' },
+        ],
+      },
+      {
+        title: 'Tokens and APIs',
+        pages: [
+          { slug: 'other-grants', file: 'docs/other-grants.md', description: 'oauth4s beyond the code flow: client credentials, refresh, token exchange, the device flow, revocation, introspection, and a token source that stays fresh.' },
+          { slug: 'jwt', file: 'docs/jwt.md' },
+          { slug: 'errors', file: 'docs/errors.md' },
+        ],
+      },
+      {
+        title: 'In your application',
+        pages: [
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'oauth4s on cats-effect, ZIO, Kyo, rapid, or scala.util.Try with no effect system, and how to write a runtime of your own.' },
+          { slug: 'http-clients', file: 'docs/http-clients.md' },
+          { slug: 'json-codecs', file: 'docs/json-codecs.md' },
+          { slug: 'testing', file: 'docs/testing.md' },
+          { slug: 'recipes', file: 'RECIPES.md', blurb: 'A sign-in with a cookie, guarding an API, a provider of your own' },
         ],
       },
       {
         title: 'Reference',
         pages: [
-          { slug: 'recipes', file: 'RECIPES.md' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every oauth4s module and its dependencies: a dependency-free core, JWT, OpenID Connect, eight providers, four runtimes, three HTTP clients, three JSON codecs.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
-          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
-          {
-            slug: 'how-it-compares',
-            file: 'README.md',
-            sections: ['How it compares', 'Adopters'],
-            title: 'How it compares',
-            description: 'oauth4s next to sttp-oauth2, pac4j, jwt-scala and the archived Silhouette and tsec, and the companies that run it in production.',
-          },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md', description: 'What oauth4s promises between releases, how to move from 1.x to 2.0.0, the versions it is tested against and the specifications it implements.' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'oauth4s next to sttp-oauth2, pac4j, jwt-scala and the archived Silhouette and tsec, and the companies that run it in production.' },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every oauth4s release, newest first, in Keep a Changelog form: what was added and changed, and whether it stays binary compatible with the release before.' },
           { slug: 'roadmap', file: 'ROADMAP.md' },
         ],
       },
-      { title: 'Project', pages: [{ slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' }] },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
     ],
-    aliases: { contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {},
   },
 ];
@@ -331,9 +402,10 @@ export const hub = {
     ['Cores depend on nothing', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
     // .github/workflows/ci.yml in all four runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
-    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs, oauth4s
+    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
+    // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example"
-    ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI; oauth4s starts a new baseline at 2.0.0, a major release. mongo4s, metrics4s and oauth4s also check the code in their docs against the code itself.'],
+    ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI; oauth4s starts a new baseline at 2.0.0, a major release. All four also check the code in their docs against the code itself.'],
   ],
   together: {
     // metrics4s README, Integrations: MongoMetrics(...).register[IO], listeners.applyTo(MongoClientSettings.builder()),
