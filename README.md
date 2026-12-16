@@ -37,8 +37,9 @@ npm run serve      # http://localhost:4173, served the way Pages serves it
 ## Checking the examples
 
 After building, run `npm run check:examples` with Scala CLI on the path and JDK 25 for the full matrix.
-Use `npm run check:examples -- service-zio.scala` to run just one download. The check runs the files from
-`site/examples/` in `node_modules/.examples/` and verifies their output. It needs access to Maven Central
+Use `npm run check:examples -- service-zio.scala` to run just one download. Pull requests run the full matrix in CI. The check runs the files from
+`site/examples/` in `node_modules/.examples/` and verifies their output. It also compiles the hub's mongo4s and
+metrics4s snippet (`integration-zio.scala`). It needs access to Maven Central
 on a cold cache. The MongoDB testkit supplies an in-memory collection. The test OpenID provider and the Prometheus
 exporter use temporary loopback ports. No credentials are needed.
 

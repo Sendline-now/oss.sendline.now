@@ -2,6 +2,8 @@ export const backends = { logback: 'Logback', log4j2: 'Log4j2', slf4j: 'Slf4j', 
 
 export const buildFiles = { sbt: 'build.sbt', cli: 'Scala CLI', mill: 'build.mill' };
 
+const newer = (a, b) => (a.localeCompare(b, 'en', { numeric: true }) < 0 ? b : a);
+
 export function installation(libraries, runtime, backend = 'logback') {
   const modules = [];
   const imports = [];
@@ -14,7 +16,9 @@ export function installation(libraries, runtime, backend = 'logback') {
     if (id === 'logging4s') imports.push(`import logging4s.${backend}.${backends[backend]}Instances.given`);
     jdk = Math.max(jdk, java[runtime.id] ?? java.base);
   }
-  return { modules, jdk, imports: imports.sort((a, b) => a.length - b.length).join('\n') };
+  // The newest Scala of the selection: an older compiler cannot read a newer library.
+  const scala = libraries.map((lib) => lib.scala).reduce(newer);
+  return { modules, jdk, scala, imports: imports.sort((a, b) => a.length - b.length).join('\n') };
 }
 
 export function dependencies(modules, tool) {

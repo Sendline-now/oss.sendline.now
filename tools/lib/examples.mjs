@@ -73,6 +73,26 @@ val settings = MongoMetrics(collections)
     listeners.applyTo(builder).build()
   }`;
 
+// The hub shows only the snippet. Wrapped like this it compiles, which is what check-examples.mjs does with it.
+export const integrationProgram = (lib, runtime) => {
+  const { modules, imports, scala } = installation([lib], runtime);
+  modules.push({ name: 'metrics4s-mongo', organization: lib.organization, version: lib.version });
+  return `//> using scala ${scala}
+${dependencies(modules, 'cli')}
+
+import com.mongodb.MongoClientSettings
+
+import metrics4s.Metrics
+import metrics4s.mongo.MongoMetrics
+
+${imports}
+
+def demo(using Metrics[${effectImport('metrics4s', runtime)}]) =
+${indent(integrationExample(runtime), 2)}
+  settings
+`;
+};
+
 export function example(libraries, runtime) {
   const ids = libraries.map((lib) => lib.id);
   const id = ids.length === 1 ? ids[0] : 'service';
@@ -80,7 +100,7 @@ export function example(libraries, runtime) {
   const logging = ids.includes('logging4s');
   const oauth = ids.includes('oauth4s');
   const metrics = ids.includes('metrics4s');
-  const { modules, imports, jdk } = installation(libraries, runtime, 'console');
+  const { modules, imports, jdk, scala } = installation(libraries, runtime, 'console');
   const { type: F, stream, run, imports: external } = effects[runtime.id];
   const local = [];
   const java = [];
@@ -171,7 +191,7 @@ ${run}`;
   const body = oauth
     ? `val server = FakeAuthorizationServer.start()\ntry\n${indent(program, 2)}\nfinally server.close()`
     : program;
-  const directives = `//> using scala ${libraries[0].scala}\n${dependencies(modules, 'cli')}`;
+  const directives = `//> using scala ${scala}\n${dependencies(modules, 'cli')}`;
   const source = [directives, block(java), block(thirdParty), block(local), imports,
     `@main def demo(): Unit =\n${indent(body, 2)}`].filter(Boolean).join('\n\n') + '\n';
   return { name: `${id}-${runtime.id}.scala`, source, jdk };

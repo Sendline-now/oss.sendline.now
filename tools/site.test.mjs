@@ -18,9 +18,10 @@ test('the builder covers every library selection, runtime, backend and build too
     const selection = libs.filter((_, i) => mask & (1 << i));
     for (const rt of runtimes) {
       for (const backend of Object.keys(backends)) {
-        const { modules, jdk, imports } = installation(selection, rt, backend);
+        const { modules, jdk, scala, imports } = installation(selection, rt, backend);
         const expectedJdk = Math.max(...selection.map(({ java }) => Number(java[rt.id] ?? java.base)));
         assert.equal(jdk, expectedJdk);
+        assert.ok(selection.some((l) => l.scala === scala));
         const names = modules.map((m) => m.name);
         assert.equal(new Set(names).size, names.length);
         for (const { id } of libs) {
@@ -54,6 +55,13 @@ test('the builder covers every library selection, runtime, backend and build too
       }
     }
   }
+});
+
+test('a selection takes the newest Scala version of its libraries', () => {
+  const [first, second] = libs;
+  const pick = (a, b) => installation([{ ...first, scala: a }, { ...second, scala: b }], runtimes[0]).scala;
+  assert.equal(pick('3.9.0', '3.10.1'), '3.10.1');
+  assert.equal(pick('3.10.1', '3.9.0'), '3.10.1');
 });
 
 test('all install snippets use the same dependencies as the project builder', async () => {
@@ -133,8 +141,8 @@ test('each download matches its visible source, Scala version and run command', 
       assert.equal(href, `/examples/${filename}`);
       const source = await readFile('site' + href, 'utf8');
       const selection = id === 'service' ? libs : libs.filter((lib) => lib.id === id);
-      const { modules, jdk } = installation(selection, rt, 'console');
-      assert.ok(source.startsWith(`//> using scala ${selection[0].scala}\n${dependencies(modules, 'cli')}\n`));
+      const { modules, jdk, scala } = installation(selection, rt, 'console');
+      assert.ok(source.startsWith(`//> using scala ${scala}\n${dependencies(modules, 'cli')}\n`));
       assert.ok(panel.querySelector('.run-row').text.includes(`JDK ${jdk}+`));
       assert.equal(panel.querySelector('pre').text, `scala-cli run ${filename}`);
       assert.equal(panel.querySelector('.source-code pre').text, source.trimEnd());

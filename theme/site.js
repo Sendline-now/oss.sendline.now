@@ -89,12 +89,12 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
       return;
     }
     const choice = config.runtimes.find((r) => r.id === runtime);
-    const { modules, imports, jdk } = installation(libs, choice, backend.value);
+    const { modules, imports, jdk, scala: version } = installation(libs, choice, backend.value);
     const [build, scala] = output.querySelectorAll('pre code');
     renderBuildCode(build, dependencies(modules, tool));
     renderBuildCode(scala, imports);
     output.querySelector('.code-lang').textContent = buildFiles[tool];
-    status.textContent = `Scala ${libs[0].scala} · JDK ${jdk}+ · ${modules.length} module${modules.length === 1 ? '' : 's'}`;
+    status.textContent = `Scala ${version} · JDK ${jdk}+ · ${modules.length} module${modules.length === 1 ? '' : 's'}`;
   }
 
   const selectRuntime = (id) => {
@@ -143,6 +143,8 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
     });
   });
   document.querySelectorAll('.tabs').forEach((group) => group.addEventListener('keydown', (event) => {
+    // Alt, Ctrl and Cmd with an arrow belong to the browser: Alt+Left goes back.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const buttons = [...group.querySelectorAll('button')];
     const i = buttons.indexOf(event.target);
     const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: buttons.length - 1 }[event.key];
@@ -434,7 +436,7 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
 
     document.addEventListener('keydown', (event) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable;
-      const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+      const shortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k';
       if (shortcut || (event.key === '/' && !typing)) {
         event.preventDefault();
         open();

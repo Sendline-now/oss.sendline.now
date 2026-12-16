@@ -968,7 +968,8 @@ td .lib .mark { width: 20px; height: 20px; }
   .lane-arrow { margin-left: 0; }
 }
 
-@media (max-width: 380px) {
+/* The lockup and four buttons need 354 px. Below that the header takes the kit's small mark, 40 × 40. */
+@media (max-width: 359px) {
   .topbar .brand .lockup { width: 40px; height: 40px; margin-left: 0; }
   .topbar .lockup.art-dark { content: url(/brand/sendline/small-mark-full-dark-120.svg); }
   .topbar .lockup.art-light { content: url(/brand/sendline/small-mark-full-light-120.svg); }

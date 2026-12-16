@@ -427,7 +427,7 @@ ${matrix(all)}
     <div class="band-head">
       <div>
         <span class="eyebrow">Adopters</span>
-        <h2>${hub.adopters.length === 1 ? `In production at ${esc(hub.adopters[0].name)}` : 'Who runs them'}</h2>
+        <h2>Who runs them</h2>
       </div>
       <p>Using a library in production? Add your company to the Adopters section of its README to appear here.</p>
     </div>

@@ -70,7 +70,7 @@ export function starter(plans) {
 
 export const builder = (plans) => {
   const libs = plans.map(spec);
-  const { modules, imports, jdk } = installation(libs, runtimes[0]);
+  const { modules, imports, jdk, scala } = installation(libs, runtimes[0]);
   const config = esc(JSON.stringify({ libs, runtimes }));
   return `<div class="builder" data-builder="${config}" data-pagefind-ignore>
     <div class="choices">
@@ -84,7 +84,7 @@ export const builder = (plans) => {
       <label>Logging backend<select name="backend">
         ${Object.keys(backends).map((name) => `<option>${name}</option>`).join('')}
       </select></label>
-      <p class="dim" role="status">Scala ${libs[0].scala} · JDK ${jdk}+</p>
+      <p class="dim" role="status">Scala ${scala} · JDK ${jdk}+</p>
     </div>
     <div class="outputs">
       ${codeBlock(dependencies(modules, 'sbt'), 'scala', buildFiles.sbt)}
