@@ -53,8 +53,11 @@ ${lib ? `  <link rel="icon" href="/brand/${lib.id}-favicon.svg" type="image/svg+
   <meta property="og:url" content="${site.url}${path}"/>${lib ? `
   <meta property="og:image" content="${site.url}/brand/${lib.id}-social.png"/>
   <meta property="og:image:width" content="1280"/>
-  <meta property="og:image:height" content="640"/>
-  <meta name="twitter:card" content="summary_large_image"/>` : ''}
+  <meta property="og:image:height" content="640"/>` : `
+  <meta property="og:image" content="${site.url}/brand/sendline/og-image-1200x630.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>`}
+  <meta name="twitter:card" content="summary_large_image"/>
   <script>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t } catch {}</script>${extra}
   <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href="/assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin/>
@@ -67,7 +70,7 @@ const topbar = (lib) => `
     <button class="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open navigation" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>` : ''}
-    <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/sendline-lockup-dark.png" width="138" height="28" alt=""/><img class="lockup art-light" src="/brand/sendline/sendline-lockup-light.png" width="138" height="28" alt=""/><span class="brand-sub">oss</span></a>
+    <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/lockup-horizontal-full-dark-512.svg" width="179" height="56" alt=""/><img class="lockup art-light" src="/brand/sendline/lockup-horizontal-full-light-512.svg" width="179" height="56" alt=""/><span class="brand-sub">oss</span></a>
     <nav class="libs" aria-label="Libraries">
       ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
     </nav>
@@ -95,7 +98,7 @@ const footer = (lib, facts) => `
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/sendline-lockup-dark.png" width="138" height="28" alt=""/><img class="lockup art-light" src="/brand/sendline/sendline-lockup-light.png" width="138" height="28" alt=""/><span class="brand-sub">oss</span></a>
+      <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/lockup-horizontal-full-dark-512.svg" width="179" height="56" alt=""/><img class="lockup art-light" src="/brand/sendline/lockup-horizontal-full-light-512.svg" width="179" height="56" alt=""/><span class="brand-sub">oss</span></a>
       <p>Effect-agnostic Scala 3 libraries, published under the Apache License 2.0.</p>
     </div>
     <div>

@@ -1,19 +1,10 @@
-// The library marks are the Sendline patch (sendline.now design/BRAND.md) in the library's colour, with the library's
-// glyph knocked out in a dark ink of the same hue, the way sendline.now pairs a section colour with its ink
-// (web/app/utils/sectionMark.ts). The wordmarks reuse the construction of the SENDLINE letters: one stroke of 7,
-// square caps, round joins, a 42-unit advance and a 6–48 cap height, with the two-part rule underneath.
+// The library marks are a seven-sided patch, the shape of Sendline's first mark, in the library's colour, with the
+// library's glyph knocked out in a dark ink of the same hue, the way sendline.now pairs a section colour with its ink.
+// The wordmarks keep that first logo's lettering: one stroke of 7, square caps, round joins, a 42-unit advance and a
+// 6–48 cap height, with the two-part rule underneath. Sendline's own logo is the brand kit's, in brand/sendline/.
 
 export const patch = 'M60 6 L105 24 L114 72 L84 110 H36 L6 72 L15 24 Z';
 export const rim = 'M60 15 L96 30 L103 69 L79 100 H41 L17 69 L24 30 Z';
-
-export const sendline = {
-  colour: '#df7859',
-  knockout: '#ffffff',
-  route: 'M34 83 C34 66 53 69 53 54 C53 39 72 44 86 31',
-  smallRoute: 'M34 83 C34 64 55 68 55 52 C55 36 74 42 88 30',
-  start: [34, 83, 7],
-  arrow: 'M86 22 L101 28 L89 39 Z',
-};
 
 export const letters = {
   A: 'M4 48 L17 6 L30 48 M8.5 34 H25.5',
@@ -97,32 +88,22 @@ export const smallBody = (mark) => `<path fill="${mark.colour}" d="${patch}"/>
 ${mark.small.map((d) => `      <path d="${d}"/>`).join('\n')}
     </g>`;
 
-// The rule breaks where the name meets the shared 4S, as SENDLINE's breaks between SEND and LINE.
-export const wordBody = (word, letterInk, ruleColour, x, y, { rule = true, id } = {}) => {
+// The rule breaks where the name meets the shared 4S.
+export const wordBody = (word, letterInk, ruleColour, x, y, { id } = {}) => {
   const split = word.length - 2;
   const nameEnd = (split - 1) * advance + 32;
   const suffixStart = split * advance + 4;
   const gap = (nameEnd + suffixStart) / 2;
   const glyphs = [...word].map((letter, i) => `    <path transform="translate(${i * advance})" d="${letters[letter]}"/>`).join('\n');
-  const rules = rule
-    ? `\n    <path stroke="${ruleColour}" stroke-width="5" d="M4 66 H${gap - 3}"/>
-    <path stroke="${ruleColour}" stroke-width="5" d="M${gap + 3} 66 H${(word.length - 1) * advance + 30}"/>`
-    : '';
+  const rules = `
+    <path stroke="${ruleColour}" stroke-width="5" d="M4 66 H${gap - 3}"/>
+    <path stroke="${ruleColour}" stroke-width="5" d="M${gap + 3} 66 H${(word.length - 1) * advance + 30}"/>`;
 
   return `<g ${id ? `id="${id}" ` : ''}aria-label="${word}" transform="translate(${x} ${y})"
      fill="none" stroke="${letterInk}" stroke-width="7" stroke-linecap="square" stroke-linejoin="round">
 ${glyphs}${rules}
   </g>`;
 };
-
-export const sendlineMark = () => `<path fill="${sendline.colour}" d="${patch}"/>
-    <path fill="none" stroke="${sendline.knockout}" stroke-width="4" opacity="0.85" d="${rim}"/>
-    <path fill="none" stroke="${sendline.knockout}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="${sendline.route}"/>
-    <circle cx="${sendline.start[0]}" cy="${sendline.start[1]}" r="${sendline.start[2]}" fill="${sendline.knockout}"/>
-    <path fill="${sendline.knockout}" d="${sendline.arrow}"/>`;
-
-export const sendlineSmall = () => `<path fill="${sendline.colour}" d="${patch}"/>
-  <path fill="none" stroke="${sendline.knockout}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="${sendline.smallRoute}"/>`;
 
 export const inlineSvg = (body, { label, className = 'mark', viewBox = '0 0 120 120' } = {}) =>
   `<svg class="${className}" viewBox="${viewBox}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${body}</svg>`;

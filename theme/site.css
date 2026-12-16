@@ -358,12 +358,12 @@ code, pre, kbd { font-family: var(--f-mono); font-variant-ligatures: none; }
 .wordmark { font-family: var(--f-cond); font-weight: 700; letter-spacing: .01em; line-height: 1; }
 .wordmark b { font-weight: inherit; color: var(--acc-tx); }
 
-/* The horizontal lockup from sendline.now's brand-kit/, full-dark on dark and full-light on light, at 138 px wide (the
-   kit's digital minimum is 120). The sub-site stands outside the lockup's clear space, after a divider; nothing is
-   typed into the lockup itself. */
+/* The horizontal lockup from sendline.now's brand-kit/, full-dark on dark and full-light on light, at the 179 × 56
+   the kit gives a header, 128 × 40 on a phone (its minimum is 120 wide). The file carries its own clear space, so the
+   negative margin lines the falcon up with the page edge and the sub-site stands after a divider. */
 .brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--tx); flex: none; }
-.brand .lockup { display: block; width: 138px; height: 28px; }
-.brand-sub { margin-left: 16px; padding-left: 12px; border-left: 1px solid var(--line-2); font: 600 15px/22px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--tx-3); }
+.brand .lockup { display: block; width: 179px; height: 56px; margin-left: -9px; }
+.brand-sub { margin-left: 4px; padding-left: 12px; border-left: 1px solid var(--line-2); font: 600 15px/22px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--tx-3); }
 
 /* A picture drawn for one scheme hides in the other, by the same three states as the tokens. */
 html[data-theme='light'] .art-dark { display: none !important; }
@@ -870,7 +870,15 @@ td .lib .mark { width: 20px; height: 20px; }
 .mobile-libs a[aria-current='page'] { color: var(--tx); background: var(--panel); box-shadow: inset 3px 0 0 var(--acc-bar); }
 .mobile-libs .mark { width: 20px; height: 20px; }
 
+/* The lockup and four buttons need 354 px. Below that the header takes the kit's small mark, 40 × 40. */
+@media (max-width: 359px) {
+  .topbar .brand .lockup { width: 40px; height: 40px; margin-left: 0; }
+  .topbar .lockup.art-dark { content: url(/brand/sendline/small-mark-full-dark-120.svg); }
+  .topbar .lockup.art-light { content: url(/brand/sendline/small-mark-full-light-120.svg); }
+}
+
 @media (max-width: 640px) {
+  .brand .lockup { width: 128px; height: 40px; margin-left: -6px; }
   .brand-sub { display: none; }
   .hub-hero { padding: 40px 0 28px; }
   .next-cards, .gate-mini { grid-template-columns: 1fr; }
