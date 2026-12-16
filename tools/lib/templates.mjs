@@ -1,6 +1,7 @@
 import { hub, libraries, runtimes, site } from '../../site.config.mjs';
-import { builder, install, runtimePicker, sample, starter } from './widgets.mjs';
-import { esc, highlight } from './docs.mjs';
+import { builder, install, runtimePicker, sample, starter, variants } from './widgets.mjs';
+import { codeBlock, esc } from './docs.mjs';
+import { integrationExample } from './examples.mjs';
 import { marks, patch, rim } from './marks.mjs';
 
 const wordmark = (id) => id.replace(/4s$/, '<b>4s</b>');
@@ -203,11 +204,14 @@ const overviewHead = (lib, facts, overview) => `
       ${lib.chips(facts.all).map(([label, value]) => `<li class="chip">${esc(label)} <strong>${esc(value)}</strong></li>`).join('\n      ')}
     </ul>
 
-    ${heading('install', 'Install')}
-    ${install(lib, facts)}
-    <p class="install-note">Your runtime selection applies to all four libraries. ${lib.installNote}</p>
-    ${heading('quick-start', 'Quick start')}
-    ${starter([{ lib, facts }])}
+    <section class="quick-path">
+      ${runtimePicker()}
+      ${heading('install', 'Install')}
+      ${install(lib, facts)}
+      <p class="install-note">Your runtime selection applies to all four libraries. ${lib.installNote}</p>
+      ${heading('quick-start', 'Quick start')}
+      ${starter([{ lib, facts }])}
+    </section>
 ${overview.glance ? `\n    ${heading('at-a-glance', 'At a glance')}\n    <div class="prose">\n${overview.glance}    </div>` : ''}`;
 
 const whereNext = (lib, pages) => `
@@ -336,7 +340,7 @@ const matrix = (all) => `
     <div class="matrix-wrap">
       <table>
         <thead>
-        <tr><th>Library</th><th>Latest</th><th>Scala</th><th>JDK</th>${runtimes.map((runtime) => `<th>${runtime.label}</th>`).join('')}</tr>
+        <tr><th>Library</th><th>Latest</th><th>Scala</th><th>JDK</th>${runtimes.map((runtime) => `<th data-runtime-column="${runtime.id}">${runtime.label}</th>`).join('')}</tr>
         </thead>
         <tbody>
         ${all.map(({ lib, facts }) => `<tr>
@@ -344,7 +348,7 @@ const matrix = (all) => `
           <td class="mono">${esc(facts.version)}</td>
           <td class="mono">${esc(facts.scala)}</td>
           <td>${jdk(lib)} <span class="note">· ${esc(jdkNotes(lib))}</span></td>
-          ${runtimes.map((runtime) => `<td class="mono">${esc(facts.runtimes[runtime.id])}</td>`).join('')}
+          ${runtimes.map((runtime) => `<td class="mono" data-runtime-column="${runtime.id}">${esc(facts.runtimes[runtime.id])}</td>`).join('')}
         </tr>`).join('\n        ')}
         </tbody>
       </table>
@@ -446,9 +450,8 @@ ${matrix(all)}
         <p class="dim">${hub.together.series.map((series) => `<code>${esc(series)}</code>`).join(', ')}</p>
         <p><a href="/metrics4s/integrations/">metrics4s integrations →</a></p>
       </div>
-      <div class="code">
-        <div class="code-head" data-pagefind-ignore><span class="code-lang">Scala · cats-effect</span><button class="copy" type="button">Copy</button></div>
-        ${highlight(hub.together.code, 'scala')}
+      <div data-pagefind-ignore>
+        ${variants((runtime) => codeBlock(integrationExample(runtime), 'scala', `Scala · ${runtime.label}`))}
       </div>
     </div>
   </section>

@@ -64,8 +64,38 @@ test('all install snippets use the same dependencies as the project builder', as
       const install = doc.querySelector(panel);
       assert.equal(install.hasAttribute('hidden'), rt !== runtimes[0]);
       assert.deepEqual(install.querySelectorAll('pre').map((pre) => pre.text), [build, imports]);
-      assert.equal(card.querySelector(`${panel} pre`).text, build);
+      assert.equal(card.querySelector(`[data-snippet-panel="install"] ${panel} pre`).text, build);
     }
+  }
+});
+
+test('one runtime picker controls every example on a page', async () => {
+  assert.equal(home.querySelectorAll('.runtime-picker').length, 1);
+  assert.equal(home.querySelectorAll('[data-runtime-tab]').length, runtimes.length);
+  for (const lib of libs) {
+    const doc = await page(lib.id + '/');
+    assert.equal(doc.querySelectorAll('.runtime-picker').length, 1);
+    const card = home.querySelector(`.lane[data-lib="${lib.id}"]`);
+    const seen = new Set();
+    for (const rt of runtimes) {
+      const panel = `[data-runtime-panel="${rt.id}"]`;
+      const example = card.querySelector(`[data-snippet-panel="example"] ${panel} pre`);
+      const [effect, , ...lines] = example.text.split('\n');
+      const method = lines.join('\n');
+      assert.ok(effect.startsWith('import '));
+      assert.match(method, /\n  for\n    [^\n]+ <- .+\n  yield /s);
+      for (const color of ['--shiki-token-keyword', '--syn-type', '--shiki-token-function']) {
+        assert.ok(example.innerHTML.includes(color), `${lib.id}/${rt.id} missing ${color}`);
+      }
+      const source = await readFile(`site/examples/${lib.id}-${rt.id}.scala`, 'utf8');
+      assert.ok(source.split('\n').includes(effect));
+      const start = source.indexOf(method.split('\n')[0]);
+      assert.ok(start > 0);
+      const padding = source.slice(source.lastIndexOf('\n', start) + 1, start);
+      assert.ok(source.includes(method.replace(/^.+/gm, (line) => padding + line)));
+      seen.add(example.text);
+    }
+    assert.equal(seen.size, runtimes.length);
   }
 });
 

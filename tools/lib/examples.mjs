@@ -7,7 +7,7 @@ export const spec = ({ lib, facts }) => ({
 
 const effects = {
   cats: { type: 'IO', stream: 'CatsStream[IO]', imports: ['cats.effect.IO', 'cats.effect.unsafe.implicits.global'], run: 'program.unsafeRunSync()' },
-  zio: { type: 'Task', stream: 'ZioStream', imports: ['zio.{Runtime, Task, Unsafe}'], run: 'Unsafe.unsafe { implicit u => Runtime.default.unsafe.run(program).getOrThrowFiberFailure() }' },
+  zio: { type: 'Task', stream: 'ZioStream', imports: ['zio.Task', 'zio.{Runtime, Unsafe}'], run: 'Unsafe.unsafe { implicit u =>\n  Runtime.default.unsafe.run(program).getOrThrowFiberFailure()\n}' },
   kyo: { type: 'KIO', stream: 'KStream', imports: ['kyo.*', 'kyo.AllowUnsafe.embrace.danger'], run: 'KyoApp.Unsafe.runAndBlock(Duration.Infinity)(program).getOrThrow' },
   rapid: { type: 'Task', stream: 'RapidStream', imports: ['rapid.Task'], run: 'program.sync()' },
 };
@@ -22,6 +22,56 @@ export const descriptions = {
 
 const indent = (text, n) => text.replace(/^.+/gm, (line) => ' '.repeat(n) + line);
 const block = (imports) => imports.map((name) => 'import ' + name).sort((a, b) => a.length - b.length).join('\n');
+
+// Each card shows the same method that the downloadable program calls.
+const methods = {
+  mongo4s: (F) => `def save(user: User): ${F}[Option[User]] =
+  val key = Field.of[User, String](_.subject)
+  for
+    _     <- users.insertOne(user)
+    saved <- users.find(key.equalTo(user.subject)).first
+  yield saved`,
+  logging4s: (F) => `final case class User(id: Int, name: String) derives Loggable
+
+def logUser(user: User): ${F}[Unit] =
+  for
+    log <- Logging.create[${F}]("Users")
+    _   <- log.info("user created", user)
+  yield ()`,
+  metrics4s: (F) => `def recordSignIn: ${F}[Unit] =
+  val total = Counter("sign_ins", "Successful sign-ins")
+  for
+    count <- metrics.register(total)
+    _     <- count.inc()
+  yield ()`,
+  oauth4s: (F) => `def signIn(client: OidcClient[${F}]): ${F}[String] =
+  for
+    flow     <- client.authorize(redirect)
+    url      = server.approve(flow.url)
+    callback = AuthorizationCallback.fromUrl(url)
+    tokens   <- client.complete(flow, callback)
+  yield tokens.identity.subject`,
+};
+
+const kyoTypes = {
+  mongo4s: 'mongo4s.kyo.KIO', logging4s: 'logging4s.kyo.KIO',
+  metrics4s: 'metrics4s.runtime.kyo.KIO', oauth4s: 'oauth4s.runtime.kyo.KIO',
+};
+
+const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] : effects[runtime.id].imports[0];
+
+export const cardExample = (id, runtime) =>
+  `import ${effectImport(id, runtime)}\n\n${methods[id](effects[runtime.id].type)}`;
+
+export const integrationExample = (runtime) => `import ${effectImport('metrics4s', runtime)}
+
+val collections = List("users", "events")
+val settings = MongoMetrics(collections)
+  .register[${effects[runtime.id].type}]
+  .map { listeners =>
+    val builder = MongoClientSettings.builder()
+    listeners.applyTo(builder).build()
+  }`;
 
 export function example(libraries, runtime) {
   const ids = libraries.map((lib) => lib.id);
@@ -41,9 +91,8 @@ export function example(libraries, runtime) {
     const { organization, version } = libraries.find((l) => l.id === lib);
     modules.push({ name: lib + '-testkit', organization, version });
   };
-  if (runtime.id === 'kyo') {
-    local.push({ mongo4s: 'mongo4s.kyo.KIO', logging4s: 'logging4s.kyo.KIO', metrics4s: 'metrics4s.runtime.kyo.KIO', oauth4s: 'oauth4s.runtime.kyo.KIO' }[ids[0]]);
-  }
+  if (runtime.id === 'kyo') local.push(kyoTypes[ids[0]]);
+  const service = id === 'service';
 
   if (oauth) {
     extra('oauth4s');
@@ -55,29 +104,32 @@ val redirect = RedirectUri("http://127.0.0.1/callback")`);
   server.issuer,
   server.clientId,
   ClientAuthentication.SecretBasic(server.clientSecret)
-)
-flow <- client.authorize(redirect, AuthorizationOptions.scoped("email"))
-callback = AuthorizationCallback.fromUrl(server.approve(flow.url))
-tokens <- client.complete(flow, callback)`);
+)`);
+    steps.push(service
+      ? `flow     <- client.authorize(redirect, AuthorizationOptions.scoped("email"))
+callback  = AuthorizationCallback.fromUrl(server.approve(flow.url))
+tokens   <- client.complete(flow, callback)`
+      : 'subject <- signIn(client)');
   }
-  if (mongo || logging) {
-    const derives = [mongo && 'WireCodec', logging && 'Loggable'].filter(Boolean).join(', ');
+  if (mongo) {
+    const derives = logging ? 'WireCodec, Loggable' : 'WireCodec';
     setup.push(`final case class User(issuer: String, subject: String) derives ${derives}`);
     if (oauth) steps.push('user = User(tokens.identity.issuer, tokens.identity.subject)');
     else setup.push('val user = User("https://example.org", "user-1")');
-  }
-  if (mongo) {
     extra('mongo4s');
     local.push('mongo4s.Field', 'mongo4s.bson.direct.WireCodec', 'mongo4s.testkit.FakeMongoCollection', `mongo4s.${runtime.id}.${stream.split('[')[0]}`);
     setup.push(`val users = FakeMongoCollection.direct[${F}, ${stream}, User]()`);
-    steps.push(`_ <- users.insertOne(user)
-saved <- users.find(Field.of[User, String](_.subject).equalTo(user.subject)).first`);
+    steps.push(service
+      ? `key    = Field.of[User, String](_.subject)
+_     <- users.insertOne(user)
+saved <- users.find(key.equalTo(user.subject)).first`
+      : 'saved <- save(user)');
   }
   if (logging) {
     local.push('logging4s.core.{Loggable, Logging}');
     const loggingEffect = runtime.id === 'kyo' ? 'logging4s.kyo.KIO' : F;
-    steps.push(`log <- Logging.create[${loggingEffect}]("SignIn")
-_ <- log.info("user signed in", user)`);
+    if (service) steps.push(`log <- Logging.create[${loggingEffect}]("SignIn")
+_   <- log.info("user signed in", user)`);
   }
   if (metrics) {
     java.push('java.net.URI', 'scala.io.Source', 'scala.util.Using');
@@ -85,13 +137,17 @@ _ <- log.info("user signed in", user)`);
     local.push('metrics4s.Counter', 'metrics4s.prometheus.{PrometheusExporter, PrometheusMetrics}');
     setup.push(`val registry = PrometheusRegistry()
 val metrics = PrometheusMetrics[${F}](registry)`);
-    steps.push(`count <- metrics.register(Counter("sign_ins", "Successful sign-ins"))
-_ <- count.inc()
-sample <- PrometheusExporter.allocated[${F}]("127.0.0.1", 0, registry).use { exporter =>
+    steps.push(service
+      ? `count <- metrics.register(Counter("sign_ins", "Successful sign-ins"))
+_     <- count.inc()`
+      : '_ <- recordSignIn');
+    steps.push(`sample <- PrometheusExporter.allocated[${F}]("127.0.0.1", 0, registry).use { exporter =>
   metrics4s.Effect[${F}].delay {
     val url = URI.create(s"http://127.0.0.1:\${exporter.port}/metrics").toURL
     Using.resource(Source.fromURL(url)) { input =>
-      input.getLines().find(_.startsWith("sign_ins_total ")).getOrElse(sys.error("Missing counter"))
+      input.getLines()
+        .find(_.startsWith("sign_ins_total "))
+        .getOrElse(sys.error("Missing counter"))
     }
   }
 }`);
@@ -99,15 +155,17 @@ sample <- PrometheusExporter.allocated[${F}]("127.0.0.1", 0, registry).use { exp
   const result = [
     mongo && 'require(saved.contains(user))',
     mongo && 'println(saved)',
-    oauth && 'println(tokens.identity.subject)',
+    oauth && (service ? 'println(tokens.identity.subject)' : 'println(subject)'),
     metrics && 'println(sample)',
   ].filter(Boolean).join('\n');
+  if (!service) setup.push(methods[id](F));
+  const logic = id === 'logging4s'
+    ? 'logUser(User(1, "John"))'
+    : `for\n${indent(steps.join('\n'), 2)}\nyield\n${indent(result, 2)}`;
   const program = `${setup.join('\n\n')}
 
 def program: ${F}[Unit] =
-  for
-${indent(steps.join('\n'), 4)}
-  yield${result ? '\n' + indent(result, 4) : ' ()'}
+${indent(logic, 2)}
 
 ${run}`;
   const body = oauth

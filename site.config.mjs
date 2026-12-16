@@ -341,10 +341,5 @@ export const hub = {
     title: 'A mongo4s client that reports its own latency',
     text: '<code>metrics4s-mongo</code> listens to the MongoDB driver. Hand its listeners to the settings you build a mongo4s client from, and commands, failures and the connection pool show up as Prometheus series.',
     series: ['mongo_command_seconds{command, collection}', 'mongo_command_failures_total{command, collection}', 'mongo_pool_connections{state}', 'mongo_pool_checkout_seconds'],
-    code: `for
-  listeners <- MongoMetrics(List("users", "events")).register[IO].toResource
-  settings   = listeners.applyTo(MongoClientSettings.builder()).build()
-  client    <- MongoClientResource.fromSettings[IO](settings)
-yield client`,
   },
 };

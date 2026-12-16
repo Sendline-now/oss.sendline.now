@@ -1,7 +1,7 @@
 import { runtimes } from '../../site.config.mjs';
 import { backends, buildFiles, dependencies, installation } from '../../theme/dependencies.js';
 import { codeBlock, esc, highlight } from './docs.mjs';
-import { descriptions, example, spec } from './examples.mjs';
+import { cardExample, descriptions, example, spec } from './examples.mjs';
 
 export const runtimePicker = () => `
   <div class="runtime-picker" data-pagefind-ignore>
@@ -15,7 +15,6 @@ export const variants = (render) => runtimes.map((runtime, i) =>
   `<div data-runtime-panel="${runtime.id}"${i ? ' hidden' : ''}>${render(runtime)}</div>`).join('\n');
 
 export const install = (lib, facts) => `
-  ${runtimePicker()}
   <div data-pagefind-ignore>
     ${variants((runtime) => {
       const { modules, imports } = installation([spec({ lib, facts })], runtime);
@@ -23,14 +22,10 @@ export const install = (lib, facts) => `
     })}
   </div>`;
 
-const preview = {
-  mongo4s: 'val byId = Field.of[User, String](_.subject)\nusers.find(byId.equalTo("user-1")).first',
-  logging4s: 'final case class User(id: Int, name: String) derives Loggable\nlog.info("user created", User(1, "John"))',
-  metrics4s: 'jobs <- metrics.register(Counter("jobs", "Completed jobs"))\n_ <- jobs.inc()',
-  oauth4s: 'flow <- client.authorize(redirect)\ntokens <- client.complete(flow, callback)',
-};
-
-const logRecord = '{"message":"user created: user -> (id -> (1), name -> (John))","user":{"id":1,"name":"John"}}';
+const logRecord = JSON.stringify({
+  message: 'user created: user -> (id -> (1), name -> (John))',
+  user: { id: 1, name: 'John' },
+}, null, 2);
 
 export const sample = (lib, facts) => `
   <div class="code sample" data-pagefind-ignore>
@@ -42,7 +37,7 @@ export const sample = (lib, facts) => `
       </div>
       <button class="copy" type="button">Copy</button>
     </div>
-    <div data-snippet-panel="example">${highlight(preview[lib.id], 'scala')}</div>
+    <div data-snippet-panel="example">${variants((runtime) => highlight(cardExample(lib.id, runtime), 'scala'))}</div>
     ${lib.id === 'logging4s' ? `<div data-snippet-panel="output" hidden>${highlight(logRecord, 'json')}</div>` : ''}
     <div data-snippet-panel="install" hidden>
       ${variants((runtime) => highlight(dependencies(installation([spec({ lib, facts })], runtime).modules, 'sbt'), 'scala'))}
@@ -54,7 +49,6 @@ export function starter(plans) {
   const demo = libs.length > 1;
   return `<div class="starter">
     <p>${esc(descriptions[demo ? 'service' : libs[0].id])}</p>
-    ${runtimePicker()}
     <div data-pagefind-ignore>
       ${variants((runtime) => {
         const { name, source, jdk } = example(libs, runtime);
@@ -78,7 +72,6 @@ export const builder = (plans) => {
   const config = esc(JSON.stringify({ libs, runtimes }));
   return `<div class="builder" data-builder="${config}" data-pagefind-ignore>
     <div class="choices">
-      ${runtimePicker()}
       <fieldset>
         <legend>Libraries</legend>
         ${libs.map(({ id, version }) => `<label data-lib="${id}"><input type="checkbox" name="lib" value="${id}" checked>${id} <small>${version}</small></label>`).join('')}

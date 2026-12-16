@@ -53,6 +53,27 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
   const runtimes = [...new Set([...document.querySelectorAll('[data-runtime-tab]')].map((tab) => tab.dataset.runtimeTab))];
   let runtime = 'cats';
 
+  // Only the builder changes code after page load. Its vocabulary is limited to
+  // the dependency formats and given imports produced by dependencies.js.
+  function renderBuildCode(target, source) {
+    const tokens = /"[^"\n]*"|\/\/> using dep|[\w.]+::[\w.-]+:[\w.-]+|\b(?:import|given|def|mvn|mvnDeps|libraryDependencies|[A-Z]\w*)\b|\+\+?=|%%?/g;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const match of source.matchAll(tokens)) {
+      const word = match[0];
+      const span = document.createElement('span');
+      const color = word.startsWith('"') || word.includes('::') ? 'string'
+        : /^[A-Z]/.test(word) ? 'type'
+        : ['mvnDeps', 'libraryDependencies'].includes(word) ? 'function' : 'keyword';
+      span.style.color = `var(--syn-${color})`;
+      span.textContent = word;
+      fragment.append(source.slice(offset, match.index), span);
+      offset = match.index + word.length;
+    }
+    fragment.append(source.slice(offset));
+    target.replaceChildren(fragment);
+  }
+
   function updateBuild() {
     if (!builder) return;
     const selected = [...builder.querySelectorAll('input:checked')].map((input) => input.value);
@@ -70,8 +91,8 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
     const choice = config.runtimes.find((r) => r.id === runtime);
     const { modules, imports, jdk } = installation(libs, choice, backend.value);
     const [build, scala] = output.querySelectorAll('pre code');
-    build.textContent = dependencies(modules, tool);
-    scala.textContent = imports;
+    renderBuildCode(build, dependencies(modules, tool));
+    renderBuildCode(scala, imports);
     output.querySelector('.code-lang').textContent = buildFiles[tool];
     status.textContent = `Scala ${libs[0].scala} · JDK ${jdk}+ · ${modules.length} module${modules.length === 1 ? '' : 's'}`;
   }
@@ -80,6 +101,9 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
     runtime = runtimes.includes(id) ? id : 'cats';
     document.querySelectorAll('[data-runtime-tab]').forEach((tab) => {
       tab.setAttribute('aria-pressed', String(tab.dataset.runtimeTab === runtime));
+    });
+    document.querySelectorAll('[data-runtime-column]').forEach((cell) => {
+      cell.classList.toggle('selected-runtime', cell.dataset.runtimeColumn === runtime);
     });
     document.querySelectorAll('.starter').forEach((starter) => {
       const current = starter.querySelector('[data-runtime-panel]:not([hidden]) .source-code');
@@ -97,6 +121,14 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
     tab.addEventListener('click', () => {
       store('runtime', tab.dataset.runtimeTab);
       selectRuntime(tab.dataset.runtimeTab);
+      const matrix = document.querySelector('.matrix-wrap');
+      if (matrix && matrix.scrollWidth > matrix.clientWidth) {
+        const bounds = matrix.getBoundingClientRect();
+        if (bounds.top < innerHeight && bounds.bottom > 0) {
+          const selected = matrix.querySelector('th.selected-runtime').getBoundingClientRect();
+          matrix.scrollLeft += selected.right - bounds.right;
+        }
+      }
     });
   });
   selectRuntime(stored('runtime'));
@@ -123,18 +155,11 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
 
   // ---------- code ----------
 
-  const codeDialog = document.createElement('dialog');
-  codeDialog.className = 'code-dialog';
-  codeDialog.setAttribute('aria-label', 'Expanded code');
-  document.body.append(codeDialog);
-  codeDialog.addEventListener('click', (e) => { if (e.target === codeDialog) codeDialog.close(); });
-  codeDialog.addEventListener('close', () => codeDialog.replaceChildren());
-
   const control = (text, action) => Object.assign(document.createElement('button'), {
     type: 'button', className: 'code-action', textContent: text, onclick: action,
   });
 
-  function enableCode(block, expanded = false) {
+  function enableCode(block) {
     const pre = () => [...block.querySelectorAll('pre')].find((el) => !el.closest('[hidden]'));
     let head = block.querySelector('.code-head');
     if (!head) {
@@ -163,26 +188,13 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
         copy.classList.remove('done');
       }, 1600);
     };
-    if (block.classList.contains('sample')) return;
+    if (block.classList.contains('sample') || block.querySelector('.code-lang')?.textContent === 'Terminal') return;
     const wrap = control('Wrap', () => {
       const on = block.classList.toggle('nowrap');
       wrap.setAttribute('aria-pressed', String(!on));
     });
     wrap.setAttribute('aria-pressed', String(!block.classList.contains('nowrap')));
     head.insertBefore(wrap, copy);
-    if (expanded) {
-      head.append(control('Close', () => codeDialog.close()));
-    } else {
-      head.insertBefore(control('Expand', () => {
-        const clone = block.cloneNode(true);
-        clone.querySelectorAll('.code-action').forEach((btn) => btn.remove());
-        clone.querySelector('.copy').textContent = 'Copy';
-        codeDialog.replaceChildren(clone);
-        enableCode(clone, true);
-        codeDialog.showModal();
-        clone.querySelector('pre').focus();
-      }), copy);
-    }
   }
   document.querySelectorAll('.code').forEach((block) => enableCode(block));
 
@@ -423,7 +435,7 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
     document.addEventListener('keydown', (event) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable;
       const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
-      if ((shortcut || (event.key === '/' && !typing)) && !codeDialog.open) {
+      if (shortcut || (event.key === '/' && !typing)) {
         event.preventDefault();
         open();
       }
