@@ -132,7 +132,7 @@ export const libraries = [
     no: '02',
     what: 'Logging for Scala 3',
     repo: 'Sendline-now/logging4s',
-    ref: 'v7.1.0',
+    ref: 'v7.2.0',
     description: 'Structured logging for Scala 3: describe how a type renders once with Loggable, and log values directly.',
     versions: { scala: 'scalaLTS', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [],
@@ -152,7 +152,7 @@ export const libraries = [
         title: 'Guide',
         pages: [
           { slug: 'loggable', file: 'README.md', section: 'The Loggable type class', blurb: 'Derivation, named tuples, existing codecs and per-field policies' },
-          { slug: 'logging', file: 'README.md', section: 'Logging', blurb: 'Loggers, context that follows a fiber, and testing' },
+          { slug: 'logging', file: 'README.md', section: 'Logging', blurb: 'Loggers, multi-line values, context that follows a fiber, and testing' },
           { slug: 'backends', file: 'README.md', section: 'Backends', blurb: 'logback, log4j2, slf4j and the standalone console' },
           { slug: 'configuration', file: 'README.md', section: 'Configuration', blurb: 'How values render, from one config' },
           { slug: 'modules', file: 'README.md', section: 'Modules', blurb: 'Every artifact, and what each one promises' },
@@ -331,7 +331,7 @@ export const hub = {
     ['Cores depend on nothing', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
     // .github/workflows/ci.yml in all four runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
-    // 7.1.0 and logging4s 7.1.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs, oauth4s
+    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example"
     ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI; oauth4s starts a new baseline at 2.0.0, a major release. mongo4s, metrics4s and oauth4s also check the code in their docs against the code itself.'],
   ],
