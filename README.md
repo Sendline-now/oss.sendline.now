@@ -4,8 +4,8 @@ The site for Sendline's open-source Scala 3 libraries: [mongo4s](https://github.
 [logging4s](https://github.com/Sendline-now/logging4s), [metrics4s](https://github.com/Sendline-now/metrics4s) and
 [oauth4s](https://github.com/Sendline-now/oauth4s). It is a static site on GitHub Pages, built by a small Node generator
 from each library's own markdown at its release tag.
-Nothing about a library is written here twice: its pages are its README and docs, and the versions, Scala and runtime
-numbers come from its build.
+Release versions and Scala and runtime versions come from each library's build. The site adds a dependency builder,
+runnable examples and a sign-in demo that combines all four libraries.
 
 ## Layout
 
@@ -16,6 +16,9 @@ numbers come from its build.
 | `tools/lib/docs.mjs`        | markdown: GitHub heading ids, sections, Shiki highlighting, mermaid blocks                 |
 | `tools/lib/sources.mjs`     | where the docs are read from, and the facts read from each `build.sbt`                     |
 | `tools/lib/templates.mjs`   | the hub, the library pages and the 404                                                     |
+| `tools/lib/widgets.mjs`     | runtime selection, card previews, install snippets and the project builder                |
+| `theme/dependencies.js`      | module selection, JDK requirements, imports and sbt, Scala CLI and Mill 1.x syntax        |
+| `tools/lib/examples.mjs`    | Scala CLI downloads for each library and the combined sign-in demo                         |
 | `tools/check.mjs`           | every internal link and anchor in `site/` has to resolve                                   |
 | `tools/fetch-sources.mjs`   | shallow clones of each library at its ref, into `sources/`                                 |
 | `theme/`                    | the stylesheet, the script and the self-hosted fonts                                       |
@@ -27,8 +30,20 @@ numbers come from its build.
 npm ci
 npm run fetch      # each library at its ref, into sources/
 npm run build      # site/, with search index and link check
+npm test           # compare the builder, rendered snippets and downloadable sources
 npm run serve      # http://localhost:4173, served the way Pages serves it
 ```
+
+## Checking the examples
+
+After building, run `npm run check:examples` with Scala CLI on the path and JDK 25 for the full matrix.
+Use `npm run check:examples -- service-zio.scala` to run just one download. Pull requests run the full matrix in CI. The check runs the files from
+`site/examples/` in `node_modules/.examples/` and verifies their output. It also compiles the hub's mongo4s and
+metrics4s snippet (`integration-zio.scala`). It needs access to Maven Central
+on a cold cache. The MongoDB testkit supplies an in-memory collection. The test OpenID provider and the Prometheus
+exporter use temporary loopback ports. No credentials are needed.
+
+## Local source overrides
 
 To preview docs that are not pushed yet, point the build at working copies instead of `sources/`:
 
@@ -53,6 +68,8 @@ that points nowhere, or a release tag whose `build.sbt` says a different version
   anchor that now lives on another page, on to where it is.
 - **The overview.** The README's first paragraph is the tagline; its badges become the chips under the title and its
   list of section links becomes the sidebar. The rest of the intro is "At a glance".
+- **Quick start.** The overview offers one file per runtime. The README's cats-effect example follows as a
+  walkthrough. The selected runtime carries across the cards, builder and downloads in the same browser.
 - **Search.** [Pagefind](https://pagefind.app), indexed at build time, filtered to the current library by default.
 - **Diagrams.** mermaid blocks render in the browser, loaded only on pages that have one, in the theme's colours.
 - **Look.** sendline.now's design: its color tokens (light and dark, following the reader's system until they pick

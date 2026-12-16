@@ -27,10 +27,31 @@ jobs:
       - run: npm ci
       - run: npm run fetch
       - run: npm run build
+      - run: npm test
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+  # Runs every downloadable example and compiles the hub's integration snippet, so a library bump that breaks them
+  # fails its pull request. On main it would only repeat that and hold up the deploy.
+  examples:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: coursier/setup-action@6eefb29fad2c9de9f52a5f2cef1154195c9d4609 # v3.1.1
+        with:
+          jvm: temurin:25
+          apps: scala-cli
+      - run: npm ci
+      - run: npm run fetch
+      - run: npm run build
+      - run: npm run check:examples
 
   deploy:
     if: github.event_name != 'pull_request'

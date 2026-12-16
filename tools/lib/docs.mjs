@@ -5,6 +5,12 @@ import { createCssVariablesTheme, createHighlighter } from 'shiki';
 // Code is coloured at build time against CSS variables, so the same markup serves both themes and the site's
 // stylesheet decides what a keyword looks like.
 const theme = createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--shiki-', variableDefaults: {}, fontStyle: true });
+theme.tokenColors.push(
+  { scope: 'entity.name.class', settings: { foreground: 'var(--syn-type)' } },
+  { scope: 'entity.name.import', settings: { foreground: 'var(--syn-package)' } },
+  { scope: 'variable.stable.declaration.scala', settings: { foreground: 'var(--syn-binding)' } },
+  { scope: 'variable.parameter.scala', settings: { foreground: 'var(--syn-binding)' } },
+);
 const languages = ['scala', 'bash', 'diff', 'json', 'jsonc', 'xml'];
 const highlighter = await createHighlighter({ themes: [theme], langs: languages });
 
@@ -14,10 +20,20 @@ export const esc = (value) =>
 const unesc = (value) =>
   value.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
-export const highlight = (code, lang) =>
-  highlighter
-    .codeToHtml(code, { lang: languages.includes(lang) ? lang : 'text', theme: 'css-variables' })
-    .replace(/^<pre[^>]*>/, '<pre tabindex="0">');
+export const highlight = (code, lang) => {
+  const lines = code.split('\n');
+  const hangingIndent = {
+    line(node, number) {
+      const spaces = lines[number - 1].match(/^[ \t]*/)[0].replaceAll('\t', '  ').length;
+      node.properties.style = `--continuation:${Math.min(spaces + 2, 12)}ch`;
+    },
+  };
+  return highlighter.codeToHtml(code, {
+    lang: languages.includes(lang) ? lang : 'text',
+    theme: 'css-variables',
+    transformers: lang === 'scala' ? [hangingIndent] : [],
+  }).replace(/^<pre[^>]*>/, '<pre tabindex="0">');
+};
 
 export const codeBlock = (code, lang, label = lang) => {
   const head = label
@@ -33,7 +49,7 @@ md.renderer.rules.fence = (tokens, idx, options, env) => {
   const lang = token.info.trim().split(/\s+/)[0];
   if (lang === 'mermaid') {
     env.mermaid = true;
-    return `<figure class="diagram"><pre class="mermaid">${esc(token.content)}</pre></figure>\n`;
+    return `<figure class="diagram" data-pagefind-ignore><pre class="mermaid">${esc(token.content)}</pre></figure>\n`;
   }
   return codeBlock(token.content, lang, lang || null);
 };

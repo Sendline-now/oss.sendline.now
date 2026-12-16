@@ -1,5 +1,7 @@
 import { hub, libraries, runtimes, site } from '../../site.config.mjs';
-import { esc, highlight } from './docs.mjs';
+import { builder, install, runtimePicker, sample, starter, variants } from './widgets.mjs';
+import { codeBlock, esc } from './docs.mjs';
+import { integrationExample } from './examples.mjs';
 import { marks, patch, rim } from './marks.mjs';
 
 const wordmark = (id) => id.replace(/4s$/, '<b>4s</b>');
@@ -91,6 +93,7 @@ const searchDialog = (lib) => `
     <button class="search-close" type="button" data-search-close aria-label="Close search">Esc</button>
   </form>
   <ol class="search-results" data-search-results></ol>
+  <button class="search-more" type="button" data-search-more hidden>Show more</button>
   <p class="search-status" data-search-status aria-live="polite"></p>
 </dialog>`;
 
@@ -121,7 +124,7 @@ const footer = (lib, facts) => `
 </footer>`;
 
 const tail = (lib, assets) => `${searchDialog(lib)}
-<script src="/assets/site.js?v=${assets.js}" defer></script>
+<script type="module" src="/assets/site.js?v=${assets.js}"></script>
 </body>
 </html>
 `;
@@ -168,27 +171,15 @@ ${groups.join('')}
   </aside>`;
 };
 
-const installCode = (lib, facts, runtime) => {
-  const modules = [lib.install.runtime.replace('{rt}', runtime.id), ...lib.install.modules];
-  const coords = modules.map((module) => `"${facts.organization}" %% "${module}"`);
-  const width = Math.max(...coords.map((coord) => coord.length));
-  const deps =
-    modules.length === 1
-      ? `libraryDependencies += ${coords[0]} % "${facts.version}"`
-      : `libraryDependencies ++= Seq(\n${coords.map((coord) => `  ${coord.padEnd(width)} % "${facts.version}",`).join('\n')}\n)`;
-  return `${deps}\n\nimport ${lib.install.import.replace('{rt}', runtime.id)}.${runtime.object}.given`;
-};
+const migration = (lib) => lib.groups.flatMap((group) => group.pages).find((p) => p.slug === 'migration') ? 'migration' : 'compatibility';
 
-const runtimeTabs = (panels, className = '') => `
-<div class="code${className}" data-pagefind-ignore>
-  <div class="code-head">
-    <div class="tabs" role="tablist" aria-label="Runtime">
-      ${runtimes.map((runtime) => `<button role="tab" type="button" data-runtime-tab="${runtime.id}">${runtime.label}</button>`).join('\n      ')}
-    </div>
-    <button class="copy" type="button">Copy</button>
-  </div>
-  ${runtimes.map((runtime, i) => `<div data-runtime-panel="${runtime.id}"${i ? ' hidden' : ''}>${highlight(panels(runtime), 'scala')}</div>`).join('\n  ')}
-</div>`;
+const shortcuts = (lib) => `
+    <nav class="shortcuts" aria-label="Get started">
+      <a href="#install">Install ↓</a>
+      <a href="#quick-start">Quick start ↓</a>
+      <a href="/${lib.id}/how-it-compares/">Compare →</a>
+      <a href="/${lib.id}/${migration(lib)}/">Migrate →</a>
+    </nav>`;
 
 const heading = (id, text) => `<h2 id="${id}">${text} <a class="anchor" href="#${id}" aria-label="Link to this section"></a></h2>`;
 
@@ -203,6 +194,7 @@ const overviewHead = (lib, facts, overview) => `
       ${mark(lib.id)}
     </section>
 
+    ${shortcuts(lib)}
     ${overview.tagline ? `<p class="tagline">${overview.tagline}</p>` : ''}
 
     <ul class="chips lib-meta">
@@ -212,9 +204,14 @@ const overviewHead = (lib, facts, overview) => `
       ${lib.chips(facts.all).map(([label, value]) => `<li class="chip">${esc(label)} <strong>${esc(value)}</strong></li>`).join('\n      ')}
     </ul>
 
-    ${heading('install', 'Install')}
-    ${runtimeTabs((runtime) => installCode(lib, facts, runtime), ' install')}
-    <p class="install-note">The runtime you pick here is remembered on every page and in every library. ${lib.installNote}</p>
+    <section class="quick-path">
+      ${runtimePicker()}
+      ${heading('install', 'Install')}
+      ${install(lib, facts)}
+      <p class="install-note">Your runtime selection applies to all four libraries. ${lib.installNote}</p>
+      ${heading('quick-start', 'Quick start')}
+      ${starter([{ lib, facts }])}
+    </section>
 ${overview.glance ? `\n    ${heading('at-a-glance', 'At a glance')}\n    <div class="prose">\n${overview.glance}    </div>` : ''}`;
 
 const whereNext = (lib, pages) => `
@@ -237,9 +234,11 @@ export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, desc
     ? `\n  <script>(() => { const to = ${JSON.stringify(legacy)}[decodeURIComponent(location.hash.slice(1))]; if (to) location.replace(to) })()</script>`
     : '';
   const fullToc = overview
-    ? [{ id: 'install', text: 'Install' }, ...(overview.glance ? [{ id: 'at-a-glance', text: 'At a glance' }] : []), ...toc, { id: 'where-next', text: 'Where next' }]
+    ? [{ id: 'install', text: 'Install' }, { id: 'quick-start', text: 'Quick start' }, ...(overview.glance ? [{ id: 'at-a-glance', text: 'At a glance' }] : []),
+      { id: 'cats-example', text: 'Walkthrough · cats-effect' }, ...toc, { id: 'where-next', text: 'Where next' }]
     : toc;
 
+  const sections = fullToc.map((entry) => `<li><a href="#${esc(entry.id)}">${esc(entry.text)}</a></li>`).join('');
   return `${head({ title: `${title} · ${site.title}`, description, path, lib, assets, extra: redirect })}
 <body${mermaid ? ' data-mermaid' : ''}>
 ${symbols()}
@@ -250,11 +249,16 @@ ${sidebar(lib, facts, page)}
 
   <main class="content" data-pagefind-body data-pagefind-filter="lib:${lib.id}" data-pagefind-meta="title:${esc(page.slug ? `${lib.id} · ${page.label}` : lib.id)}">
 
+    ${sections ? `<details class="page-sections" data-pagefind-ignore>
+      <summary>On this page</summary>
+      <ul>${sections}</ul>
+    </details>` : ''}
     <div class="crumbs"><a href="/">open source</a> / <a href="/${lib.id}/">${lib.id}</a> / ${esc(page.label.toLowerCase())}</div>
 ${overview ? overviewHead(lib, facts, overview) : `
     <h1 class="doc-title" id="${esc(page.topId ?? 'top')}">${page.titleHtml}</h1>`}
 
     <div class="prose">
+${overview ? heading('cats-example', 'Walkthrough · cats-effect') : ''}
 ${html}
     </div>
 ${overview ? whereNext(lib, pages) : ''}
@@ -270,7 +274,7 @@ ${pager(lib, pages[index - 1], pages[index + 1])}
   <aside class="toc" aria-label="On this page">${fullToc.length ? `
     <h4>On this page</h4>
     <ul>
-      ${fullToc.map((entry) => `<li><a href="#${esc(entry.id)}">${esc(entry.text)}</a></li>`).join('\n      ')}
+      ${sections}
     </ul>` : ''}
     <div class="toc-extra">
       <a class="star" href="https://github.com/${lib.repo}">★ Star on GitHub ↗</a>
@@ -306,42 +310,37 @@ const adopterCard = (adopter) => `<li class="adopter">
 
 const lane = (lib, facts) => `
     <article class="lane" data-lib="${lib.id}">
-      <div class="lane-plate">
-        <span class="no">${lib.no} · ${esc(facts.organization)}</span>
+      <a class="lane-plate" href="/${lib.id}/" aria-label="${lib.id} documentation">
         ${mark(lib.id)}
-        <div class="wordmark">${wordmark(lib.id)}</div>
-        <div class="what">${esc(lib.what)}</div>
-      </div>
+        <div>
+          <span class="no">${lib.no} · ${esc(facts.organization)}</span>
+          <h2 class="wordmark">${wordmark(lib.id)}</h2>
+        </div>
+        <span class="what">${esc(lib.what)}</span>
+        <span class="lane-arrow" aria-hidden="true">→</span>
+      </a>
       <div class="lane-body">
         <p>${lib.lane.text}</p>
         <ul class="chips">
-          <li class="chip"><strong>${esc(facts.version)}</strong></li>
-          ${lib.lane.chips(facts.all).map((chip) => `<li class="chip">${esc(chip)}</li>`).join('\n          ')}
+          <li class="chip"><strong>v${esc(facts.version)}</strong></li>
+          ${lib.lane.chips(facts.all).map((chip) => `<li class="chip">${esc(chip)}</li>`).join('')}
         </ul>
-        <div class="runtimes">${runtimes.map((runtime) => `<span>${runtime.label}</span>`).join('')}</div>
-        <p class="lane-install"><span class="s">"${esc(facts.organization)}"</span> %% <span class="s">"${lib.install.runtime.replace('{rt}', 'cats')}"</span> % <span class="s">"${esc(facts.version)}"</span></p>
-        <div class="lane-links"><a class="go" href="/${lib.id}/">Docs →</a><a href="https://github.com/${lib.repo}" aria-label="Star ${lib.id} on GitHub">★ Star</a><a href="/${lib.id}/${lib.lane.third.slug}/">${lib.lane.third.title}</a></div>
+        ${sample(lib, facts)}
+        <div class="lane-links">
+          <a class="go" href="/${lib.id}/#quick-start">Quick start →</a>
+          <a href="/${lib.id}/">Docs</a>
+          <a href="/${lib.id}/how-it-compares/">Compare</a>
+          <a href="/${lib.id}/${lib.lane.third.slug}/">${lib.lane.third.title}</a>
+          <a href="https://github.com/${lib.repo}" aria-label="Star ${lib.id} on GitHub">★ Star</a>
+        </div>
       </div>
     </article>`;
-
-const runtimeCode = (all) => (runtime) => {
-  const coords = all.map(({ lib, facts }) => `"${facts.organization}" %% "${lib.install.runtime.replace('{rt}', runtime.id)}"`);
-  const width = Math.max(...coords.map((coord) => coord.length));
-  const jdkNote = all.flatMap(({ lib }) => lib.jdk.notes).filter(([module]) => module === runtime.id).map(([, version]) => version);
-  const comment = jdkNote.length ? `// build.sbt — the ${runtime.id} modules need JDK ${[...new Set(jdkNote)].join(' or ')}` : '// build.sbt';
-
-  return `${comment}
-${all.map(({ facts }, i) => `${coords[i].padEnd(width)} % "${facts.version}",`).join('\n')}
-
-// one import per library, and nothing else changes
-${all.map(({ lib }) => `import ${lib.install.import.replace('{rt}', runtime.id)}.${runtime.object}.given`).join('\n')}`;
-};
 
 const matrix = (all) => `
     <div class="matrix-wrap">
       <table>
         <thead>
-        <tr><th>Library</th><th>Latest</th><th>Scala</th><th>JDK</th>${runtimes.map((runtime) => `<th>${runtime.label}</th>`).join('')}</tr>
+        <tr><th>Library</th><th>Latest</th><th>Scala</th><th>JDK</th>${runtimes.map((runtime) => `<th data-runtime-column="${runtime.id}">${runtime.label}</th>`).join('')}</tr>
         </thead>
         <tbody>
         ${all.map(({ lib, facts }) => `<tr>
@@ -349,7 +348,7 @@ const matrix = (all) => `
           <td class="mono">${esc(facts.version)}</td>
           <td class="mono">${esc(facts.scala)}</td>
           <td>${jdk(lib)} <span class="note">· ${esc(jdkNotes(lib))}</span></td>
-          ${runtimes.map((runtime) => `<td class="mono">${esc(facts.runtimes[runtime.id])}</td>`).join('')}
+          ${runtimes.map((runtime) => `<td class="mono" data-runtime-column="${runtime.id}">${esc(facts.runtimes[runtime.id])}</td>`).join('')}
         </tr>`).join('\n        ')}
         </tbody>
       </table>
@@ -362,12 +361,28 @@ ${topbar(null)}
 
 <main class="hub" data-pagefind-body data-pagefind-filter="lib:hub" data-pagefind-meta="title:Sendline Open Source">
 
-  <section class="hub-hero">
-    <span class="eyebrow">oss.sendline.now</span>
-    <h1>Open source <em>from Sendline</em></h1>
-    <p class="lead">${hub.lead}</p>
+  <section class="hub-hero intro">
+    <div>
+      <span class="eyebrow">Sendline open source</span>
+      <h1>Scala 3 libraries<br/><em>for your effect system</em></h1>
+    </div>
+    <div>
+      <p class="lead">${hub.lead}</p>
+      <nav class="shortcuts" aria-label="Get started">
+        <a href="#shape">Build dependencies ↓</a>
+        <a href="#service">Run a demo ↓</a>
+        <a href="#compatibility">Compatibility ↓</a>
+      </nav>
+    </div>
   </section>
 
+  <nav class="mobile-libs jump-libs" aria-label="Library documentation">
+    ${libraries.map((lib) => `<a href="/${lib.id}/" data-lib="${lib.id}">${mark(lib.id, { small: true })}${lib.id}</a>`).join('')}
+  </nav>
+  <div class="hub-runtime">
+    ${runtimePicker()}
+    <span>Apache 2.0 · <a href="https://central.sonatype.com/namespace/now.sendline">Maven Central ↗</a></span>
+  </div>
   <section class="gate" id="libraries" aria-label="Libraries">
 ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
   </section>
@@ -375,19 +390,26 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
   <section class="band" id="shape">
     <div class="band-head">
       <div>
-        <span class="eyebrow">One shape, four libraries</span>
-        <h2>Pick a runtime once</h2>
+        <span class="eyebrow">Get started</span>
+        <h2>Build your dependencies</h2>
       </div>
-      <p>Each library is a core plus thin modules around it. The runtime is one of those modules and one import, and it
-        is the same four runtimes, wired the same way, in every library.</p>
+      <p>Choose the modules for your project. Copy the dependencies into your build and the imports into your Scala source.</p>
     </div>
+    ${builder(all)}
+    <div class="principle-list">
+      ${hub.principles.map(([title, text]) => `<div class="principle"><h3>${title}</h3><p>${text}</p></div>`).join('')}
+    </div>
+  </section>
 
-    <div class="principles">
-      <div class="principle-list">
-        ${hub.principles.map(([title, text]) => `<div class="principle"><h3>${title}</h3><p>${text}</p></div>`).join('\n        ')}
+  <section class="band" id="service">
+    <div class="band-head">
+      <div>
+        <span class="eyebrow">All four libraries</span>
+        <h2>Run a sign-in demo</h2>
       </div>
-      ${runtimeTabs(runtimeCode(all))}
+      <p>Download one Scala file, then run it in the download directory. Look for user-1 and sign_ins_total 1.0 in the output.</p>
     </div>
+    ${starter(all)}
   </section>
 
   <section class="band" id="compatibility">
@@ -407,8 +429,7 @@ ${matrix(all)}
         <span class="eyebrow">Adopters</span>
         <h2>Who runs them</h2>
       </div>
-      <p>Running one of these libraries in production? Open a pull request adding your company to the Adopters section of
-        its README, and we add it here as well.</p>
+      <p>Using a library in production? Add your company to the Adopters section of its README to appear here.</p>
     </div>
     <ul class="adopters">
       ${hub.adopters.map(adopterCard).join('\n      ')}
@@ -429,9 +450,8 @@ ${matrix(all)}
         <p class="dim">${hub.together.series.map((series) => `<code>${esc(series)}</code>`).join(', ')}</p>
         <p><a href="/metrics4s/integrations/">metrics4s integrations →</a></p>
       </div>
-      <div class="code">
-        <div class="code-head" data-pagefind-ignore><span class="code-lang">scala</span><button class="copy" type="button">Copy</button></div>
-        ${highlight(hub.together.code, 'scala')}
+      <div data-pagefind-ignore>
+        ${variants((runtime) => codeBlock(integrationExample(runtime), 'scala', `Scala · ${runtime.label}`))}
       </div>
     </div>
   </section>
