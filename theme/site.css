@@ -592,9 +592,9 @@ html:has(.hub-runtime) { scroll-padding-top: calc(var(--top) + 62px); }
 .lane-plate { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .lane-plate:hover { background: var(--panel-2); box-shadow: inset 0 3px 0 var(--acc-bar); }
 .lane-plate .mark { width: 52px; height: 52px; }
-.lane-plate .wordmark { font-size: 35px; margin: 0; }
-.lane-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
-.lane-name .chip { font-size: 15px; }
+.lane-plate .wordmark { font-size: 1em; margin: 0; }
+.lane-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; font-size: 35px; }
+.lane-version { font: 400 1em/1 var(--f-cond); font-variant-numeric: tabular-nums; color: var(--tx-3); }
 .lane-arrow { margin-left: auto; font-size: 24px; color: var(--acc-tx); }
 
 .lane-body { padding: 14px 20px 6px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
@@ -1015,7 +1015,7 @@ td .lib .mark { width: 20px; height: 20px; }
   .footer-inner { grid-template-columns: 1fr; }
   .tagline { font-size: 18px; }
   .band { margin-top: 40px; }
-  .lane-plate .wordmark { font-size: clamp(24px, 8vw, 30px); }
+  .lane-name { font-size: clamp(24px, 8vw, 30px); }
   .code-head { padding-left: 6px; }
   .tabs button { padding: 0 8px; }
   .sample .tabs button { padding: 0 5px; font-size: 12px; }
