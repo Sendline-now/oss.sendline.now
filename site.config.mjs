@@ -610,7 +610,7 @@ export const libraries = [
     no: '08',
     what: 'Durable jobs for Scala 3',
     repo: 'Sendline-now/errand4s',
-    ref: 'v0.1.0',
+    ref: 'main',
     description: 'Durable jobs and a transactional outbox for Scala 3 on MongoDB, with cats-effect, ZIO, Kyo or rapid.',
     versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [['MongoDB', '6.0+']],
