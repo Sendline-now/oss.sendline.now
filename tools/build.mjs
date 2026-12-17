@@ -6,7 +6,7 @@ import { dirname, join, posix } from 'node:path';
 import * as pagefind from 'pagefind';
 
 import { moved } from '../moved.mjs';
-import { libraries, runtimes, site } from '../site.config.mjs';
+import { hub, libraries, runtimes, site } from '../site.config.mjs';
 import { example, spec } from './lib/examples.mjs';
 import { check } from './check.mjs';
 import { checkIndexing } from './check-indexing.mjs';
@@ -170,7 +170,7 @@ const legacyMap = (plan, overview) => {
     if (to && !to.startsWith('#')) map[id] = to;
   }
 
-  for (const [old, target] of [...Object.values(moved[plan.lib.id]).flatMap(Object.entries), ...Object.entries(plan.lib.legacy)]) {
+  for (const [old, target] of [...Object.values((moved[plan.lib.id] ?? {})).flatMap(Object.entries), ...Object.entries(plan.lib.legacy)]) {
     const to = published(plan, target, old);
     if (old && !here.has(old)) map[old] = to;
   }
@@ -180,7 +180,7 @@ const legacyMap = (plan, overview) => {
 
 // The anchors a page lost when its README section became a guide.
 const lostAnchors = (plan, page) => {
-  const lost = Object.entries(moved[plan.lib.id][page.slug] ?? {}).filter(([old, target]) => target !== `${page.slug}/` && !page.ids.includes(old));
+  const lost = Object.entries((moved[plan.lib.id] ?? {})[page.slug] ?? {}).filter(([old, target]) => target !== `${page.slug}/` && !page.ids.includes(old));
   return Object.fromEntries(lost.map(([old, target]) => [old, published(plan, target, old)]));
 };
 
@@ -239,7 +239,7 @@ for (const plan of plans.values()) {
   }
 
   // A page that is gone stays as a redirect, out of the sitemap and the search index.
-  for (const [slug, anchors] of Object.entries(moved[lib.id])) {
+  for (const [slug, anchors] of Object.entries((moved[lib.id] ?? {}))) {
     if (pages.some((page) => page.slug === slug)) continue;
     const { '': to, ...rest } = Object.fromEntries(Object.entries(anchors).map(([old, target]) => [old, published(plan, target, old)]));
     if (to) await write(`/${lib.id}/${slug}/index.html`, movedPage({ lib, to, anchors: rest }));
@@ -260,7 +260,7 @@ for (const plan of plans.values()) {
 }
 
 const all = [...plans.values()];
-for (const selection of [all, ...all.map((plan) => [plan])]) {
+for (const selection of [hub.demo.map((id) => plans.get(id)), ...all.map((plan) => [plan])]) {
   for (const runtime of runtimes) {
     const { name, source } = example(selection.map(spec), runtime);
     await write(`examples/${name}`, source);

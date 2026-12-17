@@ -17,11 +17,21 @@ export const descriptions = {
   logging4s: 'Print a structured user record with the console backend. Look for the nested user object in stdout.',
   metrics4s: 'Increment a counter, scrape a local Prometheus endpoint and print the sign_ins_total sample.',
   oauth4s: 'Sign in as user-1 against a temporary OpenID Connect provider on loopback. No account or credentials required.',
+  clickhouse4s: 'Run an aggregate and decode its row, checked against the result header, into a case class. A scripted peer speaks the Native protocol on loopback, so no ClickHouse server is required.',
+  surreal4s: 'Follow a typed edge from a rider to the machines they rode. A scripted transport answers, so no SurrealDB server is required.',
   service: 'Sign in with a local OpenID Connect provider, save the verified identity in memory, log the result and scrape the Prometheus counter. Both servers stop after one request cycle.',
 };
 
 const indent = (text, n) => text.replace(/^.+/gm, (line) => ' '.repeat(n) + line);
 const block = (imports) => imports.map((name) => 'import ' + name).sort((a, b) => a.length - b.length).join('\n');
+
+// How each runtime acquires a clickhouse4s client for the length of a block.
+const withClient = {
+  cats: (F, text) => `ClickHouseClientResource.fromBackend[${F}](backend).use { client =>\n${indent(text, 2)}\n}`,
+  zio: (F, text) => `ZIO.scoped {\n  ClickHouseClientResource.fromBackend(backend).flatMap { client =>\n${indent(text, 4)}\n  }\n}`,
+  kyo: (F, text) => `Scope.run {\n  ClickHouseClientResource.fromBackend(backend).map { client =>\n${indent(text, 4)}\n  }\n}`,
+  rapid: (F, text) => `ClickHouseClientResource.fromBackend(backend) { client =>\n${indent(text, 2)}\n}`,
+};
 
 // Each card shows the same method that the downloadable program calls.
 const methods = {
@@ -51,11 +61,22 @@ def logUser(user: User): ${F}[Unit] =
     callback = AuthorizationCallback.fromUrl(url)
     tokens   <- client.complete(flow, callback)
   yield tokens.identity.subject`,
+  clickhouse4s: (F) => `def countVisitors: ${F}[UInt64] =
+  val query = sql"SELECT uniq(visitor) AS visitors FROM page_views"
+  for
+    stats <- client.query[Stats](query).one
+  yield stats.visitors`,
+  surreal4s: (F) => `def machinesOf(rider: RecordId[Rider]): ${F}[Vector[String]] =
+  val rode = Edge[Rider, Rode, Machine]("rode")
+  for
+    found <- client.select(rider -> rode -> machines).all
+  yield found.map(_.value.model)`,
 };
 
 const kyoTypes = {
   mongo4s: 'mongo4s.kyo.KIO', logging4s: 'logging4s.kyo.KIO',
   metrics4s: 'metrics4s.runtime.kyo.KIO', oauth4s: 'oauth4s.runtime.kyo.KIO',
+  clickhouse4s: 'clickhouse4s.runtime.kyo.KIO', surreal4s: 'surreal4s.kyo.KIO',
 };
 
 const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] : effects[runtime.id].imports[0];
@@ -131,6 +152,25 @@ callback  = AuthorizationCallback.fromUrl(server.approve(flow.url))
 tokens   <- client.complete(flow, callback)`
       : 'subject <- signIn(client)');
   }
+  if (id === 'surreal4s') {
+    extra('surreal4s');
+    local.push('surreal4s.*', 'surreal4s.codec.SurrealCodec', 'surreal4s.testkit.ScriptedTransport', `surreal4s.${runtime.id}.${stream.split('[')[0]}`);
+    setup.push(`final case class Rider(name: String) derives SurrealCodec
+final case class Machine(model: String) derives SurrealCodec
+final case class Rode(season: Int) derives SurrealCodec`);
+    setup.push(`val riders   = Table[Rider]("rider")
+val machines = Table[Machine]("machine")`);
+    setup.push(`val transport = new ScriptedTransport()
+transport.onMethod("query") { _ =>
+  val machine = SurrealValue.obj(
+    "id"    -> SurrealValue.RecordIdVal("machine", RecordKey.Str("crf450")),
+    "model" -> SurrealValue.Str("CRF450R")
+  )
+  Right(ScriptedTransport.okQueryResult(SurrealValue.arr(machine)))
+}
+val client = transport.client[${F}, ${stream}]()`);
+    steps.push('models <- machinesOf(riders.id("jett"))');
+  }
   if (mongo) {
     const derives = logging ? 'WireCodec, Loggable' : 'WireCodec';
     setup.push(`final case class User(issuer: String, subject: String) derives ${derives}`);
@@ -176,11 +216,19 @@ _     <- count.inc()`
     mongo && 'require(saved.contains(user))',
     mongo && 'println(saved)',
     oauth && (service ? 'println(tokens.identity.subject)' : 'println(subject)'),
+    id === 'surreal4s' && 'println(models)',
     metrics && 'println(sample)',
   ].filter(Boolean).join('\n');
-  if (!service) setup.push(methods[id](F));
-  const logic = id === 'logging4s'
-    ? 'logUser(User(1, "John"))'
+  if (id === 'clickhouse4s') {
+    extra('clickhouse4s');
+    if (runtime.id === 'zio') thirdParty.push('zio.ZIO');
+    local.push('clickhouse4s.sql.*', 'clickhouse4s.codec.{RowDecoder, UInt64}', 'clickhouse4s.testkit.NativePeer',
+      'clickhouse4s.backend.native.{Native, NativeSettings}', `clickhouse4s.runtime.${runtime.id}.ClickHouseClientResource`);
+    setup.push('final case class Stats(visitors: UInt64) derives RowDecoder');
+    setup.push('val backend = Native(NativeSettings("127.0.0.1", port = port, tls = false))');
+  } else if (!service) setup.push(methods[id](F));
+  const logic = id === 'logging4s' ? 'logUser(User(1, "John"))'
+    : id === 'clickhouse4s' ? withClient[runtime.id](F, `${methods[id](F)}\n\nfor\n  total <- countVisitors\nyield println(total.decimalString)`)
     : `for\n${indent(steps.join('\n'), 2)}\nyield\n${indent(result, 2)}`;
   const program = `${setup.join('\n\n')}
 
@@ -188,8 +236,14 @@ def program: ${F}[Unit] =
 ${indent(logic, 2)}
 
 ${run}`;
-  const body = oauth
-    ? `val server = FakeAuthorizationServer.start()\ntry\n${indent(program, 2)}\nfinally server.close()`
+  const body = id === 'clickhouse4s'
+    ? `def answer(peer: NativePeer): Unit =
+  peer.request()
+  peer.data("visitors", "UInt64", Some(42L))
+  peer.end()
+
+NativePeer.serve(answer) { port =>\n${indent(program, 2)}\n}`
+    : oauth ? `val server = FakeAuthorizationServer.start()\ntry\n${indent(program, 2)}\nfinally server.close()`
     : program;
   const directives = `//> using scala ${scala}\n${dependencies(modules, 'cli')}`;
   const source = [directives, block(java), block(thirdParty), block(local), imports,
