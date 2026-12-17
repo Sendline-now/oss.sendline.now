@@ -24,6 +24,8 @@ const symbols = () => {
   <defs>
 ${library.join('')}
     <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <mask id="octocat"><path fill="#fff" d="M0 0h120v120H0z"/><path fill="#000" transform="translate(24.8 26.56) scale(4.4)" d="M6.02 15.21c0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2V20H6.01Z"/></mask>
+    <symbol id="i-star" viewBox="0 0 120 120"><path fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round" mask="url(#octocat)" d="M60.0 8.0L79.7 36.8L113.3 46.7L92.0 74.4L92.9 109.3L60.0 97.6L27.1 109.3L28.0 74.4L6.7 46.7L40.3 36.8Z"/></symbol>
     <symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></g></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></symbol>
   </defs>
@@ -32,6 +34,8 @@ ${library.join('')}
 
 const mark = (id, { small = false, size = null, style = '', className = 'mark' } = {}) =>
   `<svg class="${className}"${size ? ` width="${size}" height="${size}"` : ''}${style ? ` style="${style}"` : ''} aria-hidden="true"><use href="#m-${id}${small ? '-small' : ''}"/></svg>`;
+
+const starIcon = '<svg aria-hidden="true"><use href="#i-star"/></svg>';
 
 // ---------- frame ----------
 
@@ -192,7 +196,6 @@ const jdkNotes = (lib) => lib.jdk.notes.map(([module, version]) => `${module} ${
 
 const overviewHead = (lib, facts, overview) => `
     <section class="plate" aria-label="${lib.id}">
-      <div class="plate-top"><span>No. ${lib.no}</span><span>${esc(facts.organization)} · Apache-2.0</span></div>
       <h1 class="wordmark">${wordmark(lib.id)}</h1>
       <div class="plate-what">${esc(lib.what)}</div>
       ${mark(lib.id)}
@@ -295,7 +298,7 @@ ${pager(lib, pages[index - 1], pages[index + 1])}
       ${sections}
     </ul>` : ''}
     <div class="toc-extra">
-      <a class="star" href="https://github.com/${lib.repo}">★ Star on GitHub ↗</a>
+      <a class="star" href="https://github.com/${lib.repo}">${starIcon}Star on GitHub ↗</a>
       ${pages.some((p) => p.slug === 'changelog') ? `<a href="/${lib.id}/changelog/">Changelog</a>` : ''}
       <a href="https://github.com/${lib.repo}/issues">Report an issue ↗</a>
     </div>
@@ -326,21 +329,23 @@ const adopterCard = (adopter) => `<li class="adopter">
         </ul>
       </li>`;
 
+const starLink = (lib) =>
+  `<a class="lane-star" href="https://github.com/${lib.repo}" aria-label="Star ${lib.id} on GitHub" title="Star ${lib.id} on GitHub">${starIcon}</a>`;
+
 const lane = (lib, facts) => `
     <article class="lane" data-lib="${lib.id}">
-      <a class="lane-plate" href="/${lib.id}/" aria-label="${lib.id} documentation">
+      <div class="lane-plate">
         ${mark(lib.id)}
-        <div>
-          <span class="no">${lib.no} · ${esc(facts.organization)}</span>
-          <h2 class="wordmark">${wordmark(lib.id)}</h2>
+        <div class="lane-name">
+          <h2 class="wordmark"><a href="/${lib.id}/" aria-label="${lib.id} documentation">${wordmark(lib.id)}</a></h2>
+          <span class="chip"><strong>v${esc(facts.version)}</strong></span>
         </div>
-        <span class="what">${esc(lib.what)}</span>
+        ${starLink(lib)}
         <span class="lane-arrow" aria-hidden="true">→</span>
-      </a>
+      </div>
       <div class="lane-body">
         <p>${lib.lane.text}</p>
         <ul class="chips">
-          <li class="chip"><strong>v${esc(facts.version)}</strong></li>
           ${lib.lane.chips(facts.all).map((chip) => `<li class="chip">${esc(chip)}</li>`).join('')}
         </ul>
         ${sample(lib, facts)}
@@ -349,7 +354,6 @@ const lane = (lib, facts) => `
           <a href="/${lib.id}/">Docs</a>
           <a href="/${lib.id}/how-it-compares/">Compare</a>
           <a href="/${lib.id}/${lib.lane.third.slug}/">${lib.lane.third.title}</a>
-          <a href="https://github.com/${lib.repo}" aria-label="Star ${lib.id} on GitHub">★ Star</a>
         </div>
       </div>
     </article>`;
