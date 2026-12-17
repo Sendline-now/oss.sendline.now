@@ -106,9 +106,11 @@ for (const path of pages.keys()) {
 
 const libs = libraries.map((lib) => lib.id);
 const insecure = origin.replace(/^https:/, 'http:');
+// A page deeper than a library's own, whichever the last library in the list has.
+const nested = locs.map((loc) => new URL(loc).pathname).findLast((path) => path.startsWith(`/${libs.at(-1)}/`) && path !== `/${libs.at(-1)}/`) ?? `/${libs.at(-1)}/`;
 const permanent = (status) => status === 301 || status === 308;
 const matrix = [
-  ...['/', `/${libs[0]}/`, `/${libs[libs.length - 1]}/providers/`, '/?utm_source=audit'].map((path) => ({
+  ...['/', `/${libs[0]}/`, nested, '/?utm_source=audit'].map((path) => ({
     url: `${insecure}${path}`,
     expect: `one permanent redirect to ${origin}${path}`,
     ok: (hops) => hops.length === 2 && permanent(hops[0].status) && hops[0].location === `${origin}${path}` && hops[1].status === 200,

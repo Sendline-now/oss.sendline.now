@@ -91,7 +91,16 @@ const rewriteHtml = (html, env) =>
     return `${attr}="${esc(resolved)}"`;
   });
 
-md.renderer.rules.html_block = (tokens, idx, options, env) => rewriteHtml(tokens[idx].content, env);
+// A <picture> follows the system's scheme only, and a page here can be switched by hand: both images go out, and the
+// page's own scheme hides one.
+const schemes = (html) =>
+  html.replace(
+    /<picture>\s*<source media="\(prefers-color-scheme: dark\)" srcset="([^"]+)"\s*\/?>\s*<img src="([^"]+)"([^>]*?)\s*\/?>\s*<\/picture>/g,
+    (_, dark, light, rest) =>
+      [['dark', dark], ['light', light]].map(([scheme, src]) => `<img class="scheme art-${scheme}" src="${src}"${rest} loading="lazy"/>`).join(''),
+  );
+
+md.renderer.rules.html_block = (tokens, idx, options, env) => schemes(rewriteHtml(tokens[idx].content, env));
 md.renderer.rules.html_inline = (tokens, idx, options, env) => rewriteHtml(tokens[idx].content, env);
 
 md.renderer.rules.table_open = () => '<div class="table-wrap"><table>\n';
