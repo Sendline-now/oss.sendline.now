@@ -56,13 +56,14 @@ const sendlineLockup = (await readFile(join(out, 'sendline/lockup-horizontal-ful
   .replace('width="512" height="160"', 'x="68" y="540" width="256" height="80"');
 
 const social = (mark) => {
-  const scale = 2;
+  // Twice the lockup's size, or less for a name that would run past the margins the rule below keeps.
+  const scale = Math.min(2, 1120 / lockupWidth(mark.word));
   const x = (1280 - lockupWidth(mark.word) * scale) / 2;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
   <rect width="1280" height="640" fill="${ground}"/>
   <g transform="translate(940 330) scale(4.2)" opacity="0.07"><path fill="${mark.colour}" d="${patch}"/></g>
-  <g transform="translate(${x} 170) scale(${scale})">
+  <g transform="translate(${x} ${290 - 60 * scale}) scale(${scale})">
   ${markBody(mark)}
   ${wordBody(mark.word, ink.dark, mark.colour, markGap, 31)}
   </g>
