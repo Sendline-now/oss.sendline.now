@@ -32,7 +32,10 @@ export const highlight = (code, lang) => {
     lang: languages.includes(lang) ? lang : 'text',
     theme: 'css-variables',
     transformers: lang === 'scala' ? [hangingIndent] : [],
-  }).replace(/^<pre[^>]*>/, '<pre tabindex="0">');
+  })
+    .replace(/^<pre[^>]*>/, '<pre tabindex="0">')
+    // On a narrow screen a chain of calls breaks before a dot rather than inside a name.
+    .replace(/\)((?:<\/?span[^>]*>)*)\.(?=(?:<\/?span[^>]*>)*[a-z])/g, ')$1<wbr>.');
 };
 
 export const codeBlock = (code, lang, label = lang) => {
