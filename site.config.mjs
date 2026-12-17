@@ -29,7 +29,6 @@ export const runtimes = [
 export const libraries = [
   {
     id: 'mongo4s',
-    no: '01',
     what: 'MongoDB for Scala 3',
     repo: 'Sendline-now/mongo4s',
     ref: 'main',
@@ -152,7 +151,6 @@ export const libraries = [
   },
   {
     id: 'logging4s',
-    no: '02',
     what: 'Logging for Scala 3',
     repo: 'Sendline-now/logging4s',
     ref: 'main',
@@ -233,7 +231,6 @@ export const libraries = [
   },
   {
     id: 'metrics4s',
-    no: '03',
     what: 'Metrics for Scala 3',
     repo: 'Sendline-now/metrics4s',
     ref: 'main',
@@ -306,7 +303,6 @@ export const libraries = [
   },
   {
     id: 'oauth4s',
-    no: '04',
     what: 'OAuth for Scala 3',
     repo: 'Sendline-now/oauth4s',
     ref: 'main',
@@ -382,7 +378,6 @@ export const libraries = [
   },
   {
     id: 'clickhouse4s',
-    no: '05',
     what: 'ClickHouse for Scala 3',
     repo: 'Sendline-now/clickhouse4s',
     ref: 'v0.1.0',
@@ -457,7 +452,6 @@ export const libraries = [
   },
   {
     id: 'surreal4s',
-    no: '06',
     what: 'SurrealDB for Scala 3',
     repo: 'Sendline-now/surreal4s',
     ref: 'v0.2.0',
@@ -532,7 +526,6 @@ export const libraries = [
   },
   {
     id: 'opensearch4s',
-    no: '07',
     what: 'OpenSearch for Scala 3',
     repo: 'Sendline-now/opensearch4s',
     ref: 'v0.1.0',
@@ -607,7 +600,6 @@ export const libraries = [
   },
   {
     id: 'errand4s',
-    no: '08',
     what: 'Durable jobs for Scala 3',
     repo: 'Sendline-now/errand4s',
     ref: 'main',

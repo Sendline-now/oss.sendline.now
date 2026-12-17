@@ -589,12 +589,18 @@ html:has(.hub-runtime) { scroll-padding-top: calc(var(--top) + 62px); }
 .gate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
 .lane { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); box-shadow: inset 0 3px 0 var(--acc-bar); }
-.lane-plate { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-.lane-plate:hover { background: var(--panel-2); box-shadow: inset 0 3px 0 var(--acc-bar); }
-.lane-plate .no { font: 600 12px/1 var(--f-mono); color: var(--acc-tx); }
+/* The name's link covers the whole plate, and the star lies on top with a link of its own. */
+.lane-plate { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.lane-plate:has(.wordmark a:hover) { background: var(--panel-2); box-shadow: inset 0 3px 0 var(--acc-bar); }
 .lane-plate .mark { width: 52px; height: 52px; }
-.lane-plate .wordmark { font-size: 35px; margin: 3px 0 0; }
-.lane-plate .what { margin-left: auto; font: 600 13px/1.3 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--tx-3); }
+.lane-plate .wordmark { font-size: 35px; margin: 0; }
+.lane-plate .wordmark a::after { content: ''; position: absolute; inset: 0; }
+.lane-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.lane-name .chip { font-size: 15px; }
+.lane-star { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; color: var(--acc-tx); }
+.lane-star svg { width: 40px; height: 40px; transition: transform .15s; }
+.lane-star:hover { color: var(--tx); }
+.lane-star:hover svg { transform: scale(1.1); }
 .lane-arrow { font-size: 24px; color: var(--acc-tx); }
 
 .lane-body { padding: 14px 20px 6px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
@@ -750,8 +756,7 @@ td .lib .mark { width: 20px; height: 20px; }
 
 /* The overview's plate: the library's color as a fill, its ink on it, its mark sunk into the corner. */
 .plate { position: relative; overflow: hidden; background: var(--acc); color: var(--acc-ink); padding: 24px 28px 26px; }
-.plate-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 600 13px/1.3 var(--f-mono); letter-spacing: .04em; }
-.plate .wordmark { font-size: clamp(48px, 9vw, 88px); margin: 32px 0 8px; color: var(--acc-ink); }
+.plate .wordmark { font-size: clamp(48px, 9vw, 88px); margin: 0 0 8px; color: var(--acc-ink); }
 .plate .wordmark b { color: inherit; }
 .plate-what { font: 600 15px/1.3 var(--f-cond); letter-spacing: .16em; text-transform: uppercase; }
 .plate .mark { position: absolute; right: -24px; bottom: -36px; width: 208px; height: 208px; opacity: .14; --m-patch: var(--acc-ink); --m-ink: var(--acc); --m-rim: .6; }
@@ -789,7 +794,8 @@ td .lib .mark { width: 20px; height: 20px; }
 .toc-extra { margin-top: 24px; display: grid; }
 .toc-extra a { display: flex; align-items: center; min-height: 36px; color: var(--tx-2); }
 .toc-extra a:hover { color: var(--tx); }
-.toc-extra a.star { color: var(--tx); font-weight: 600; }
+.toc-extra a.star { gap: 8px; color: var(--tx); font-weight: 600; }
+.toc-extra a.star svg { width: 22px; height: 22px; color: var(--acc-tx); }
 
 /* ---------- prose: what each library's markdown renders to ----------
 
@@ -917,8 +923,6 @@ td .lib .mark { width: 20px; height: 20px; }
 
 @media (max-width: 1000px) {
   .builder, .together { grid-template-columns: minmax(0, 1fr); }
-  .lane-plate .what { display: none; }
-  .lane-arrow { margin-left: auto; }
   .intro .lead { font-size: 16px; }
   .intro .shortcuts { font-size: 14px; }
   .lane-body { padding-inline: 14px; }
@@ -970,8 +974,6 @@ td .lib .mark { width: 20px; height: 20px; }
   .intro { grid-template-columns: 1fr; gap: 12px; padding-block: 24px 16px; }
   .intro .lead { max-width: none; }
   .gate, .principle-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .lane-plate .what { display: block; }
-  .lane-arrow { margin-left: 0; }
 }
 
 /* The lockup and four buttons need 354 px. Below that the header takes the kit's small mark, 40 × 40. */
@@ -988,8 +990,9 @@ td .lib .mark { width: 20px; height: 20px; }
   .intro h1 { font-size: clamp(24px, 7.35vw, 36px); }
   .shortcuts, .intro .shortcuts { gap: 0 12px; font-size: 14px; }
   .lane-plate { padding: 12px 14px; gap: 10px; }
-  .lane-plate .what, .choices small { display: none; }
-  .lane-arrow { margin-left: auto; }
+  .lane-plate .mark { width: 44px; height: 44px; }
+  .lane-arrow { display: none; }
+  .choices small { display: none; }
   .lane-links { font-size: 14px; gap: 0 14px; }
   .runtime-picker { gap: 0 4px; }
   .runtime-picker .tabs { flex-wrap: nowrap; }
@@ -1012,7 +1015,7 @@ td .lib .mark { width: 20px; height: 20px; }
   .footer-inner { grid-template-columns: 1fr; }
   .tagline { font-size: 18px; }
   .band { margin-top: 40px; }
-  .lane-plate .wordmark { font-size: 30px; }
+  .lane-plate .wordmark { font-size: clamp(24px, 8vw, 30px); }
   .code-head { padding-left: 6px; }
   .tabs button { padding: 0 8px; }
   .sample .tabs button { padding: 0 5px; font-size: 12px; }
