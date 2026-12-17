@@ -21,8 +21,16 @@ const revision = process.env.GITHUB_SHA ?? (() => {
 const failures = [];
 const fail = (url, rule, expected, actual) => failures.push({ url, rule, expected: String(expected), actual: String(actual) });
 
+const fetched = (url) => fetch(url, { redirect: 'manual', headers: { 'user-agent': 'sendline-oss-live-check' } });
+
+// GitHub Pages now and then answers 503 right after a deploy. A server error counts only if it is still there 10 s later.
 const get = async (url) => {
-  const response = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'sendline-oss-live-check' } });
+  let response = await fetched(url);
+  if (response.status >= 500) {
+    await response.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+    response = await fetched(url);
+  }
   return {
     url,
     status: response.status,
