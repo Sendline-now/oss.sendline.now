@@ -77,7 +77,7 @@ const topbar = (lib) => `
       ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
     </nav>
     <div class="topbar-tools">
-      <button class="search" type="button" data-search-open aria-label="Search ${lib ? lib.id : 'all docs'}"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><span>Search ${lib ? lib.id : 'all docs'}</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-search-open aria-label="Search ${lib ? lib.id : 'all docs'}" title="Search ${lib ? lib.id : 'all docs'} (/)"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
       <a class="icon-btn" href="https://github.com/${lib ? lib.repo : site.org}" aria-label="${lib ? lib.id : 'Sendline'} on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></button>
     </div>
@@ -171,14 +171,18 @@ ${groups.join('')}
   </aside>`;
 };
 
-const migration = (lib) => lib.groups.flatMap((group) => group.pages).find((p) => p.slug === 'migration') ? 'migration' : 'compatibility';
+// A library with no release to move from has only its compatibility promises to show.
+const upgrading = (lib) => {
+  const page = lib.groups.flatMap((group) => group.pages).find((p) => /migration/i.test(p.title ?? ''));
+  return page ? { slug: page.slug, label: 'Migrate' } : { slug: 'compatibility', label: 'Compatibility' };
+};
 
 const shortcuts = (lib) => `
     <nav class="shortcuts" aria-label="Get started">
       <a href="#install">Install ↓</a>
       <a href="#quick-start">Quick start ↓</a>
       <a href="/${lib.id}/how-it-compares/">Compare →</a>
-      <a href="/${lib.id}/${migration(lib)}/">Migrate →</a>
+      <a href="/${lib.id}/${upgrading(lib).slug}/">${upgrading(lib).label} →</a>
     </nav>`;
 
 const heading = (id, text) => `<h2 id="${id}">${text} <a class="anchor" href="#${id}" aria-label="Link to this section"></a></h2>`;
