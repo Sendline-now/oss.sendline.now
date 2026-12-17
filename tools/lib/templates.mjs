@@ -338,7 +338,7 @@ const lane = (lib, facts) => `
         ${mark(lib.id)}
         <div class="lane-name">
           <h2 class="wordmark">${wordmark(lib.id)}</h2>
-          <span class="chip"><strong>v${esc(facts.version)}</strong></span>
+          <span class="lane-version">v${esc(facts.version)}</span>
         </div>
         <span class="lane-arrow" aria-hidden="true">→</span>
       </a>
