@@ -511,17 +511,19 @@ body:has(dialog[open]) { overflow: hidden; }
   max-width: var(--wrap);
   margin: 0 auto;
   padding: 24px var(--pad) 32px;
-  display: grid;
-  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
 }
-.footer h4 { font: 500 13px/1.3 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--tx-3); margin: 0 0 4px; }
-.footer ul { list-style: none; margin: 0; padding: 0; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; margin: 0; padding: 0; }
 .footer li a { display: flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--tx-2); }
 .footer li a:hover { color: var(--tx); }
-.footer-brand p { color: var(--tx-2); font-size: 15px; margin: 8px 0 0; max-width: 40ch; }
+.footer-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.footer-brand p { color: var(--tx-2); font-size: 15px; margin: 0; }
 .footer-legal {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   display: flex;
   justify-content: space-between;
   gap: 4px 16px;
@@ -639,6 +641,8 @@ html:has(.hub-runtime) { scroll-padding-top: calc(var(--top) + 62px); }
   background: linear-gradient(var(--acc-bar), var(--acc-bar)) left bottom / 56px 3px no-repeat;
 }
 .band-head h2 { margin: 4px 0 0; text-transform: uppercase; letter-spacing: .03em; }
+.band-head p a { color: var(--tx); text-decoration: underline; text-decoration-color: var(--acc-bar); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.band-head p a:hover { color: var(--acc-tx); }
 .band-head p { margin: 0; color: var(--tx-2); max-width: 62ch; }
 
 .principle-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line); margin-top: 16px; }
@@ -663,8 +667,8 @@ td .lib .mark { width: 20px; height: 20px; }
 /* Adopters: small cards, so a long list stays a grid of three or four a row. */
 .adopters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .adopter { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 12px 14px; align-items: start; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); }
-.adopter:only-child { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: center; }
-.adopter:only-child .adopter-libs { grid-column: 3; border: none; padding: 0; }
+.adopter:only-child { grid-column: 1 / -1; }
+.adopter:only-child p { -webkit-line-clamp: none; }
 .adopter:hover { border-color: var(--line-2); }
 .adopter-logo { width: 40px; height: 40px; object-fit: contain; }
 .adopter-initial { display: grid; place-items: center; background: var(--panel-3); color: var(--tx-2); font: 700 20px/1 var(--f-cond); }
@@ -687,7 +691,10 @@ td .lib .mark { width: 20px; height: 20px; }
 .adopter-libs a:hover { color: var(--tx); border-color: var(--acc-bar); background: var(--panel-2); }
 
 .together { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
-.together h2 { text-transform: uppercase; letter-spacing: .03em; }
+.together + .together { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--line); }
+.together h3 { margin: 0 0 8px; font: 700 24px/1.2 var(--f-cond); letter-spacing: .01em; }
+.together .code { margin: 0; }
+.together-names { margin-left: 4px; color: var(--tx-3); font: 600 15px/1 var(--f-cond); letter-spacing: .02em; }
 .together-pair { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .together-pair .mark { width: 36px; height: 36px; }
 .together-pair .plus { color: var(--tx-3); font-family: var(--f-mono); }
@@ -931,15 +938,12 @@ td .lib .mark { width: 20px; height: 20px; }
 
 @media (max-width: 1000px) {
   .builder, .together { grid-template-columns: minmax(0, 1fr); }
+  .together { gap: 0; }
   .intro .lead { font-size: 16px; }
   .intro .shortcuts { font-size: 14px; }
   .lane-body { padding-inline: 14px; }
   .lane-links { gap: 0 14px; }
-  .adopter:only-child { grid-template-columns: auto 1fr; }
-  .adopter:only-child .adopter-libs { grid-column: 1 / -1; }
 
-  .footer-inner { grid-template-columns: 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; }
 }
 
 @media (max-width: 860px) {
@@ -1019,7 +1023,6 @@ td .lib .mark { width: 20px; height: 20px; }
   .search-scope { order: 3; flex-basis: 100%; padding-left: 30px; }
   .plate { padding: 20px 20px 22px; }
   .plate .mark { width: 144px; height: 144px; }
-  .footer-inner { grid-template-columns: 1fr; }
   .tagline { font-size: 18px; }
   .band { margin-top: 40px; }
   .lane-name { font-size: clamp(24px, 8vw, 30px); }

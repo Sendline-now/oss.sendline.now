@@ -1,7 +1,7 @@
 import { hub, libraries, runtimes, site } from '../../site.config.mjs';
 import { builder, install, runtimePicker, sample, starter, variants } from './widgets.mjs';
 import { codeBlock, esc } from './docs.mjs';
-import { integrationExample } from './examples.mjs';
+import { integrations } from './examples.mjs';
 import { marks, patch, rim } from './marks.mjs';
 
 const wordmark = (id) => id.replace(/4s$/, '<b>4s</b>');
@@ -106,20 +106,14 @@ const footer = (lib, facts) => `
   <div class="footer-inner">
     <div class="footer-brand">
       <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/lockup-horizontal-full-dark-512.svg" width="179" height="56" alt=""/><img class="lockup art-light" src="/brand/sendline/lockup-horizontal-full-light-512.svg" width="179" height="56" alt=""/><span class="brand-sub">oss</span></a>
-      <p>Effect-agnostic Scala 3 libraries, published under the Apache License 2.0.</p>
+      <p>Effect-agnostic Scala 3 libraries</p>
     </div>
-    <div>
-      <h4>Libraries</h4>
-      <ul>${libraries.map((l) => `<li><a href="/${l.id}/">${l.id}</a></li>`).join('')}</ul>
-    </div>
-    <div>
-      <h4>Project</h4>
-      <ul><li><a href="https://github.com/${site.org}">GitHub</a></li><li><a href="https://central.sonatype.com/namespace/now.sendline">Maven Central</a></li>${lib ? `<li><a href="https://github.com/${lib.repo}/security/policy">Security policy</a></li>` : ''}</ul>
-    </div>
-    <div>
-      <h4>Sendline</h4>
-      <ul><li><a href="https://sendline.now">sendline.now ↗</a></li></ul>
-    </div>
+    <ul class="footer-links">
+      <li><a href="https://github.com/${site.org}">GitHub</a></li>
+      <li><a href="https://central.sonatype.com/namespace/now.sendline">Maven Central</a></li>
+      ${lib ? `<li><a href="https://github.com/${lib.repo}/security/policy">Security policy</a></li>` : ''}
+      <li><a href="https://sendline.now">sendline.now ↗</a></li>
+    </ul>
     <div class="footer-legal">
       <span>© Sendline · code under Apache 2.0</span>
       <span class="mono">${facts ? `built from ${esc(lib.repo)} at ${esc(facts.builtFrom)}` : 'built from each library’s docs on GitHub'}</span>
@@ -318,6 +312,9 @@ const adopterLogo = (adopter) => {
   return typeof adopter.logo === 'string' ? img(adopter.logo, '') : img(adopter.logo.dark, ' art-dark') + img(adopter.logo.light, ' art-light');
 };
 
+// Joining the list takes one issue, already filled in but for the answers.
+const adopterIssue = `https://github.com/${site.org}/oss.sendline.now/issues/new?title=${encodeURIComponent('Add our company to Adopters')}&body=${encodeURIComponent('Company:\nWebsite:\nWhat it does, in one sentence:\nLibraries you use:\nLogo (attach an SVG or a PNG):\n')}`;
+
 const adopterCard = (adopter) => `<li class="adopter">
         ${adopterLogo(adopter)}
         <div class="adopter-main">
@@ -431,7 +428,6 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
         <span class="eyebrow">${hub.demo.join(' · ')}</span>
         <h2>Run a sign-in demo</h2>
       </div>
-      <p>Download one Scala file, then run it in the download directory. Look for user-1 and sign_ins_total 1.0 in the output.</p>
     </div>
     ${starter(all.filter(({ lib }) => hub.demo.includes(lib.id)))}
   </section>
@@ -442,7 +438,6 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
         <span class="eyebrow">Compatibility</span>
         <h2>What they run on</h2>
       </div>
-      <p>Read from each library’s own build, so this table moves when a release does.</p>
     </div>
 ${matrix(all)}
   </section>
@@ -453,7 +448,7 @@ ${matrix(all)}
         <span class="eyebrow">Adopters</span>
         <h2>Who runs them</h2>
       </div>
-      <p>Using a library in production? Add your company to the Adopters section of its README to appear here.</p>
+      <p>Do you run one in production? <a href="${esc(adopterIssue)}">Add your company ↗</a></p>
     </div>
     <ul class="adopters">
       ${hub.adopters.map(adopterCard).join('\n      ')}
@@ -461,23 +456,23 @@ ${matrix(all)}
   </section>
 
   <section class="band" id="together">
-    <div class="together">
+    <div class="band-head">
       <div>
-        <div class="together-pair">
-          ${mark('metrics4s')}
-          <span class="plus">+</span>
-          ${mark('mongo4s')}
-        </div>
         <span class="eyebrow">Better together</span>
-        <h2 style="margin-top:4px">${esc(hub.together.title)}</h2>
-        <p class="dim">${hub.together.text}</p>
-        <p class="dim">${hub.together.series.map((series) => `<code>${esc(series)}</code>`).join(', ')}</p>
-        <p><a href="/metrics4s/integrations/">metrics4s integrations →</a></p>
-      </div>
-      <div data-pagefind-ignore>
-        ${variants((runtime) => codeBlock(integrationExample(runtime), 'scala', `Scala · ${runtime.label}`))}
+        <h2>Libraries that use each other</h2>
       </div>
     </div>
+    ${hub.together.map(({ pair, title, text, link, example }) => `<div class="together">
+      <div>
+        <div class="together-pair">${pair.map((id) => mark(id)).join('<span class="plus">+</span>')}<span class="together-names">${pair.join(' + ')}</span></div>
+        <h3>${esc(title)}</h3>
+        <p class="dim">${text}</p>
+        <p><a href="${link.href}">${link.text} →</a></p>
+      </div>
+      <div data-pagefind-ignore>
+        ${variants((runtime) => codeBlock(integrations[example].snippet(runtime), 'scala', `Scala · ${runtime.label}`))}
+      </div>
+    </div>`).join('\n    ')}
   </section>
 
 </main>
