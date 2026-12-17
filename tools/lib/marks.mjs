@@ -19,6 +19,7 @@ export const letters = {
   M: 'M4 48 V6 L17 30 L30 6 V48',
   N: 'M4 48 V6 L30 48 V6',
   O: 'M12 6 H22 C30 6 32 14 32 27 C32 40 30 48 22 48 H12 C4 48 2 40 2 27 C2 14 4 6 12 6 Z',
+  P: 'M4 48 V6 H18 C27 6 30 11 30 17 C30 23 27 28 18 28 H4',
   R: 'M4 48 V6 H18 C27 6 30 11 30 17 C30 23 27 28 18 28 H4 M18 28 L30 48',
   S: 'M30 6 H10 C3 6 3 26 10 26 H24 C31 26 31 48 24 48 H4',
   T: 'M4 6 H30 M17 6 V48',
@@ -90,6 +91,22 @@ export const marks = {
       'M65 46 L79 66',
     ],
     smallStroke: 11,
+  },
+  opensearch4s: {
+    word: 'OPENSEARCH4S',
+    colour: '#43cdbd',
+    ink: '#03211d',
+    glyph: ['M35 53 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0', 'M66 66 L81 81'],
+    small: ['M28 52 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0', 'M67 69 L88 90'],
+    smallStroke: 14,
+  },
+  errand4s: {
+    word: 'ERRAND4S',
+    colour: '#b7d653',
+    ink: '#171f04',
+    glyph: ['M35 41 H58', 'M35 77 H58', 'M35 59 H87', 'M75 46 L88 59 L75 72'],
+    small: ['M28 36 H54', 'M28 60 H90', 'M28 84 H54', 'M72 40 L92 60 L72 80'],
+    smallStroke: 14,
   },
 };
 
