@@ -334,26 +334,28 @@ const starLink = (lib) =>
 
 const lane = (lib, facts) => `
     <article class="lane" data-lib="${lib.id}">
-      <div class="lane-plate">
+      <a class="lane-plate" href="/${lib.id}/" aria-label="${lib.id} documentation">
         ${mark(lib.id)}
         <div class="lane-name">
-          <h2 class="wordmark"><a href="/${lib.id}/" aria-label="${lib.id} documentation">${wordmark(lib.id)}</a></h2>
+          <h2 class="wordmark">${wordmark(lib.id)}</h2>
           <span class="chip"><strong>v${esc(facts.version)}</strong></span>
         </div>
-        ${starLink(lib)}
         <span class="lane-arrow" aria-hidden="true">→</span>
-      </div>
+      </a>
       <div class="lane-body">
         <p>${lib.lane.text}</p>
         <ul class="chips">
           ${lib.lane.chips(facts.all).map((chip) => `<li class="chip">${esc(chip)}</li>`).join('')}
         </ul>
         ${sample(lib, facts)}
+        <div class="lane-foot">
         <div class="lane-links">
           <a class="go" href="/${lib.id}/#quick-start">Quick start →</a>
           <a href="/${lib.id}/">Docs</a>
           <a href="/${lib.id}/how-it-compares/">Compare</a>
           <a href="/${lib.id}/${lib.lane.third.slug}/">${lib.lane.third.title}</a>
+        </div>
+        ${starLink(lib)}
         </div>
       </div>
     </article>`;
