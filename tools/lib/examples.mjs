@@ -19,19 +19,21 @@ export const descriptions = {
   oauth4s: 'Sign in as user-1 against a temporary OpenID Connect provider on loopback. No account or credentials required.',
   clickhouse4s: 'Run an aggregate and decode its row, checked against the result header, into a case class. A scripted peer speaks the Native protocol on loopback, so no ClickHouse server is required.',
   surreal4s: 'Follow a typed edge from a rider to the machines they rode. A scripted transport answers, so no SurrealDB server is required.',
+  opensearch4s: 'Search an index by its typed fields and decode the documents found. A fake backend answers, so no OpenSearch server is required.',
+  errand4s: 'Enqueue a job and let a Runner handle it. The store is in memory, so no MongoDB server is required.',
   service: 'Sign in with a local OpenID Connect provider, save the verified identity in memory, log the result and scrape the Prometheus counter. Both servers stop after one request cycle.',
 };
 
 const indent = (text, n) => text.replace(/^.+/gm, (line) => ' '.repeat(n) + line);
 const block = (imports) => imports.map((name) => 'import ' + name).sort((a, b) => a.length - b.length).join('\n');
 
-// How each runtime acquires a clickhouse4s client for the length of a block.
-const withClient = {
-  cats: (F, text) => `ClickHouseClientResource.fromBackend[${F}](backend).use { client =>\n${indent(text, 2)}\n}`,
-  zio: (F, text) => `ZIO.scoped {\n  ClickHouseClientResource.fromBackend(backend).flatMap { client =>\n${indent(text, 4)}\n  }\n}`,
-  kyo: (F, text) => `Scope.run {\n  ClickHouseClientResource.fromBackend(backend).map { client =>\n${indent(text, 4)}\n  }\n}`,
-  rapid: (F, text) => `ClickHouseClientResource.fromBackend(backend) { client =>\n${indent(text, 2)}\n}`,
-};
+// How each runtime acquires a client for the length of a block.
+const withClient = (resource, args) => ({
+  cats: (F, text) => `${resource}.fromBackend[${F}](${args}).use { client =>\n${indent(text, 2)}\n}`,
+  zio: (F, text) => `ZIO.scoped {\n  ${resource}.fromBackend(${args}).flatMap { client =>\n${indent(text, 4)}\n  }\n}`,
+  kyo: (F, text) => `Scope.run {\n  ${resource}.fromBackend(${args}).map { client =>\n${indent(text, 4)}\n  }\n}`,
+  rapid: (F, text) => `${resource}.fromBackend(${args}) { client =>\n${indent(text, 2)}\n}`,
+});
 
 // Each card shows the same method that the downloadable program calls.
 const methods = {
@@ -71,12 +73,23 @@ def logUser(user: User): ${F}[Unit] =
   for
     found <- client.select(rider -> rode -> machines).all
   yield found.map(_.value.model)`,
+  opensearch4s: (F) => `def booksSince(year: Int): ${F}[List[Book]] =
+  val query = Books.tags === "sf" && Books.year.gte(year)
+  for
+    found <- books.search(query).sort(Books.year.desc).run
+  yield found.documents`,
+  errand4s: (F) => `def welcome(email: String): ${F}[RunId] =
+  val letter = sendLetter(email)
+  for
+    queued <- errands.enqueueAuto(letter)
+  yield queued.id`,
 };
 
 const kyoTypes = {
   mongo4s: 'mongo4s.kyo.KIO', logging4s: 'logging4s.kyo.KIO',
   metrics4s: 'metrics4s.runtime.kyo.KIO', oauth4s: 'oauth4s.runtime.kyo.KIO',
-  clickhouse4s: 'clickhouse4s.runtime.kyo.KIO', surreal4s: 'surreal4s.kyo.KIO',
+  clickhouse4s: 'clickhouse4s.runtime.kyo.KIO', surreal4s: 'surreal4s.runtime.kyo.KIO',
+  opensearch4s: 'opensearch4s.runtime.kyo.KIO', errand4s: 'errand4s.runtime.kyo.KIO',
 };
 
 const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] : effects[runtime.id].imports[0];
@@ -154,7 +167,7 @@ tokens   <- client.complete(flow, callback)`
   }
   if (id === 'surreal4s') {
     extra('surreal4s');
-    local.push('surreal4s.*', 'surreal4s.codec.SurrealCodec', 'surreal4s.testkit.ScriptedTransport', `surreal4s.${runtime.id}.${stream.split('[')[0]}`);
+    local.push('surreal4s.*', 'surreal4s.codec.SurrealCodec', 'surreal4s.testkit.ScriptedTransport', `surreal4s.runtime.${runtime.id}.${stream.split('[')[0]}`);
     setup.push(`final case class Rider(name: String) derives SurrealCodec
 final case class Machine(model: String) derives SurrealCodec
 final case class Rode(season: Int) derives SurrealCodec`);
@@ -217,6 +230,7 @@ _     <- count.inc()`
     mongo && 'println(saved)',
     oauth && (service ? 'println(tokens.identity.subject)' : 'println(subject)'),
     id === 'surreal4s' && 'println(models)',
+    id === 'errand4s' && 'println(run.map(_.state))',
     metrics && 'println(sample)',
   ].filter(Boolean).join('\n');
   if (id === 'clickhouse4s') {
@@ -226,9 +240,38 @@ _     <- count.inc()`
       'clickhouse4s.backend.native.{Native, NativeSettings}', `clickhouse4s.runtime.${runtime.id}.ClickHouseClientResource`);
     setup.push('final case class Stats(visitors: UInt64) derives RowDecoder');
     setup.push('val backend = Native(NativeSettings("127.0.0.1", port = port, tls = false))');
+  } else if (id === 'opensearch4s') {
+    extra('opensearch4s');
+    if (runtime.id === 'zio') thirdParty.push('zio.ZIO');
+    local.push('opensearch4s.Index', 'opensearch4s.json.{JsonCodec, RawJson}', 'opensearch4s.testkit.{Answer, FakeBackend}',
+      `opensearch4s.runtime.${runtime.id}.OpenSearchClientResource`);
+    setup.push('final case class Book(id: String, title: String, year: Int, tags: List[String]) derives JsonCodec');
+    setup.push(`object Books extends Index[Book, String]("books", _.id):
+  val title = field.text(_.title)
+  val year  = field.number(_.year)
+  val tags  = field.keyword(_.tags)`);
+    setup.push(`val dune = Book("1", "Dune", 1965, List("sf"))
+val backend = FakeBackend.inOrder(Answer.hits(RawJson.of(dune).text))`);
+  } else if (id === 'errand4s') {
+    extra('errand4s');
+    java.push('scala.concurrent.duration.DurationInt');
+    local.push('errand4s.{Effect, Errand, RunId, Runner}', 'errand4s.testkit.{InMemoryErrands, ManualClock}', 'errand4s.testkit.InMemoryInstances.given');
+    setup.push(`val effect = summon[Effect[${F}]]
+val errands = InMemoryErrands[${F}, Any](ManualClock())
+val sendLetter = Errand[String]("send-letter")
+val runner = Runner(errands)
+  .handle(sendLetter)(run => effect.delay(println(s"sending to \${run.payload}")))
+  .pollEvery(50.millis)`);
+    setup.push(methods[id](F));
+    steps.push(`id      <- welcome("ada@example.com")
+running <- effect.start(runner.run)
+_       <- effect.sleep(1.second)
+_       <- running.cancel
+run     <- errands.inspect(id)`);
   } else if (!service) setup.push(methods[id](F));
   const logic = id === 'logging4s' ? 'logUser(User(1, "John"))'
-    : id === 'clickhouse4s' ? withClient[runtime.id](F, `${methods[id](F)}\n\nfor\n  total <- countVisitors\nyield println(total.decimalString)`)
+    : id === 'opensearch4s' ? withClient('OpenSearchClientResource', 'FakeBackend.Settings, backend')[runtime.id](F, `val books = client.index(Books)\n\n${methods[id](F)}\n\nfor\n  found <- booksSince(1960)\nyield found.foreach(book => println(book.title))`)
+    : id === 'clickhouse4s' ? withClient('ClickHouseClientResource', 'backend')[runtime.id](F, `${methods[id](F)}\n\nfor\n  total <- countVisitors\nyield println(total.decimalString)`)
     : `for\n${indent(steps.join('\n'), 2)}\nyield\n${indent(result, 2)}`;
   const program = `${setup.join('\n\n')}
 

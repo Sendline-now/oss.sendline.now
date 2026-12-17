@@ -23,6 +23,8 @@ const markers = {
   metrics4s: /^sign_ins_total 1(?:\.0)?(?:\s|$)/m,
   clickhouse4s: /^42\r?$/m,
   surreal4s: /^Vector\(CRF450R\)\r?$/m,
+  opensearch4s: /^Dune\r?$/m,
+  errand4s: /^sending to ada@example\.com\r?\nSome\(Done\)\r?$/m,
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');

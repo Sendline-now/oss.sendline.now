@@ -7,7 +7,7 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
-  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, logging4s, metrics4s, oauth4s, clickhouse4s and surreal4s.',
+  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, logging4s, metrics4s, oauth4s, clickhouse4s, surreal4s, opensearch4s and errand4s.',
 };
 
 export const runtimes = [
@@ -460,12 +460,12 @@ export const libraries = [
     no: '06',
     what: 'SurrealDB for Scala 3',
     repo: 'Sendline-now/surreal4s',
-    ref: 'v0.1.0',
+    ref: 'v0.2.0',
     description: 'Pure-JVM SurrealDB 4.x client for Scala 3: compiler-checked graph queries, live queries and transactions on any runtime.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [['SurrealDB', '4.x']],
     jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
-    install: { runtime: 'surreal4s-{rt}', modules: [], import: 'surreal4s.{rt}' },
+    install: { runtime: 'surreal4s-{rt}', modules: [], import: 'surreal4s.runtime.{rt}' },
     installNote: '<code>surreal4s-rapid</code> needs JDK 21 and <code>surreal4s-kyo</code> JDK 25; every other module runs on JDK 17.',
     javadoc: 'surreal4s-core_3',
     lane: {
@@ -530,11 +530,157 @@ export const libraries = [
     aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {},
   },
+  {
+    id: 'opensearch4s',
+    no: '07',
+    what: 'OpenSearch for Scala 3',
+    repo: 'Sendline-now/opensearch4s',
+    ref: 'v0.1.0',
+    description: 'OpenSearch client for Scala 3: typed indexes, queries and aggregations on cats-effect, ZIO, Kyo or rapid.',
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: () => [['OpenSearch', '2.19 · 3']],
+    jdk: { base: '17', notes: [['kyo', '25']] },
+    install: { runtime: 'opensearch4s-{rt}', modules: [], import: 'opensearch4s.runtime.{rt}' },
+    installNote: '<code>opensearch4s-kyo</code> needs JDK 25; every other module runs on JDK 17. <code>opensearch4s-rapid</code> is better on 21, where rapid uses virtual threads.',
+    javadoc: 'opensearch4s-core_3',
+    lane: {
+      text: 'OpenSearch client that describes an index once, next to its document. <strong>Queries and aggregations use its typed fields</strong>, and what OpenSearch would answer with silence does not compile.',
+      chips: () => ['OpenSearch 2.19 and 3', 'JDK HTTP client'],
+      third: { title: 'Queries', slug: 'queries' },
+    },
+    next: ['getting-started', 'index-definitions', 'searching', 'aggregations'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'Installing, and the quick start on each runtime', description: 'Getting started with opensearch4s: which modules to add, the quick start on cats-effect, ZIO, Kyo and rapid, and when a saved document can be found.' },
+          { slug: 'connecting', file: 'docs/connecting.md', description: 'Connecting opensearch4s to a cluster: several nodes, authentication, TLS, Amazon OpenSearch Service, timeouts, retries and a backend of your own.' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every opensearch4s guide and when to read it: connecting, index definitions, JSON codecs, documents, queries, searching, aggregations and testing.' },
+        ],
+      },
+      {
+        title: 'Indexes and documents',
+        pages: [
+          { slug: 'index-definitions', file: 'docs/indexes.md', blurb: 'The mapping, the typed fields and the document’s id in one place', description: 'Index definitions in opensearch4s: fields and their mappings, objects and nested documents, settings, analysis, aliases and changing a live mapping.' },
+          { slug: 'documents', file: 'docs/documents.md', description: 'Documents in opensearch4s: saving, reading, updating and deleting them one by one or in bulk, updates by query, and optimistic concurrency.' },
+          { slug: 'json-codecs', file: 'docs/json.md', description: 'JSON codecs in opensearch4s: deriving JsonCodec for case classes, enums and sealed traits, renaming fields, and using circe or zio-json codecs.' },
+        ],
+      },
+      {
+        title: 'Search',
+        pages: [
+          { slug: 'queries', file: 'docs/queries.md', description: 'Queries in opensearch4s: every typed query, how they combine, nested documents, scoring, and raw JSON for what the typed API does not model.' },
+          { slug: 'searching', file: 'docs/searching.md', blurb: 'Sorting, paging, highlighting, reading a few fields, and streams', description: 'Searching with opensearch4s: sorting, pages and cursors, highlighting, reading a few fields into a named tuple, and streaming a whole result.' },
+          { slug: 'aggregations', file: 'docs/aggregations.md', blurb: 'Pass a named tuple of aggregations, get a named tuple of results', description: 'Aggregations in opensearch4s: metrics and buckets passed as a named tuple and returned as one, nested documents, and raw aggregations.' },
+        ],
+      },
+      {
+        title: 'Runtime and errors',
+        pages: [
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'opensearch4s on cats-effect, ZIO, Kyo and rapid: the client, effect and stream of each, what cancellation does, and writing a runtime of your own.' },
+          { slug: 'errors', file: 'docs/errors.md', description: 'Errors in opensearch4s: every case of OpenSearchError, when it is raised, and which failures leave the outcome of a write unknown.' },
+          { slug: 'testing', file: 'docs/testing.md', description: 'Testing code that uses opensearch4s without a server: FakeBackend answers with what you prepared and records every request the client sent.' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every opensearch4s module: JSON codecs, the core, four runtimes, circe and zio-json bridges, AWS request signing and the testkit, and what they run on.' },
+          { slug: 'benchmarks', file: 'BENCHMARKS.md' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'opensearch4s next to elastic4s and the official opensearch-java client: what each one covers, and the companies that use opensearch4s.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every opensearch4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+          { slug: 'roadmap', file: 'ROADMAP.md' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    legacy: {},
+  },
+  {
+    id: 'errand4s',
+    no: '08',
+    what: 'Durable jobs for Scala 3',
+    repo: 'Sendline-now/errand4s',
+    ref: 'v0.1.0',
+    description: 'Durable jobs and a transactional outbox for Scala 3 on MongoDB, with cats-effect, ZIO, Kyo or rapid.',
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: () => [['MongoDB', '6.0+']],
+    jdk: { base: '17', notes: [['kyo', '25']] },
+    install: { runtime: 'errand4s-{rt}', modules: ['errand4s-mongo'], import: 'errand4s.runtime.{rt}' },
+    installNote: 'The MongoDB client comes from <a href="/mongo4s/">mongo4s</a>: add its module for the same runtime. <code>errand4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
+    javadoc: 'errand4s-core_3',
+    lane: {
+      text: 'Durable background jobs on the MongoDB you already have. <strong>A job joins your transaction</strong>, so it exists exactly when your data does, and a run whose worker died is picked up again.',
+      chips: () => ['MongoDB 6.0 and newer', 'at least once'],
+      third: { title: 'Transactions', slug: 'transactions' },
+    },
+    next: ['getting-started', 'errands-and-retries', 'transactions', 'schedules'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime', description: 'Getting started with errand4s: which modules to add, the quick start line by line, where things live, and other runtimes and codecs.' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every errand4s guide and when to read it: errands and retries, the Runner, transactions, schedules, keys, operations, MongoDB, testing and runtimes.' },
+        ],
+      },
+      {
+        title: 'Writing and running errands',
+        pages: [
+          { slug: 'errands-and-retries', file: 'docs/errands.md', blurb: 'Defining an errand, its states, attempts, backoff and permanent failures', description: 'Errands and retries in errand4s: defining an Errand with a typed payload, what a Run holds, its states, how attempts are counted, backoff and Permanent.' },
+          { slug: 'runner', file: 'docs/runner.md', description: 'The errand4s Runner: registering handlers, concurrency, polling and reclaiming, renewing leases, handler timeouts and a graceful stop.' },
+          { slug: 'transactions', file: 'docs/transactions.md', blurb: 'Enqueue a job in the transaction that writes your data', description: 'Transactions in errand4s: enqueueing a job with the data it belongs to, what TxContext checks at compile time, and standalone MongoDB.' },
+          { slug: 'schedules', file: 'docs/schedules.md', blurb: 'Cron in an explicit zone, fixed intervals, and what happens to missed runs', description: 'Schedules in errand4s: Cron in an explicit time zone, Every on elapsed time, what happens to missed runs, and daylight saving changes.' },
+          { slug: 'keys', file: 'docs/keys.md', description: 'Keys in errand4s: keeping a duplicate job out of the queue, the two scopes a key can have, and when a key is free again.' },
+          { slug: 'operations', file: 'docs/operations.md', description: 'Operating errand4s: listing and retrying dead letters, cancelling and inspecting a run, finding runs by key, and reading the queue’s numbers.' },
+        ],
+      },
+      {
+        title: 'Storage and runtime',
+        pages: [
+          { slug: 'mongodb', file: 'docs/mongodb.md', description: 'How errand4s uses MongoDB: the documents, the indexes, the atomic operations, server time, measured query plans and the versions it supports.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'errand4s on cats-effect, ZIO, Kyo and rapid: the import for each, why there are two Effect instances, and writing a runtime of your own.' },
+          { slug: 'observability', file: 'docs/observability.md', description: 'Observing errand4s: metrics for runs and queues, a Grafana dashboard built from their definitions, and log records that leave payloads out.' },
+          { slug: 'errors', file: 'docs/errors.md', description: 'Errors in errand4s: codec failures, Permanent, a lease that was lost, the results of changing a run, and the errors of the MongoDB store.' },
+          { slug: 'testing', file: 'docs/testing.md', description: 'Testing errand4s without a server: the in-memory store, a clock you move by hand, a real codec, and the conformance suite for a store of your own.' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Limitations'], description: 'Every errand4s module: the core, the MongoDB store, four runtimes, the testkit and the metrics, Grafana and logging integrations, and the limits.' },
+          { slug: 'benchmarks', file: 'BENCHMARKS.md' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'errand4s next to JobRunr, Ratchet and db-scheduler: their stores, transactions and dashboards, and the companies that use errand4s.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every errand4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+          { slug: 'roadmap', file: 'ROADMAP.md' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    legacy: {},
+  },
 ];
 
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
-  lead: 'MongoDB, ClickHouse, SurrealDB, structured logging, Prometheus metrics and OAuth. Choose your runtime once across all six libraries.',
+  lead: 'MongoDB, ClickHouse, SurrealDB, OpenSearch, durable jobs, structured logging, Prometheus metrics and OAuth. Choose your runtime once across all eight libraries.',
   // The libraries the downloadable sign-in demo combines.
   demo: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
   // Companies that run the libraries in production, as each library's README lists them under Adopters.
@@ -545,19 +691,20 @@ export const hub = {
       url: 'https://sendline.now',
       logo: { dark: '/brand/sendline/small-mark-full-dark-120.svg', light: '/brand/sendline/small-mark-full-light-120.svg' },
       about: 'Sendline builds these libraries for its action sports catalog, which covers gear, places, riders and results.',
-      libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s', 'clickhouse4s', 'surreal4s'],
+      libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s', 'clickhouse4s', 'surreal4s', 'opensearch4s', 'errand4s'],
     },
   ],
   principles: [
     // each library's README, first paragraph: "core depends on neither" / "no dependency on any of them" / "depends on nothing"
     // / oauth4s "`core` depends on nothing" / clickhouse4s-core and surreal4s-core POMs: only the library's own codec module
-    ['Cores depend on nothing', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
+    // / opensearch4s README: its only third-party dependency is jsoniter-scala / errand4s-core "depends on neither Mongo nor an effect library"
+    ['The core picks no runtime', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
-    // .github/workflows/ci.yml in all six runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
-    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0, clickhouse4s 0.1.0 and surreal4s 0.1.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
+    // .github/workflows/ci.yml in all eight runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
+    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0, clickhouse4s 0.1.0 and surreal4s 0.2.0, opensearch4s and errand4s 0.1.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
-    // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec; clickhouse4s has no such check yet
-    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Five of the six also check the code in their docs against the code itself.'],
+    // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
+    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Six of the eight also check the code in their docs against the code itself.'],
   ],
   together: {
     // metrics4s README, Integrations: MongoMetrics(...).register[IO], listeners.applyTo(MongoClientSettings.builder()),

@@ -223,6 +223,8 @@
   --oauth4s: #a892f0;
   --clickhouse4s: #ffcb38;
   --surreal4s: #f27fa5;
+  --opensearch4s: #43cdbd;
+  --errand4s: #b7d653;
 }
 
 :root,
@@ -235,8 +237,8 @@ html[data-theme='light'] {
   --acc: #ff5f2e; --acc-hi: #ff7d55; --acc-tx: #b3370a; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #7a5200; --diff-bg: #fff3bf;
   --scrim: rgba(17, 21, 26, .55); --shade: rgba(17, 21, 26, .18);
-  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a;
-  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a;
+  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b;
+  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b;
   --syn-string: #196b30; --syn-constant: #945107; --syn-type: #006967;
   --syn-keyword: #8b278b; --syn-function: #154da2; --syn-package: #364e78; --syn-binding: #814009;
   --ok: #146c3a;
@@ -252,8 +254,8 @@ html[data-theme='light'] {
     --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
     --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
     --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5;
-    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5;
+    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653;
+    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653;
     --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
     --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
     --ok: #7bd88f;
@@ -269,8 +271,8 @@ html[data-theme='dark'] {
   --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
   --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5;
-  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5;
+  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653;
+  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653;
   --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
   --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
   --ok: #7bd88f;
@@ -284,6 +286,8 @@ html[data-theme='dark'] {
 [data-lib='oauth4s'], html:root[data-lib='oauth4s'] { --acc: var(--oauth4s); --acc-hi: var(--oauth4s); --acc-tx: var(--oauth4s-tx); --acc-bar: var(--oauth4s-bar); }
 [data-lib='clickhouse4s'], html:root[data-lib='clickhouse4s'] { --acc: var(--clickhouse4s); --acc-hi: var(--clickhouse4s); --acc-tx: var(--clickhouse4s-tx); --acc-bar: var(--clickhouse4s-bar); }
 [data-lib='surreal4s'], html:root[data-lib='surreal4s'] { --acc: var(--surreal4s); --acc-hi: var(--surreal4s); --acc-tx: var(--surreal4s-tx); --acc-bar: var(--surreal4s-bar); }
+[data-lib='opensearch4s'], html:root[data-lib='opensearch4s'] { --acc: var(--opensearch4s); --acc-hi: var(--opensearch4s); --acc-tx: var(--opensearch4s-tx); --acc-bar: var(--opensearch4s-bar); }
+[data-lib='errand4s'], html:root[data-lib='errand4s'] { --acc: var(--errand4s); --acc-hi: var(--errand4s); --acc-tx: var(--errand4s-tx); --acc-bar: var(--errand4s-bar); }
 
 /* Shared token colors for static examples and the dependency builder. */
 :root {
@@ -404,22 +408,6 @@ html[data-theme='dark'] .art-light { display: none !important; }
 .libs a[aria-current='page'] { color: var(--tx); box-shadow: inset 0 -3px 0 var(--acc-bar); }
 
 .topbar-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  width: 240px;
-  padding: 0 8px 0 12px;
-  background: var(--panel);
-  border: 1px solid var(--line-2);
-  color: var(--tx-3);
-  font: 400 15px/1 var(--f-body);
-  cursor: pointer;
-}
-.search:hover { border-color: var(--tx-2); }
-.search kbd { margin-left: auto; font-size: 13px; line-height: 20px; min-width: 22px; text-align: center; border: 1px solid var(--line-2); color: var(--tx-2); }
 
 .icon-btn {
   display: grid;
@@ -892,15 +880,25 @@ td .lib .mark { width: 20px; height: 20px; }
 .search-status { flex: none; margin: 0; padding: 10px 16px 12px; font: 500 13px/1.3 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--tx-3); }
 .search-status:empty { display: none; }
 
-.gate-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gate-mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .gate-mini .next-card { box-shadow: inset 0 3px 0 var(--acc-bar); padding-top: 18px; }
 
 /* ---------- responsive ---------- */
 
-/* Six libraries and the search field need 1349 px. */
-@media (max-width: 1360px) {
-  .search { width: 44px; padding: 0; justify-content: center; }
-  .search span, .search kbd { display: none; }
+/* Eight names fill the frame, so only the current library shows its mark. */
+@media (min-width: 1201px) {
+  .libs a:not([aria-current='page']) .mark { display: none; }
+}
+
+@media (max-width: 1300px) {
+  .libs a { padding: 0 8px; }
+}
+
+/* The names no longer fit: each library keeps its mark, and the current one its name. */
+@media (max-width: 1200px) {
+  .libs a { padding: 0 14px; }
+  .libs a:not([aria-current='page']) { font-size: 0; gap: 0; }
+  .libs a .mark { width: 20px; height: 20px; }
 }
 
 @media (max-width: 1180px) {
@@ -914,9 +912,6 @@ td .lib .mark { width: 20px; height: 20px; }
   .page-sections a:hover { background: var(--panel-2); }
   .intro .shortcuts { gap: 0 14px; }
 
-  /* The names no longer fit: each library keeps its mark, and the current one its name. */
-  .libs a:not([aria-current='page']) { font-size: 0; gap: 0; }
-  .libs a .mark { width: 20px; height: 20px; }
   .gate-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -970,7 +965,7 @@ td .lib .mark { width: 20px; height: 20px; }
 .mobile-libs .mark { width: 20px; height: 20px; }
 
 @media (max-width: 860px) {
-  .jump-libs { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; margin: 0; border: none; }
+  .jump-libs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; margin: 0; border: none; }
   .jump-libs a { background: var(--panel); border: 1px solid var(--line); color: var(--tx); }
   .intro { grid-template-columns: 1fr; gap: 12px; padding-block: 24px 16px; }
   .intro .lead { max-width: none; }
