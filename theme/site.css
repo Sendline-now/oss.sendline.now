@@ -830,14 +830,15 @@ td .lib .mark { width: 20px; height: 20px; }
 .prose blockquote > :last-child { margin-bottom: 0; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
 .prose img { max-width: 100%; height: auto; }
-.prose picture img { display: block; }
+.prose picture img, .prose .scheme { display: block; }
 .prose details { margin: 0 0 16px; padding: 0 16px; border: 1px solid var(--line); background: var(--panel); }
 .prose details[open] { padding-bottom: 8px; }
 .prose summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 600 16px/1.3 var(--f-cond); letter-spacing: .02em; }
 
 .table-wrap { overflow-x: auto; margin: 0 0 24px; border: 1px solid var(--line); background: var(--panel); }
 .table-wrap table { font-size: 14px; }
-.table-wrap th { white-space: normal; }
+/* A guide's column is often a method or a module, so its letters keep their case. */
+.table-wrap th { font-size: 14px; letter-spacing: .02em; text-transform: none; white-space: normal; }
 /* In a cell, a name broken mid-word reads worse than a table that scrolls sideways. */
 .table-wrap :not(pre) > code { overflow-wrap: normal; white-space: nowrap; }
 
