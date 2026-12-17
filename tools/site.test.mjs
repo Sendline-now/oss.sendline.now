@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'node-html-parser';
 
-import { libraries, runtimes } from '../site.config.mjs';
+import { hub, libraries, runtimes } from '../site.config.mjs';
 import { backends, dependencies, installation } from '../theme/dependencies.js';
 
 const page = async (path) => parse(await readFile(`site/${path}index.html`, 'utf8'), {
@@ -140,7 +140,7 @@ test('each download matches its visible source, Scala version and run command', 
       const href = panel.querySelector('a[download]').getAttribute('href');
       assert.equal(href, `/examples/${filename}`);
       const source = await readFile('site' + href, 'utf8');
-      const selection = id === 'service' ? libs : libs.filter((lib) => lib.id === id);
+      const selection = id === 'service' ? libs.filter((lib) => hub.demo.includes(lib.id)) : libs.filter((lib) => lib.id === id);
       const { modules, jdk, scala } = installation(selection, rt, 'console');
       assert.ok(source.startsWith(`//> using scala ${scala}\n${dependencies(modules, 'cli')}\n`));
       assert.ok(panel.querySelector('.run-row').text.includes(`JDK ${jdk}+`));

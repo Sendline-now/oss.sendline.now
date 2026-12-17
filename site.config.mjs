@@ -7,7 +7,7 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
-  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, logging4s, metrics4s and oauth4s.',
+  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, logging4s, metrics4s, oauth4s, clickhouse4s and surreal4s.',
 };
 
 export const runtimes = [
@@ -380,11 +380,163 @@ export const libraries = [
     aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {},
   },
+  {
+    id: 'clickhouse4s',
+    no: '05',
+    what: 'ClickHouse for Scala 3',
+    repo: 'Sendline-now/clickhouse4s',
+    ref: 'v0.1.0',
+    description: 'ClickHouse client for Scala 3: typed SQL parameters, streaming rows and inserts over Native TCP or HTTP, on any runtime.',
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: () => [['ClickHouse', '26.3 · 26.8']],
+    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    install: { runtime: 'clickhouse4s-{rt}', modules: ['clickhouse4s-native'], import: 'clickhouse4s.runtime.{rt}' },
+    installNote: 'A transport goes next to the runtime: Native TCP here, or HTTP over Apache HttpClient, http4s or sttp. <code>clickhouse4s-rapid</code> needs JDK 21 and <code>clickhouse4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    javadoc: 'clickhouse4s-core_3',
+    lane: {
+      text: 'ClickHouse client over Native TCP or HTTP. Values are bound, never spliced, <strong>rows are checked against the result header</strong>, and a failed insert says whether data may have reached the server.',
+      chips: () => ['ClickHouse 26.3 and 26.8 tested', 'Native TCP · HTTP'],
+      third: { title: 'Inserts', slug: 'inserts' },
+    },
+    next: ['getting-started', 'queries', 'inserts', 'row-codecs'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a transport'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and which modules to choose' },
+          { slug: 'connecting', file: 'docs/connecting.md', description: 'Connecting clickhouse4s to a server: Native TCP settings, TLS, credentials, the connection pool, health checks, timeouts and LZ4 compression.' },
+          { slug: 'http-adapters', file: 'docs/http.md', description: 'clickhouse4s over HTTP: the Apache HttpClient, http4s and sttp adapters, which client owns the connection pool, and what each one depends on.' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every clickhouse4s guide and when to read it: connecting, HTTP adapters, SQL, queries, inserts, row codecs, runtimes, observation, errors and testing.' },
+        ],
+      },
+      {
+        title: 'Reading and writing',
+        pages: [
+          { slug: 'sql', file: 'docs/sql.md', description: 'SQL in clickhouse4s: values bound as typed parameters, columns selected from a case class and checked at compile time, and predicates that combine.' },
+          { slug: 'queries', file: 'docs/queries.md', blurb: 'One row, a bounded list or a stream, and the options of a query', description: 'Queries in clickhouse4s: reading one row, a bounded number or a stream, folding a large result, and setting timeouts, query IDs and server settings.' },
+          { slug: 'inserts', file: 'docs/inserts.md', blurb: 'Batches, prepared writers, streams and what a failed insert may have written', description: 'Inserts in clickhouse4s: one batch, a prepared writer, a streaming source, deduplication tokens, and what to do when the outcome of a write is unknown.' },
+        ],
+      },
+      {
+        title: 'Models and testing',
+        pages: [
+          { slug: 'row-codecs', file: 'docs/codecs.md', blurb: 'Deriving RowCodec, ClickHouse types and renamed fields', description: 'Row codecs in clickhouse4s: deriving a reader and a writer for a case class, how ClickHouse types map to Scala, renamed fields, Nested columns and JSON.' },
+          { slug: 'testing', file: 'docs/testing.md' },
+        ],
+      },
+      {
+        title: 'Runtime and errors',
+        pages: [
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'The same clickhouse4s query on cats-effect, ZIO, Kyo and rapid: how each one acquires the client, streams rows and releases the connection.' },
+          { slug: 'observation', file: 'docs/observing.md' },
+          { slug: 'errors', file: 'docs/errors.md', description: 'Errors in clickhouse4s: server codes, protocol and codec failures, timeouts, the outcome of a failed insert, and what is safe to write to a log.' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every clickhouse4s module: the core, codecs for two wire formats, Native TCP, three HTTP adapters, four runtimes and two testkits, and what they run on.' },
+          { slug: 'benchmarks', file: 'BENCHMARKS.md' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'clickhouse4s next to the official Java client, ClickHouse JDBC under Doobie and the Crobox Scala client, and the companies that use it.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every clickhouse4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+          { slug: 'roadmap', file: 'ROADMAP.md' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    legacy: {},
+  },
+  {
+    id: 'surreal4s',
+    no: '06',
+    what: 'SurrealDB for Scala 3',
+    repo: 'Sendline-now/surreal4s',
+    ref: 'v0.1.0',
+    description: 'Pure-JVM SurrealDB 4.x client for Scala 3: compiler-checked graph queries, live queries and transactions on any runtime.',
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: () => [['SurrealDB', '4.x']],
+    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    install: { runtime: 'surreal4s-{rt}', modules: [], import: 'surreal4s.{rt}' },
+    installNote: '<code>surreal4s-rapid</code> needs JDK 21 and <code>surreal4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    javadoc: 'surreal4s-core_3',
+    lane: {
+      text: 'SurrealDB 4.x client on the JDK’s own WebSocket, with no JNI. <strong>A graph hop that does not fit is a compile error</strong>, and live queries, transactions and sessions keep to one connection.',
+      chips: () => ['SurrealDB 4.x', 'cbor.2 · no native code'],
+      third: { title: 'Graph', slug: 'graph-traversals' },
+    },
+    next: ['getting-started', 'graph-traversals', 'streaming-and-live', 'transactions-and-sessions'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime' },
+          { slug: 'connecting', file: 'docs/connecting.md' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every surreal4s guide and when to read it: connecting, graph traversals, tables, SurrealQL, transactions, live queries, codecs, runtimes and testing.' },
+        ],
+      },
+      {
+        title: 'Queries and graph',
+        pages: [
+          { slug: 'graph-traversals', file: 'docs/graph.md', blurb: 'Edges, hops in both directions, filters, and what the compiler rejects', description: 'Graph traversals in surreal4s: typed vertices and edges, the -> operator in both directions, filters on an edge, and the hops the compiler rejects.' },
+          { slug: 'tables-and-updates', file: 'docs/tables-and-updates.md' },
+          { slug: 'surrealql', file: 'docs/sql.md' },
+        ],
+      },
+      {
+        title: 'Transactions and live data',
+        pages: [
+          { slug: 'transactions-and-sessions', file: 'docs/transactions-and-sessions.md', blurb: 'An explicit transaction value, opt-in retries and isolated sessions', description: 'Transactions and sessions in surreal4s: a transaction is a value you pass, commit and rollback on cancellation, opt-in retries and isolated sessions.' },
+          { slug: 'streaming-and-live', file: 'docs/streaming-and-live.md', blurb: 'Buffered, paged and provisional streams, and live queries that survive a reconnect' },
+        ],
+      },
+      {
+        title: 'Codecs, runtimes and errors',
+        pages: [
+          { slug: 'cbor-codecs', file: 'docs/codecs.md', description: 'CBOR codecs in surreal4s: deriving SurrealCodec for case classes, enums and sealed traits, SurrealDB 4.0 types, Option and Nullable, and field naming.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'surreal4s on cats-effect, ZIO, Kyo and rapid: the import for each, how it acquires the client, where they differ, and how to add a runtime of your own.' },
+          { slug: 'errors', file: 'docs/errors.md' },
+          { slug: 'testing', file: 'docs/testing.md' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every surreal4s module: a codec and a core with no dependencies, four runtimes and the testkit, and the Scala, Java and SurrealDB versions they need.' },
+          { slug: 'benchmarks', file: 'BENCHMARKS.md' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'surreal4s next to the official Java SDK and a WebSocket client written by hand, and the companies that use it.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every surreal4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+          { slug: 'roadmap', file: 'ROADMAP.md' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    legacy: {},
+  },
 ];
 
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
-  lead: 'MongoDB, structured logging, Prometheus metrics and OAuth. Choose your runtime once across all four libraries.',
+  lead: 'MongoDB, ClickHouse, SurrealDB, structured logging, Prometheus metrics and OAuth. Choose your runtime once across all six libraries.',
+  // The libraries the downloadable sign-in demo combines.
+  demo: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
   // Companies that run the libraries in production, as each library's README lists them under Adopters.
   // An adopter's logo is one image, or { dark, light } for a mark drawn for each scheme; square, shown at 40px.
   adopters: [
@@ -392,20 +544,20 @@ export const hub = {
       name: 'Sendline',
       url: 'https://sendline.now',
       logo: { dark: '/brand/sendline/small-mark-full-dark-120.svg', light: '/brand/sendline/small-mark-full-light-120.svg' },
-      about: 'Sendline uses all four libraries in its action sports catalog, which covers gear, places, riders and results.',
-      libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
+      about: 'Sendline builds these libraries for its action sports catalog, which covers gear, places, riders and results.',
+      libraries: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s', 'clickhouse4s', 'surreal4s'],
     },
   ],
   principles: [
     // each library's README, first paragraph: "core depends on neither" / "no dependency on any of them" / "depends on nothing"
-    // / oauth4s "`core` depends on nothing"
+    // / oauth4s "`core` depends on nothing" / clickhouse4s-core and surreal4s-core POMs: only the library's own codec module
     ['Cores depend on nothing', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
-    // .github/workflows/ci.yml in all four runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
-    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
+    // .github/workflows/ci.yml in all six runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
+    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0, clickhouse4s 0.1.0 and surreal4s 0.1.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
-    // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example"
-    ['Compatibility is checked, not promised', 'Every library runs MiMa against its previous releases in CI; oauth4s starts a new baseline at 2.0.0, a major release. All four also check the code in their docs against the code itself.'],
+    // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec; clickhouse4s has no such check yet
+    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Five of the six also check the code in their docs against the code itself.'],
   ],
   together: {
     // metrics4s README, Integrations: MongoMetrics(...).register[IO], listeners.applyTo(MongoClientSettings.builder()),

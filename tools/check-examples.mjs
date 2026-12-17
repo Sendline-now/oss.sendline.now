@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { parse } from 'node-html-parser';
 
-import { libraries, runtimes } from '../site.config.mjs';
+import { hub, libraries, runtimes } from '../site.config.mjs';
 import { integrationProgram } from './lib/examples.mjs';
 
 const ids = ['service', ...libraries.map(({ id }) => id)];
@@ -21,6 +21,8 @@ const markers = {
   logging4s: /"user"\s*:\s*\{/,
   oauth4s: /^user-1\r?$/m,
   metrics4s: /^sign_ins_total 1(?:\.0)?(?:\s|$)/m,
+  clickhouse4s: /^42\r?$/m,
+  surreal4s: /^Vector\(CRF450R\)\r?$/m,
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');
@@ -46,7 +48,7 @@ for (const name of selected.length ? selected : [...examples, ...snippets]) {
   const id = name.split('-')[0];
   console.log(result.stdout.trim());
   for (const [lib, marker] of Object.entries(markers)) {
-    if ((id === 'service' || lib === id) && !marker.test(result.stdout)) {
+    if ((id === 'service' ? hub.demo.includes(lib) : lib === id) && !marker.test(result.stdout)) {
       console.error(`${name} is missing the expected output for ${lib}`);
       process.exitCode = 1;
     }

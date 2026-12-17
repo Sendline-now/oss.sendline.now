@@ -74,7 +74,7 @@ const topbar = (lib) => `
     </button>` : ''}
     <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/lockup-horizontal-full-dark-512.svg" width="179" height="56" alt=""/><img class="lockup art-light" src="/brand/sendline/lockup-horizontal-full-light-512.svg" width="179" height="56" alt=""/><span class="brand-sub">oss</span></a>
     <nav class="libs" aria-label="Libraries">
-      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
+      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
     </nav>
     <div class="topbar-tools">
       <button class="search" type="button" data-search-open aria-label="Search ${lib ? lib.id : 'all docs'}"><svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg><span>Search ${lib ? lib.id : 'all docs'}</span><kbd>/</kbd></button>
@@ -208,7 +208,7 @@ const overviewHead = (lib, facts, overview) => `
       ${runtimePicker()}
       ${heading('install', 'Install')}
       ${install(lib, facts)}
-      <p class="install-note">Your runtime selection applies to all four libraries. ${lib.installNote}</p>
+      <p class="install-note">Your runtime selection applies to every library. ${lib.installNote}</p>
       ${heading('quick-start', 'Quick start')}
       ${starter([{ lib, facts }])}
     </section>
@@ -418,12 +418,12 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
   <section class="band" id="service">
     <div class="band-head">
       <div>
-        <span class="eyebrow">All four libraries</span>
+        <span class="eyebrow">${hub.demo.join(' · ')}</span>
         <h2>Run a sign-in demo</h2>
       </div>
       <p>Download one Scala file, then run it in the download directory. Look for user-1 and sign_ins_total 1.0 in the output.</p>
     </div>
-    ${starter(all)}
+    ${starter(all.filter(({ lib }) => hub.demo.includes(lib.id)))}
   </section>
 
   <section class="band" id="compatibility">
