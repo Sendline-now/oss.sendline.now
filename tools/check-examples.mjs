@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import { parse } from 'node-html-parser';
 
 import { hub, libraries, runtimes } from '../site.config.mjs';
-import { integrationProgram } from './lib/examples.mjs';
+import { integrations } from './lib/examples.mjs';
 
 const ids = ['service', ...libraries.map(({ id }) => id)];
 const examples = ids.flatMap((id) => runtimes.map((runtime) => `${id}-${runtime.id}.scala`));
-// The snippet of the hub's "Better together" band has no client to run against, so it is only compiled.
-const snippets = runtimes.map((runtime) => `integration-${runtime.id}.scala`);
+// The snippets of the hub's "Better together" band have no server to run against, so they are only compiled.
+const snippets = Object.keys(integrations).flatMap((id) => runtimes.map((runtime) => `integration-${id}-${runtime.id}.scala`));
 const selected = process.argv.slice(2);
 for (const name of selected) {
   if (!examples.includes(name) && !snippets.includes(name)) throw new Error(`Unknown example: ${name}`);
@@ -28,13 +28,18 @@ const markers = {
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');
-const metrics = JSON.parse(builder.getAttribute('data-builder')).libs.find(({ id }) => id === 'metrics4s');
+const libs = Object.fromEntries(JSON.parse(builder.getAttribute('data-builder')).libs.map((lib) => [lib.id, lib]));
+
+const integration = (name) => {
+  const [, id, runtime] = name.match(/^integration-(\w+)-(\w+)\.scala$/);
+  return integrations[id].program(libs, runtimes.find((r) => r.id === runtime));
+};
 
 const dir = 'node_modules/.examples';
 await mkdir(dir, { recursive: true });
 for (const name of selected.length ? selected : [...examples, ...snippets]) {
   const snippet = snippets.indexOf(name);
-  const source = snippet < 0 ? await readFile(join('site/examples', name)) : integrationProgram(metrics, runtimes[snippet]);
+  const source = snippet < 0 ? await readFile(join('site/examples', name)) : integration(name);
   const file = join(dir, name);
   await writeFile(file, source);
   console.log(`${snippet < 0 ? 'Running' : 'Compiling'} ${name}`);

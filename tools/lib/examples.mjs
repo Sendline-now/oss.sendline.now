@@ -97,7 +97,7 @@ const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] : effe
 export const cardExample = (id, runtime) =>
   `import ${effectImport(id, runtime)}\n\n${methods[id](effects[runtime.id].type)}`;
 
-export const integrationExample = (runtime) => `import ${effectImport('metrics4s', runtime)}
+const reportingClient = (runtime) => `import ${effectImport('metrics4s', runtime)}
 
 val collections = List("users", "events")
 val settings = MongoMetrics(collections)
@@ -107,8 +107,8 @@ val settings = MongoMetrics(collections)
     listeners.applyTo(builder).build()
   }`;
 
-// The hub shows only the snippet. Wrapped like this it compiles, which is what check-examples.mjs does with it.
-export const integrationProgram = (lib, runtime) => {
+const reportingClientProgram = (libs, runtime) => {
+  const lib = libs.metrics4s;
   const { modules, imports, scala } = installation([lib], runtime);
   modules.push({ name: 'metrics4s-mongo', organization: lib.organization, version: lib.version });
   return `//> using scala ${scala}
@@ -122,9 +122,55 @@ import metrics4s.mongo.MongoMetrics
 ${imports}
 
 def demo(using Metrics[${effectImport('metrics4s', runtime)}]) =
-${indent(integrationExample(runtime), 2)}
+${indent(reportingClient(runtime), 2)}
   settings
 `;
+};
+
+const jobInTransaction = (runtime) => `import ${effectImport('errand4s', runtime)}
+
+def place(order: Order): ${effects[runtime.id].type}[RunId] =
+  client.withTransaction {
+    for
+      _      <- orders.insertOne(order)
+      queued <- errands.enqueue(sendReceipt(order.id))
+    yield queued.id
+  }`;
+
+const mongoStreams = { cats: 'CatsStream[IO]', zio: 'ZioStream', kyo: 'KStream', rapid: 'RapidStream' };
+
+const jobInTransactionProgram = (libs, runtime) => {
+  const { modules, imports, scala } = installation([libs.mongo4s, libs.errand4s], runtime);
+  const F = effects[runtime.id].type;
+  const stream = mongoStreams[runtime.id];
+  return `//> using scala ${scala}
+${dependencies(modules, 'cli')}
+
+import mongo4s.bson.direct.WireCodec
+import mongo4s.{MongoClient, MongoCollection}
+import mongo4s.${runtime.id}.${stream.replace(/\[.*/, '')}
+
+import errand4s.{Errand, RunId}
+import errand4s.mongo.MongoErrands
+
+${imports}
+import errand4s.mongo.MongoInstances.given
+
+${indent(jobInTransaction(runtime).split('\n')[0], 0)}
+
+final case class Order(id: String, total: Double) derives WireCodec
+
+val sendReceipt = Errand[String]("send-receipt")
+
+final class Checkout(client: MongoClient[${F}, ${stream}], orders: MongoCollection[${F}, ${stream}, Order], errands: MongoErrands.Posting[${F}]):
+${indent(jobInTransaction(runtime).split('\n').slice(2).join('\n'), 2)}
+`;
+};
+
+// The hub shows only the snippets. In a program like these they compile, which is what check-examples.mjs does.
+export const integrations = {
+  reporting: { snippet: reportingClient, program: reportingClientProgram },
+  transaction: { snippet: jobInTransaction, program: jobInTransactionProgram },
 };
 
 export function example(libraries, runtime) {

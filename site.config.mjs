@@ -128,8 +128,8 @@ export const libraries = [
       modules: 'modules/',
       compatibility: 'modules/#compatibility',
       benchmarks: 'benchmarks/',
-      'talking-to-a-server': 'benchmarks/#talking-to-a-server',
-      'runtime-overhead': 'benchmarks/#runtime-overhead',
+      'talking-to-a-server': 'benchmarks/',
+      'runtime-overhead': 'benchmarks/',
       design: 'design/',
       principles: 'design/#principles',
       'design-shape': 'design/#the-shape-mirror-the-driver',
@@ -699,11 +699,23 @@ export const hub = {
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
     ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Six of the eight also check the code in their docs against the code itself.'],
   ],
-  together: {
-    // metrics4s README, Integrations: MongoMetrics(...).register[IO], listeners.applyTo(MongoClientSettings.builder()),
-    // "mongo4s through MongoClientResource.fromSettings"; the series are the metrics4s-mongo row of its table
-    title: 'A mongo4s client that reports its own latency',
-    text: '<code>metrics4s-mongo</code> listens to the MongoDB driver. Hand its listeners to the settings you build a mongo4s client from, and commands, failures and the connection pool show up as Prometheus series.',
-    series: ['mongo_command_seconds{command, collection}', 'mongo_command_failures_total{command, collection}', 'mongo_pool_connections{state}', 'mongo_pool_checkout_seconds'],
-  },
+  together: [
+    {
+      // errand4s docs/transactions.md; errand4s-mongo depends on mongo4s-core
+      pair: ['errand4s', 'mongo4s'],
+      title: 'A job that commits with your data',
+      text: 'errand4s keeps its jobs in MongoDB through mongo4s. Enqueue one inside a mongo4s transaction, and it is saved together with the order or not at all. There is no broker and no outbox to run.',
+      link: { href: '/errand4s/transactions/', text: 'Transactions in errand4s' },
+      example: 'transaction',
+    },
+    {
+      // metrics4s README, Integrations: MongoMetrics(...).register[IO], listeners.applyTo(MongoClientSettings.builder()),
+      // "mongo4s through MongoClientResource.fromSettings"
+      pair: ['metrics4s', 'mongo4s'],
+      title: 'A client that reports its own latency',
+      text: '<code>metrics4s-mongo</code> listens to the MongoDB driver. Build a mongo4s client from these settings, and the time of every command, the failures and the connection pool become Prometheus series.',
+      link: { href: '/metrics4s/integrations/', text: 'metrics4s integrations' },
+      example: 'reporting',
+    },
+  ],
 };
