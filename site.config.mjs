@@ -533,7 +533,7 @@ export const libraries = [
     versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [['MongoDB', '6.0+']],
     jdk: { base: '17', notes: [['kyo', '25']] },
-    install: { runtime: 'errand4s-{rt}', modules: ['errand4s-mongo'], import: 'errand4s.runtime.{rt}' },
+    install: { runtime: 'errand4s-{rt}', modules: ['errand4s-mongo4s'], import: 'errand4s.runtime.{rt}' },
     installNote: 'The MongoDB client comes from <a href="/mongo4s/">mongo4s</a>: add its module for the same runtime. <code>errand4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'errand4s-core_3',
     lane: {
@@ -701,7 +701,7 @@ export const hub = {
   ],
   together: [
     {
-      // errand4s docs/transactions.md; errand4s-mongo depends on mongo4s-core
+      // errand4s docs/transactions.md; errand4s-mongo4s depends on mongo4s-core
       pair: ['errand4s', 'mongo4s'],
       title: 'A job that commits with your data',
       text: 'errand4s keeps its jobs in MongoDB through mongo4s. Enqueue one inside a mongo4s transaction, and it is saved together with the order or not at all. There is no broker and no outbox to run.',
