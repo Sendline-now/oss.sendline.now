@@ -18,7 +18,8 @@ runnable examples and a sign-in demo that combines mongo4s, logging4s, metrics4s
 | `tools/build.mjs`           | the build: plan pages, resolve links, render, search index, link check                     |
 | `tools/lib/docs.mjs`        | markdown: GitHub heading ids, sections, Shiki highlighting, mermaid blocks                 |
 | `tools/lib/sources.mjs`     | where the docs are read from, and the facts read from each `build.sbt`                     |
-| `tools/lib/templates.mjs`   | the hub, the library pages and the 404                                                     |
+| `blog/`, `tools/lib/blog.mjs` | the posts, one markdown file each, and how they are read                                 |
+| `tools/lib/templates.mjs`   | the hub, the library pages, the blog and the 404                                           |
 | `tools/lib/widgets.mjs`     | runtime selection, card previews, install snippets and the project builder                |
 | `theme/dependencies.js`      | module selection, JDK requirements, imports and sbt, Scala CLI and Mill 1.x syntax        |
 | `tools/lib/examples.mjs`    | Scala CLI downloads for each library and the combined sign-in demo                         |
@@ -92,6 +93,29 @@ until the next tag.
 
 While a library builds from `main`, every page says so along with the commit it was built from, and a push to the
 library's `main` reaches the site on the next run of the Pages workflow (Actions → Pages → Run workflow).
+
+## Writing a post
+
+A post is `blog/<slug>.md`, and the slug is its address: `/blog/<slug>/`. It starts with front matter, then markdown
+with one H1 that says the same as `title`:
+
+```markdown
+---
+title: "Three trees, one tree, no tree: why I wrote mongo4s"
+description: "50 to 200 characters: the meta description and the text on the cards."
+author: Alexandr Oshlakov
+date: 2026-12-18
+libraries: mongo4s
+---
+
+# Three trees, one tree, no tree: why I wrote mongo4s
+```
+
+`libraries` is optional, a comma-separated list of library ids: the post links to each library, and each library's
+pages link back to it. Link to the site's own pages by their address, such as `/mongo4s/benchmarks/`; a link to a
+library's repository or one of its markdown files on GitHub becomes its page here, as in the docs. An image sits
+beside the post in `blog/` and is linked by a relative path. The build lists the posts newest first on `/blog/`, the
+three newest on the home page, and all of them in `/blog/feed.xml`.
 
 ## Deployment
 
