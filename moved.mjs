@@ -80,7 +80,7 @@ export const moved = {
       'standalone-console': 'backends/#the-console',
     },
     configuration: { configuration: 'configuration/' },
-    benchmarks: { 'the-disabled-level-path': 'benchmarks/#a-suppressed-call' },
+    benchmarks: { 'the-disabled-level-path': 'benchmarks/#do-not-guard-a-debug-call' },
   },
   metrics4s: {
     '': { 'at-a-glance': '#what-you-get', 'running-it-in-a-service': 'getting-started/#before-production' },
