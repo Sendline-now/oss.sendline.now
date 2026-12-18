@@ -302,7 +302,7 @@ export const libraries = [
     id: 'clickhouse4s',
     what: 'ClickHouse for Scala 3',
     repo: 'Sendline-now/clickhouse4s',
-    ref: 'v0.1.0',
+    ref: 'main',
     description: 'ClickHouse client for Scala 3: typed SQL parameters, streaming rows and inserts over Native TCP or HTTP, on any runtime.',
     versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: () => [['ClickHouse', '26.3 · 26.8']],
@@ -694,7 +694,7 @@ export const hub = {
     ['The core picks no runtime', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
     // .github/workflows/ci.yml in all eight runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
-    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0, clickhouse4s 0.1.0 and surreal4s 0.2.0, opensearch4s and errand4s 0.1.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
+    // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0 and errand4s 0.2.0, clickhouse4s and opensearch4s 0.1.0, surreal4s 0.2.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
     ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Six of the eight also check the code in their docs against the code itself.'],
