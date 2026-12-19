@@ -7,7 +7,7 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
-  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s and oauth4s.',
+  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s and testkit4s.',
 };
 
 export const runtimes = [
@@ -26,7 +26,7 @@ export const runtimes = [
 // Addresses that moved are in moved.mjs.
 // `aliases` sends links to README sections that have no page of their own somewhere that does. `legacy` maps the
 // anchors of the library's old single-page site, which its old domain now redirects to /<id>/, onto the new pages.
-// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in.
+// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in, then tests.
 export const libraries = [
   {
     id: 'mongo4s',
@@ -669,11 +669,78 @@ export const libraries = [
     aliases: { documentation: 'docs/README.md', benchmarks: 'BENCHMARKS.md', 'design-notes': 'DESIGN.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {},
   },
+  {
+    id: 'testkit4s',
+    what: 'Real services for Scala 3 tests',
+    repo: 'Sendline-now/testkit4s',
+    ref: 'main',
+    description: 'Real MongoDB, ClickHouse, Valkey or any container for Scala 3 tests, started once and shared by every suite, in scalatest, munit, weaver or zio-test.',
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: (v) => [['Testcontainers', v.testcontainers]],
+    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    // Its modules belong to the test configuration, and a runtime module is a package of extension methods.
+    install: { runtime: 'testkit4s-{rt}', modules: ['testkit4s-testcontainers'], import: 'testkit4s.runtime.{rt}', syntax: true, scope: 'Test' },
+    installNote: 'Add the module for your test framework too: <code>testkit4s-scalatest</code>, <code>testkit4s-munit</code>, <code>testkit4s-weaver</code> or <code>testkit4s-zio-test</code>. A suite in <code>scalatest</code> or <code>munit</code> needs no runtime module. <code>testkit4s-rapid</code> needs JDK 21 and <code>testkit4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    javadoc: 'testkit4s-core_3',
+    lane: {
+      text: 'Real services for your tests. A suite asks for MongoDB, ClickHouse, Valkey or any image, and <strong>every suite of the run shares one container</strong>. A service that cannot start fails the suite and says why.',
+      chips: (v) => [`Testcontainers ${v.testcontainers}`, 'scalatest, munit, weaver, zio-test'],
+      third: { title: 'Failures', slug: 'failures' },
+    },
+    next: ['getting-started', 'services', 'containers', 'failures'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'Why', 'What you get', 'Quick start', 'When a service cannot start', 'Test frameworks', 'Runtimes'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The modules to add, the first suite line by line, and what happens when it runs', description: 'Getting started with testkit4s: which modules to add, why the tests are forked, the first suite line by line, and a second suite on the same container.' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every testkit4s guide and when to read it: the ready-made services, your own container, lifetimes and sharing, failures, CI, test frameworks and runtimes.' },
+        ],
+      },
+      {
+        title: 'Services',
+        pages: [
+          { slug: 'services', file: 'docs/services.md', blurb: 'What MongoDB, ClickHouse and Valkey start, and what they hand to a suite', description: 'The ready-made services of testkit4s: MongoDB standalone or as a replica set, ClickHouse and Valkey, their default images and what each hands to a suite.' },
+          { slug: 'containers', file: 'docs/containers.md', blurb: 'Any image as a service: what to start and when it is ready', description: 'Your own container in testkit4s: ContainerSpec, the four ways to say a container is ready, preparing the value, and a service that is not a container.' },
+          { slug: 'sharing', file: 'docs/sharing.md', description: 'Lifetimes and sharing in testkit4s: one registry per JVM, what makes two services the same, Lifetime.Run and Lifetime.Suite, shared data and forked tests.' },
+          { slug: 'ci', file: 'docs/ci.md', description: 'testkit4s in CI: where Docker is found, using databases that already run with orExternal, GitHub Actions, Docker inside WSL, and what stays behind.' },
+        ],
+      },
+      {
+        title: 'Suites',
+        pages: [
+          { slug: 'frameworks', file: 'docs/frameworks.md', description: 'testkit4s in scalatest, munit, weaver and zio-test: ServiceSuite, ServiceFixture, ServiceIOSuite and ServiceSpec, with one service or several.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'testkit4s on cats-effect, ZIO, Kyo and rapid: a service as a Resource, a scoped effect, a layer or a Task, and when a runtime module is needed.' },
+          { slug: 'failures', file: 'docs/failures.md', blurb: 'What a service that cannot start says, and how each framework reports it', description: 'Failures in testkit4s: the message for a missing Docker, an image that cannot be pulled, a container that exited or never got ready, in each test framework.' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every testkit4s module: the core, the containers, four runtimes and four test frameworks, what each depends on, the requirements and the limits.' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', section: 'How it compares', description: 'testkit4s next to testcontainers-scala and Testcontainers for Java used by hand: sharing between suites, test frameworks, runtimes and failure messages.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every testkit4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: {
+      documentation: 'docs/README.md', 'lifetimes-and-sharing': 'docs/sharing.md', 'a-service-that-is-already-running': 'docs/ci.md',
+      'your-own-container': 'docs/containers.md', docker: 'docs/ci.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE',
+    },
+    legacy: {},
+  },
 ];
 
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
-  lead: 'MongoDB, SurrealDB, OpenSearch, ClickHouse, structured logging, Prometheus metrics, durable jobs and OAuth. Choose your runtime once across all eight libraries.',
+  lead: 'MongoDB, SurrealDB, OpenSearch, ClickHouse, structured logging, Prometheus metrics, durable jobs, OAuth and real services for tests. Choose your runtime once across all nine libraries.',
   // The libraries the downloadable sign-in demo combines.
   demo: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
   // Companies that run the libraries in production, as each library's README lists them under Adopters.
@@ -693,11 +760,11 @@ export const hub = {
     // / opensearch4s README: its only third-party dependency is jsoniter-scala / errand4s-core "depends on neither Mongo nor an effect library"
     ['The core picks no runtime', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
-    // .github/workflows/ci.yml in all eight runs mimaReportBinaryIssues; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
+    // .github/workflows/ci.yml in all nine runs mimaReportBinaryIssues; testkit4s 0.1.0 starts with Set.empty and has no docs check yet; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
     // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0 and errand4s 0.2.0, clickhouse4s and opensearch4s 0.1.0, surreal4s 0.2.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
-    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Six of the eight also check the code in their docs against the code itself.'],
+    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Six of the nine also check the code in their docs against the code itself.'],
   ],
   together: [
     {

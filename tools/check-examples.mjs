@@ -25,6 +25,7 @@ const markers = {
   surreal4s: /^Vector\(CRF450R\)\r?$/m,
   opensearch4s: /^Dune\r?$/m,
   errand4s: /^sending to ada@example\.com\r?\nSome\(Done\)\r?$/m,
+  testkit4s: /^one container: true\r?$/m,
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');

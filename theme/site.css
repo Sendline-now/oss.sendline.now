@@ -225,6 +225,7 @@
   --surreal4s: #f27fa5;
   --opensearch4s: #43cdbd;
   --errand4s: #b7d653;
+  --testkit4s: #d68bea;
 }
 
 :root,
@@ -237,8 +238,8 @@ html[data-theme='light'] {
   --acc: #ff5f2e; --acc-hi: #ff7d55; --acc-tx: #b3370a; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #7a5200; --diff-bg: #fff3bf;
   --scrim: rgba(17, 21, 26, .55); --shade: rgba(17, 21, 26, .18);
-  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b;
-  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b;
+  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b; --testkit4s-tx: #84479a;
+  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b; --testkit4s-bar: #84479a;
   --syn-string: #196b30; --syn-constant: #945107; --syn-type: #006967;
   --syn-keyword: #8b278b; --syn-function: #154da2; --syn-package: #364e78; --syn-binding: #814009;
   --ok: #146c3a;
@@ -254,8 +255,8 @@ html[data-theme='light'] {
     --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
     --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
     --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653;
-    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653;
+    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea;
+    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea;
     --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
     --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
     --ok: #7bd88f;
@@ -271,8 +272,8 @@ html[data-theme='dark'] {
   --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
   --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653;
-  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653;
+  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea;
+  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea;
   --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
   --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
   --ok: #7bd88f;
@@ -288,6 +289,7 @@ html[data-theme='dark'] {
 [data-lib='surreal4s'], html:root[data-lib='surreal4s'] { --acc: var(--surreal4s); --acc-hi: var(--surreal4s); --acc-tx: var(--surreal4s-tx); --acc-bar: var(--surreal4s-bar); }
 [data-lib='opensearch4s'], html:root[data-lib='opensearch4s'] { --acc: var(--opensearch4s); --acc-hi: var(--opensearch4s); --acc-tx: var(--opensearch4s-tx); --acc-bar: var(--opensearch4s-bar); }
 [data-lib='errand4s'], html:root[data-lib='errand4s'] { --acc: var(--errand4s); --acc-hi: var(--errand4s); --acc-tx: var(--errand4s-tx); --acc-bar: var(--errand4s-bar); }
+[data-lib='testkit4s'], html:root[data-lib='testkit4s'] { --acc: var(--testkit4s); --acc-hi: var(--testkit4s); --acc-tx: var(--testkit4s-tx); --acc-bar: var(--testkit4s-bar); }
 
 /* Shared token colors for static examples and the dependency builder. */
 :root {

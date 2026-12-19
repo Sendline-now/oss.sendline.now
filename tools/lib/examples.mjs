@@ -1,4 +1,4 @@
-import { dependencies, installation } from '../../theme/dependencies.js';
+import { dependencies, installation, unscoped } from '../../theme/dependencies.js';
 
 export const spec = ({ lib, facts }) => ({
   id: lib.id, version: facts.version, organization: facts.organization, scala: facts.scala,
@@ -21,6 +21,7 @@ export const descriptions = {
   surreal4s: 'Follow a typed edge from a rider to the machines they rode. A scripted transport answers, so no SurrealDB server is required.',
   opensearch4s: 'Search an index by its typed fields and decode the documents found. A fake backend answers, so no OpenSearch server is required.',
   errand4s: 'Enqueue a job and let a Runner handle it. The store is in memory, so no MongoDB server is required.',
+  testkit4s: 'Ask for a Valkey twice and get one container, which stops when the program ends. This one starts a real container, so Docker has to be running.',
   service: 'Sign in with a local OpenID Connect provider, save the verified identity in memory, log the result and scrape the Prometheus counter. Both servers stop after one request cycle.',
 };
 
@@ -83,7 +84,24 @@ def logUser(user: User): ${F}[Unit] =
   for
     queued <- errands.enqueueAuto(letter)
   yield queued.id`,
+  testkit4s: (F, runtime) => `def sameContainer: ${held('Boolean', runtime)} =
+  val valkey = ${acquired[runtime.id]}
+  for
+    first  <- valkey
+    second <- valkey
+  yield first == second`,
 };
+
+// testkit4s has no effect type of its own: a service is acquired in the runtime's own terms.
+const acquired = {
+  cats: 'ValkeyContainer.default.resource[IO]().use(IO.pure)',
+  zio: 'ZIO.scoped(ValkeyContainer.default.scoped())',
+  kyo: 'Scope.run(ValkeyContainer.default.scoped())',
+  rapid: 'ValkeyContainer.default.use()(Task.pure)',
+};
+
+const held = (type, runtime) =>
+  runtime.id === 'kyo' ? `${type} < (Async & Abort[ServiceUnavailable])` : `${effects[runtime.id].type}[${type}]`;
 
 const kyoTypes = {
   mongo4s: 'mongo4s.kyo.KIO', logging4s: 'logging4s.kyo.KIO',
@@ -92,10 +110,10 @@ const kyoTypes = {
   opensearch4s: 'opensearch4s.runtime.kyo.KIO', errand4s: 'errand4s.runtime.kyo.KIO',
 };
 
-const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] : effects[runtime.id].imports[0];
+const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] ?? effects.kyo.imports[0] : effects[runtime.id].imports[0];
 
 export const cardExample = (id, runtime) =>
-  `import ${effectImport(id, runtime)}\n\n${methods[id](effects[runtime.id].type)}`;
+  `import ${effectImport(id, runtime)}\n\n${methods[id](effects[runtime.id].type, runtime)}`;
 
 const reportingClient = (runtime) => `import ${effectImport('metrics4s', runtime)}
 
@@ -180,7 +198,8 @@ export function example(libraries, runtime) {
   const logging = ids.includes('logging4s');
   const oauth = ids.includes('oauth4s');
   const metrics = ids.includes('metrics4s');
-  const { modules, imports, jdk, scala } = installation(libraries, runtime, 'console');
+  const { modules: scoped, imports, jdk, scala } = installation(libraries, runtime, 'console');
+  const modules = unscoped(scoped);
   const { type: F, stream, run, imports: external } = effects[runtime.id];
   const local = [];
   const java = [];
@@ -191,7 +210,7 @@ export function example(libraries, runtime) {
     const { organization, version } = libraries.find((l) => l.id === lib);
     modules.push({ name: lib + '-testkit', organization, version });
   };
-  if (runtime.id === 'kyo') local.push(kyoTypes[ids[0]]);
+  if (runtime.id === 'kyo') local.push(kyoTypes[ids[0]] ?? 'testkit4s.ServiceUnavailable');
   const service = id === 'service';
 
   if (oauth) {
@@ -277,6 +296,7 @@ _     <- count.inc()`
     oauth && (service ? 'println(tokens.identity.subject)' : 'println(subject)'),
     id === 'surreal4s' && 'println(models)',
     id === 'errand4s' && 'println(run.map(_.state))',
+    id === 'testkit4s' && 'println(s"one container: $same")',
     metrics && 'println(sample)',
   ].filter(Boolean).join('\n');
   if (id === 'clickhouse4s') {
@@ -314,6 +334,11 @@ running <- effect.start(runner.run)
 _       <- effect.sleep(1.second)
 _       <- running.cancel
 run     <- errands.inspect(id)`);
+  } else if (id === 'testkit4s') {
+    if (runtime.id === 'zio') thirdParty.push('zio.ZIO');
+    local.push('testkit4s.testcontainers.ValkeyContainer');
+    setup.push(methods[id](F, runtime));
+    steps.push('same <- sameContainer');
   } else if (!service) setup.push(methods[id](F));
   const logic = id === 'logging4s' ? 'logUser(User(1, "John"))'
     : id === 'opensearch4s' ? withClient('OpenSearchClientResource', 'FakeBackend.Settings, backend')[runtime.id](F, `val books = client.index(Books)\n\n${methods[id](F)}\n\nfor\n  found <- booksSince(1960)\nyield found.foreach(book => println(book.title))`)
@@ -321,7 +346,7 @@ run     <- errands.inspect(id)`);
     : `for\n${indent(steps.join('\n'), 2)}\nyield\n${indent(result, 2)}`;
   const program = `${setup.join('\n\n')}
 
-def program: ${F}[Unit] =
+def program: ${id === 'testkit4s' ? held('Unit', runtime) : `${F}[Unit]`} =
 ${indent(logic, 2)}
 
 ${run}`;

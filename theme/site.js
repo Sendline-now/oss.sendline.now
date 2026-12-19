@@ -56,7 +56,7 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
   // Only the builder changes code after page load. Its vocabulary is limited to
   // the dependency formats and given imports produced by dependencies.js.
   function renderBuildCode(target, source) {
-    const tokens = /"[^"\n]*"|\/\/> using dep|[\w.]+::[\w.-]+:[\w.-]+|\b(?:import|given|def|mvn|mvnDeps|libraryDependencies|[A-Z]\w*)\b|\+\+?=|%%?/g;
+    const tokens = /"[^"\n]*"|\/\/> using (?:test\.)?dep|[\w.]+::[\w.-]+:[\w.-]+|\b(?:import|given|def|mvn|mvnDeps|libraryDependencies|[A-Z]\w*)\b|\+\+?=|%%?/g;
     const fragment = document.createDocumentFragment();
     let offset = 0;
     for (const match of source.matchAll(tokens)) {

@@ -108,6 +108,14 @@ export const marks = {
     small: ['M28 36 H54', 'M28 60 H90', 'M28 84 H54', 'M72 40 L92 60 L72 80'],
     smallStroke: 14,
   },
+  testkit4s: {
+    word: 'TESTKIT4S',
+    colour: '#d68bea',
+    ink: '#230a2b',
+    glyph: ['M45 36 H75', 'M51 36 V52 L37 80 H83 L69 52 V36', 'M60 67 V67'],
+    small: ['M42 32 H78', 'M51 32 V50 L31 86 H89 L69 50 V32'],
+    smallStroke: 13,
+  },
 };
 
 export const advance = 42;

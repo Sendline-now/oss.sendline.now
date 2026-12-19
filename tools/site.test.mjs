@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { parse } from 'node-html-parser';
 
 import { hub, libraries, runtimes } from '../site.config.mjs';
-import { backends, dependencies, installation } from '../theme/dependencies.js';
+import { backends, dependencies, installation, unscoped } from '../theme/dependencies.js';
 
 const page = async (path) => parse(await readFile(`site/${path}index.html`, 'utf8'), {
   blockTextElements: { script: true, style: true, noscript: true },
@@ -38,18 +38,22 @@ test('the builder covers every library selection, runtime, backend and build too
         const cli = dependencies(modules, 'cli');
         const mill = dependencies(modules, 'mill');
         assert.ok(sbt.startsWith(modules.length > 1 ? 'libraryDependencies ++= Seq(' : 'libraryDependencies += "'));
-        assert.ok(mill.startsWith('def mvnDeps = Seq('));
+        assert.ok(mill.startsWith(modules.every((m) => m.scope) ? '// in the test module\ndef mvnDeps = Seq(' : 'def mvnDeps = Seq('));
+        assert.equal(mill.includes('// in the test module'), modules.some((m) => m.scope));
         assert.equal(cli.split('\n').length, modules.length);
         const rows = modules.length === 1 ? [sbt] : sbt.split('\n').slice(1, -1);
         assert.equal(rows.length, modules.length);
-        const column = rows[0].lastIndexOf(' % ');
-        for (const [i, { organization, name, version }] of modules.entries()) {
+        const column = rows[0].indexOf(' % "');
+        const scopes = rows.map((row) => row.indexOf(' % Test')).filter((at) => at >= 0);
+        assert.equal(new Set(scopes).size, Math.min(scopes.length, 1));
+        for (const [i, { organization, name, version, scope }] of modules.entries()) {
           const coordinate = `"${organization}" %% "${name}"`;
-          assert.equal(rows[i].lastIndexOf(' % '), column);
-          assert.equal(rows[i].replace(/ +% "/, ' % "'), modules.length === 1
-            ? `libraryDependencies += ${coordinate} % "${version}"`
-            : `  ${coordinate} % "${version}",`);
-          assert.ok(cli.includes(`//> using dep ${organization}::${name}:${version}`));
+          const scoped = scope ? ` % ${scope}` : '';
+          assert.equal(rows[i].indexOf(' % "'), column);
+          assert.equal(rows[i].replace(/ +% /g, ' % '), modules.length === 1
+            ? `libraryDependencies += ${coordinate} % "${version}"${scoped}`
+            : `  ${coordinate} % "${version}"${scoped},`);
+          assert.ok(cli.includes(`//> using ${scope ? 'test.dep' : 'dep'} ${organization}::${name}:${version}`));
           assert.ok(mill.includes(`mvn"${organization}::${name}:${version}"`));
         }
       }
@@ -142,7 +146,7 @@ test('each download matches its visible source, Scala version and run command', 
       const source = await readFile('site' + href, 'utf8');
       const selection = id === 'service' ? libs.filter((lib) => hub.demo.includes(lib.id)) : libs.filter((lib) => lib.id === id);
       const { modules, jdk, scala } = installation(selection, rt, 'console');
-      assert.ok(source.startsWith(`//> using scala ${scala}\n${dependencies(modules, 'cli')}\n`));
+      assert.ok(source.startsWith(`//> using scala ${scala}\n${dependencies(unscoped(modules), 'cli')}\n`));
       assert.ok(panel.querySelector('.run-row').text.includes(`JDK ${jdk}+`));
       assert.equal(panel.querySelector('pre').text, `scala-cli run ${filename}`);
       assert.equal(panel.querySelector('.source-code pre').text, source.trimEnd());
