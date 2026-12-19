@@ -2,7 +2,7 @@ import { dependencies, installation, unscoped } from '../../theme/dependencies.j
 
 export const spec = ({ lib, facts }) => ({
   id: lib.id, version: facts.version, organization: facts.organization, scala: facts.scala,
-  install: lib.install, java: { base: lib.jdk.base, ...Object.fromEntries(lib.jdk.notes) },
+  install: lib.install, java: { base: lib.jdk.base, ...Object.fromEntries(lib.jdk.notes) }, runtimes: facts.runtimes,
 });
 
 const effects = {
@@ -335,6 +335,8 @@ _       <- effect.sleep(1.second)
 _       <- running.cancel
 run     <- errands.inspect(id)`);
   } else if (id === 'testkit4s') {
+    // testkit4s-cats needs only cats-effect-kernel, and a program that runs an IO needs the rest.
+    if (runtime.id === 'cats') modules.push({ name: 'cats-effect', organization: 'org.typelevel', version: libraries[0].runtimes.cats });
     if (runtime.id === 'zio') thirdParty.push('zio.ZIO');
     local.push('testkit4s.testcontainers.ValkeyContainer');
     setup.push(methods[id](F, runtime));
