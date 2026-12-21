@@ -116,6 +116,14 @@ export const marks = {
     small: ['M42 32 H78', 'M51 32 V50 L31 86 H89 L69 50 V32'],
     smallStroke: 13,
   },
+  limits4s: {
+    word: 'LIMITS4S',
+    colour: '#f4856b',
+    ink: '#2b0c05',
+    glyph: ['M34 71 a26 26 0 0 1 52 0', 'M60 71 L73 52'],
+    small: ['M28 74 a32 32 0 0 1 64 0', 'M60 74 L78 50'],
+    smallStroke: 14,
+  },
 };
 
 export const advance = 42;

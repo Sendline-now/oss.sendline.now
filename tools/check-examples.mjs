@@ -26,6 +26,7 @@ const markers = {
   opensearch4s: /^Dune\r?$/m,
   errand4s: /^sending to ada@example\.com\r?\nSome\(Done\)\r?$/m,
   testkit4s: /^one container: true\r?$/m,
+  limits4s: /^refused by letters-per-address\r?$/m,
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');

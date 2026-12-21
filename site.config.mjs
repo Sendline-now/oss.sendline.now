@@ -7,7 +7,7 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
-  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s and testkit4s.',
+  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s, testkit4s and limits4s.',
 };
 
 export const runtimes = [
@@ -26,7 +26,7 @@ export const runtimes = [
 // Addresses that moved are in moved.mjs.
 // `aliases` sends links to README sections that have no page of their own somewhere that does. `legacy` maps the
 // anchors of the library's old single-page site, which its old domain now redirects to /<id>/, onto the new pages.
-// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in, then tests.
+// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in, then tests and rate limits.
 export const libraries = [
   {
     id: 'mongo4s',
@@ -736,11 +736,76 @@ export const libraries = [
     },
     legacy: {},
   },
+  {
+    id: 'limits4s',
+    what: 'Rate limiting for Scala 3',
+    repo: 'Sendline-now/limits4s',
+    ref: 'main',
+    description: 'Rate limiting for Scala 3 that holds across every copy of a backend: several limits in one decision, in memory or in Valkey and Redis.',
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: () => [['Valkey', '8.1'], ['Redis', '7.4, 8.2']],
+    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    install: { runtime: 'limits4s-{rt}', modules: ['limits4s-lettuce'], import: 'limits4s.runtime.{rt}' },
+    installNote: 'Leave <code>limits4s-lettuce</code> out for limits that live in one process, and take <code>limits4s-zio-redis</code> in its place for a <code>zio-redis</code> connection. <code>limits4s-rapid</code> needs JDK 21 and <code>limits4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    javadoc: 'limits4s-core_3',
+    lane: {
+      text: 'Rate limits that hold across every copy of a backend. <strong>One call decides several limits together</strong>, in memory or in Valkey and Redis, and says which limit refused and when to retry.',
+      chips: () => ['Valkey and Redis', 'tapir and http4s'],
+      third: { title: 'Stores', slug: 'stores' },
+    },
+    next: ['getting-started', 'limits', 'stores', 'http'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'Why', 'What you get', 'Quick start', 'Share a limit between copies', 'The four calls', 'Count only failures', 'When the store is down', 'HTTP', 'Outgoing calls', 'Metrics', 'Tests'], title: 'Overview' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The first limiter, and a sign-in limit that counts only wrong passwords', description: 'Getting started with limits4s: the modules to add, an in-memory limiter, and a sign-in limit that counts failures and clears them on success.' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every limits4s guide and when to read it: limits and algorithms, stores, HTTP, outgoing calls, runtimes, observability and testing.' },
+        ],
+      },
+      {
+        title: 'Limits and stores',
+        pages: [
+          { slug: 'limits', file: 'docs/limits-and-algorithms.md', blurb: 'Token bucket, sliding window or fixed window, costs, and several checks in one call', description: 'Limits in limits4s: token bucket, sliding window and fixed window, how each counts, costs, several checks in one call and reading a decision.' },
+          { slug: 'stores', file: 'docs/stores.md', blurb: 'Memory, or Valkey and Redis through the connection you already have', description: 'Stores in limits4s: memory, Valkey and Redis through Lettuce, a redis4cats connection or zio-redis, a client of your own, timeouts and clusters.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'limits4s on cats-effect, ZIO, Kyo and rapid: the module and the import for each runtime, with the shared store on a Lettuce connection.' },
+        ],
+      },
+      {
+        title: 'Around the limiter',
+        pages: [
+          { slug: 'http', file: 'docs/http.md', blurb: 'tapir and http4s, 429 with Retry-After, and the rate limit header fields', description: 'limits4s over HTTP: a tapir interceptor, http4s middleware, limits by signed-in account, the rate limit header fields and trusted client addresses.' },
+          { slug: 'outgoing-calls', file: 'docs/outgoing-calls.md', description: 'Outgoing calls with limits4s: await waits for capacity within a budget, and an http4s client middleware does it for every request it sends.' },
+          { slug: 'observability', file: 'docs/observability.md', description: 'Observing limits4s: the events of a limiter, and metrics for decisions, store errors and store time by operation, without caller keys.' },
+          { slug: 'testing', file: 'docs/testing.md', description: 'Testing with limits4s: a clock the test moves, a store that fails or stalls on demand, and the contract to run against a store of your own.' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every limits4s module: the core, four runtimes, two stores for Valkey and Redis, tapir, http4s, metrics and the testkit, with the limits.' },
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', section: 'How it compares', description: 'limits4s next to Bucket4j, the http4s Throttle middleware and upperbound: where the count lives, algorithms, several limits at once and outages.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every limits4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+          { slug: 'roadmap', file: 'ROADMAP.md' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: { documentation: 'docs/README.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    legacy: {},
+  },
 ];
 
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
-  lead: 'MongoDB, SurrealDB, OpenSearch, ClickHouse, structured logging, Prometheus metrics, durable jobs, OAuth and real services for tests. Choose your runtime once across all nine libraries.',
+  lead: 'MongoDB, SurrealDB, OpenSearch, ClickHouse, structured logging, Prometheus metrics, durable jobs, OAuth, real services for tests and rate limits. Choose your runtime once across all ten libraries.',
   // The libraries the downloadable sign-in demo combines.
   demo: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
   // Companies that run the libraries in production, as each library's README lists them under Adopters.
@@ -760,11 +825,11 @@ export const hub = {
     // / opensearch4s README: its only third-party dependency is jsoniter-scala / errand4s-core "depends on neither Mongo nor an effect library"
     ['The core picks no runtime', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
-    // .github/workflows/ci.yml in all nine runs mimaReportBinaryIssues; testkit4s 0.1.0 starts with Set.empty and has no docs check yet; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
+    // .github/workflows/ci.yml in all ten runs mimaReportBinaryIssues; testkit4s 0.1.0 starts with Set.empty and has no docs check yet; limits4s 0.1.0 starts with Set.empty and its ExamplesSpec matches every Scala block of the README and guides to a compiled source; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
     // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0 and errand4s 0.2.0, clickhouse4s and opensearch4s 0.1.0, surreal4s 0.2.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
-    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Six of the nine also check the code in their docs against the code itself.'],
+    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Seven of the ten also check the code in their docs against the code itself.'],
   ],
   together: [
     {
