@@ -68,6 +68,10 @@ if (!robots.type.startsWith('text/plain')) fail(robots.url, 'MIME type', 'text/p
 if (sitemapLine(robots.body) !== `${origin}/sitemap.xml`) fail(robots.url, 'Sitemap line', `${origin}/sitemap.xml`, sitemapLine(robots.body));
 if (disallowsAll(robots.body)) fail(robots.url, 'crawling allowed', 'no Disallow: /', 'Disallow: /');
 
+const llms = await get(`${origin}/llms.txt`);
+if (llms.status !== 200) fail(llms.url, 'status', 200, llms.status);
+if (!llms.type.startsWith('text/plain')) fail(llms.url, 'MIME type', 'text/plain', llms.type);
+
 const sitemap = await get(`${origin}/sitemap.xml`);
 if (sitemap.status !== 200) fail(sitemap.url, 'status', 200, sitemap.status);
 if (!/xml/.test(sitemap.type)) fail(sitemap.url, 'MIME type', 'application/xml', sitemap.type);

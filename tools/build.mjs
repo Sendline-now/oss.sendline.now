@@ -12,6 +12,7 @@ import { check } from './check.mjs';
 import { checkIndexing } from './check-indexing.mjs';
 import { dropBackLinks, headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro, summary } from './lib/docs.mjs';
 import { local, readFacts, sourceDir } from './lib/sources.mjs';
+import { llmsText } from './lib/llms.mjs';
 import { hubPage, libraryPage, movedPage, notFoundPage } from './lib/templates.mjs';
 
 const out = 'site';
@@ -235,7 +236,8 @@ for (const plan of plans.values()) {
 
     const path = `/${lib.id}/${page.slug ? `${page.slug}/` : ''}`;
     urls.push(path);
-    await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, description: describe(lib, page), assets, legacy, mermaid: env.mermaid }));
+    page.meta = describe(lib, page);
+    await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, description: page.meta, assets, legacy, mermaid: env.mermaid }));
   }
 
   // A page that is gone stays as a redirect, out of the sitemap and the search index.
@@ -269,6 +271,7 @@ for (const selection of [hub.demo.map((id) => plans.get(id)), ...all.map((plan) 
 await write('index.html', hubPage({ all, assets }));
 await write('404.html', notFoundPage({ assets }));
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+await write('llms.txt', llmsText({ site, runtimes, plans: all }));
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `  <url><loc>${site.url}${url}</loc></url>`).join('\n')}

@@ -53,6 +53,7 @@ export const libraries = [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime or codec' },
           { slug: 'connecting', file: 'docs/connecting.md' },
+          { slug: 'coming-from-mongo4cats', file: 'docs/coming-from-mongo4cats.md', description: 'Moving a Scala 3 service from mongo4cats to mongo4s: codecs that match the data circe stored, the calls side by side, and one collection at a time.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every mongo4s guide and when to read it: fields and filters, updates, queries, aggregation, codecs, repositories, transactions, change streams and testing.' },
         ],
       },

@@ -107,6 +107,7 @@ its sitemap entry and every internal link to it.
 
 - **Before a deploy.** `npm run build` ends with `tools/check-indexing.mjs`: robots.txt names the sitemap and allows
   everything; the sitemap lists exactly the pages the build wrote, read from `site/` rather than from the sitemap code;
+  llms.txt lists the same pages, but for the home page, each once and with its description;
   each page has `lang="en"`, one self canonical, a matching `og:url`, no `noindex`, one title and one description of
   50–200 characters that no other page shares, the same in `og:title` and `og:description`, one `h1`, text in
   `<main>`, and a path of plain links from the home page; no link points at an `index.html`; the 404 page is `noindex`.
@@ -117,6 +118,8 @@ its sitemap entry and every internal link to it.
 - **Descriptions.** A page's meta description is its own opening prose, prefixed with the library's name when the
   prose does not say it. A page whose opening says too little, or that matters most in search, has a `description` of
   its own in `site.config.mjs`.
+- **llms.txt.** The site for a language model, as <https://llmstxt.org> describes it: each library's version, build
+  snippet and pages. `tools/lib/llms.mjs` writes it from the same facts and descriptions as the pages.
 - **lastmod.** Left out of the sitemap: a page is built from a section of a file at a tag, and nothing records when
   that section last changed, so any date would be a guess.
 
