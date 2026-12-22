@@ -493,7 +493,8 @@ html[data-theme='dark'] .art-light { display: none !important; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin: 0 0 24px; }
 .pair > div { min-width: 0; }
 .pair .code { height: 100%; margin: 0; }
-.pair .code pre { font-size: 13px; }
+.pair .code pre { padding-inline: 14px; font-size: 13px; }
+.pair .code-head { padding-left: 14px; }
 .pair .code-lang { font-size: 14px; letter-spacing: .02em; text-transform: none; color: var(--tx-2); }
 
 body:has(dialog[open]) { overflow: hidden; }
