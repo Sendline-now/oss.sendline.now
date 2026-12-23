@@ -116,8 +116,9 @@ libraries: mongo4s
 ```
 
 `author` is a GitHub username: the post shows it with a link to the profile. `libraries` is optional, a comma-separated
-list of library ids: the post links to each library, and each library's pages link back to it. `image` is optional too: a 1200 by 630 picture for shared links. Pictures sit in a folder beside
-the post and are linked by a relative path. Link to the site's own pages by their address, such as
+list of library ids: the post links to each library, and each library's pages link back to it. `image` is optional too: a 1200 by
+630 picture for shared links, and so is `thumb`, the same picture at 640 by 336 for the list on `/blog/`. Pictures sit
+in a folder beside the post and are linked by a relative path. Link to the site's own pages by their address, such as
 `/mongo4s/benchmarks/`; links to GitHub stay as written, so a post can point at the exact commit its numbers came
 from. The build lists the posts newest first on `/blog/`, the three newest on the home page, and all of them in
 `/blog/feed.xml` and `/llms.txt`.

@@ -14,8 +14,9 @@ import { parseDocument } from './docs.mjs';
 //   date         YYYY-MM-DD, the day it was published
 //   libraries    optional: the libraries it is about, separated by commas
 //   image        optional: the picture a shared link shows, 1200 by 630, beside the post
+//   thumb        optional: the same picture for the list on /blog/, 640 by 336
 
-const fields = ['title', 'description', 'author', 'date', 'libraries', 'image'];
+const fields = ['title', 'description', 'author', 'date', 'libraries', 'image', 'thumb'];
 
 export const blogDescription = 'Notes on building the Sendline Scala 3 libraries: what was measured, what was changed, and what moving real code onto them taught.';
 
@@ -71,6 +72,7 @@ export const readPosts = async (dir = 'blog') => {
       author: meta.author,
       date: meta.date,
       image: meta.image,
+      thumb: meta.thumb,
       libraries: ids.map((id) => libraries.find((lib) => lib.id === id)).filter(Boolean),
       titleHtml: doc.titleHtml,
       tokens: [...doc.intro, ...doc.sections.flatMap((s) => [...s.heading, ...s.tokens])],
