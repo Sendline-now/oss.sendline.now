@@ -1,7 +1,7 @@
 ---
 title: "How I read 24 MB from MongoDB and allocated 10 GB"
 description: "I removed a JSON round trip and allocated an extra 7.3 GB. Later, I added 1 ms of latency and my old code beat my new library."
-author: Alexandr Oshlakov
+author: shadowsmind
 date: 2026-12-23
 libraries: mongo4s
 image: 24-mb/cover.jpg

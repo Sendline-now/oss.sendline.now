@@ -10,7 +10,7 @@ import { parseDocument } from './docs.mjs';
 //
 //   title        the page title; the H1 has to say the same
 //   description  the meta description and the text on the cards, 50 to 200 characters
-//   author       who wrote it
+//   author       the GitHub username of who wrote it
 //   date         YYYY-MM-DD, the day it was published
 //   libraries    optional: the libraries it is about, separated by commas
 //   image        optional: the picture a shared link shows, 1200 by 630, beside the post
@@ -53,6 +53,7 @@ export const readPosts = async (dir = 'blog') => {
     }
     for (const key of Object.keys(meta)) if (!fields.includes(key)) problems.push(`${where}: unknown field ${key}`);
     for (const key of ['title', 'description', 'author', 'date']) if (!meta[key]) problems.push(`${where}: no ${key}`);
+    if (meta.author && !/^[a-z\d]+(-[a-z\d]+)*$/i.test(meta.author)) problems.push(`${where}: author ${meta.author} is not a GitHub username`);
     if (meta.date && !/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) problems.push(`${where}: date ${meta.date} is not YYYY-MM-DD`);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) problems.push(`${where}: the file name is the address, so it has to be lowercase words joined by hyphens`);
 
