@@ -3,6 +3,7 @@ import { builder, install, runtimePicker, sample, starter, variants } from './wi
 import { codeBlock, esc } from './docs.mjs';
 import { integrations } from './examples.mjs';
 import { marks, patch, rim } from './marks.mjs';
+import { blogDescription, postDate } from './blog.mjs';
 
 const wordmark = (id) => id.replace(/4s$/, '<b>4s</b>');
 const pageUrl = (lib, slug) => `/${lib.id}/${slug ? `${slug}/` : ''}`;
@@ -39,7 +40,7 @@ const starIcon = '<svg aria-hidden="true"><use href="#i-star"/></svg>';
 
 // ---------- frame ----------
 
-const head = ({ title, description, path, lib, assets, extra = '' }) => `<!DOCTYPE html>
+const head = ({ title, description, path, lib, assets, extra = '', type = 'website', image = null }) => `<!DOCTYPE html>
 <html lang="en"${lib ? ` data-lib="${lib.id}"` : ''}>
 <head>
   <meta charset="UTF-8"/>
@@ -52,11 +53,14 @@ const head = ({ title, description, path, lib, assets, extra = '' }) => `<!DOCTY
 ${lib ? `  <link rel="icon" href="/brand/${lib.id}-favicon.svg" type="image/svg+xml"/>` : `  <link rel="icon" href="/brand/sendline/favicon.ico" sizes="16x16 32x32 48x48"/>
   <link rel="icon" href="/brand/sendline/favicon-32.png" type="image/png" sizes="32x32"/>`}
   <link rel="apple-touch-icon" href="/brand/sendline/apple-touch-icon-180.png"/>
-  <meta property="og:type" content="website"/>
+  <meta property="og:type" content="${type}"/>
   <meta property="og:site_name" content="${esc(site.title)}"/>
   <meta property="og:title" content="${esc(title)}"/>
   <meta property="og:description" content="${esc(description)}"/>
-  <meta property="og:url" content="${site.url}${path}"/>${lib ? `
+  <meta property="og:url" content="${site.url}${path}"/>${image ? `
+  <meta property="og:image" content="${site.url}${image}"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>` : lib ? `
   <meta property="og:image" content="${site.url}/brand/${lib.id}-social.png"/>
   <meta property="og:image:width" content="1280"/>
   <meta property="og:image:height" content="640"/>` : `
@@ -70,7 +74,7 @@ ${lib ? `  <link rel="icon" href="/brand/${lib.id}-favicon.svg" type="image/svg+
   <link rel="stylesheet" href="/assets/site.css?v=${assets.css}"/>
 </head>`;
 
-const topbar = (lib) => `
+const topbar = (lib, current = null) => `
 <header class="topbar">
   <div class="topbar-inner">${lib ? `
     <button class="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open navigation" aria-expanded="false">
@@ -81,6 +85,7 @@ const topbar = (lib) => `
       ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
     </nav>
     <div class="topbar-tools">
+      <a class="top-link" href="/blog/"${current === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
       <button class="icon-btn" type="button" data-search-open aria-label="Search ${lib ? lib.id : 'all docs'}" title="Search ${lib ? lib.id : 'all docs'} (/)"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
       <a class="icon-btn" href="https://github.com/${lib ? lib.repo : site.org}" aria-label="${lib ? lib.id : 'Sendline'} on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></button>
@@ -122,7 +127,8 @@ const footer = (lib, facts) => `
 </footer>`;
 
 const tail = (lib, assets) => `${searchDialog(lib)}
-<script type="module" src="/assets/site.js?v=${assets.js}"></script>
+<script type="module" src="/assets/site.js?v=${assets.js}"></script>${site.analytics ? `
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: site.analytics })}'></script>` : ''}
 </body>
 </html>
 `;
@@ -157,6 +163,7 @@ const sidebar = (lib, facts, current) => {
   <aside class="sidebar" aria-label="${lib.id} documentation">
     <nav class="mobile-libs" aria-label="Libraries">
       ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}"${l.id === lib.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true })}${l.id}</a>`).join('\n      ')}
+      <a class="mobile-blog" href="/blog/">Blog</a>
     </nav>
 
     <a class="side-lib" href="/${lib.id}/">
@@ -241,7 +248,7 @@ const pager = (lib, prev, next) => !prev && !next ? '' : `
       ${next ? `<a class="next" href="${pageUrl(lib, next.slug)}"><small>Next</small><b>${esc(next.label)} →</b></a>` : ''}
     </nav>`;
 
-export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, description, assets, legacy, mermaid }) => {
+export const libraryPage = ({ lib, facts, page, pages, html, toc, overview, description, assets, legacy, mermaid, posts = [] }) => {
   const index = pages.indexOf(page);
   const path = pageUrl(lib, page.slug);
   const title = page.slug ? `${page.label} · ${lib.id}` : `${lib.id} — ${lib.what}`;
@@ -295,6 +302,7 @@ ${pager(lib, pages[index - 1], pages[index + 1])}
       <a class="star" href="https://github.com/${lib.repo}">${starIcon}Star on GitHub ↗</a>
       ${pages.some((p) => p.slug === 'changelog') ? `<a href="/${lib.id}/changelog/">Changelog</a>` : ''}
       <a href="https://github.com/${lib.repo}/issues">Report an issue ↗</a>
+      ${posts.filter((post) => post.libraries.includes(lib)).map((post) => `<a href="/blog/${post.slug}/">Blog: ${esc(post.title)}</a>`).join('\n      ')}
     </div>
   </aside>
 
@@ -375,7 +383,7 @@ const matrix = (all) => `
       </table>
     </div>`;
 
-export const hubPage = ({ all, assets }) => `${head({ title: `${site.title} — Scala 3 libraries`, description: site.description, path: '/', assets })}
+export const hubPage = ({ all, assets, posts = [] }) => `${head({ title: `${site.title} — Scala 3 libraries`, description: site.description, path: '/', assets })}
 <body>
 ${symbols()}
 ${topbar(null)}
@@ -474,7 +482,20 @@ ${matrix(all)}
       </div>
     </div>`).join('\n    ')}
   </section>
-
+${posts.length ? `
+  <section class="band" id="blog">
+    <div class="band-head">
+      <div>
+        <span class="eyebrow">Blog</span>
+        <h2>From the blog</h2>
+      </div>
+      <p><a href="/blog/">All posts</a></p>
+    </div>
+    <div class="post-cards">
+      ${posts.slice(0, 3).map(postCard).join('\n      ')}
+    </div>
+  </section>
+` : ''}
 </main>
 ${footer(null, null)}
 ${tail(null, assets)}`;
@@ -497,3 +518,107 @@ ${topbar(null)}
 </main>
 ${footer(null, null)}
 ${tail(null, assets)}`;
+
+// ---------- blog ----------
+
+const postLibs = (post) => post.libraries.map((lib) => `<span class="post-lib" data-lib="${lib.id}">${mark(lib.id, { small: true, size: 14 })}${lib.id}</span>`).join('');
+
+const postCard = (post) => `<a class="post-card" href="/blog/${post.slug}/">
+        <span class="post-meta"><time datetime="${post.date}">${postDate(post.date)}</time>${postLibs(post)}</span>
+        <b>${esc(post.title)}</b>
+        <span class="post-blurb">${esc(post.description)}</span>
+      </a>`;
+
+const feedLink = `\n  <link rel="alternate" type="application/atom+xml" title="${esc(site.title)} blog" href="/blog/feed.xml"/>`;
+
+export const blogIndexPage = ({ posts, assets }) => `${head({ title: `Blog · ${site.title}`, description: blogDescription, path: '/blog/', assets, extra: feedLink })}
+<body>
+${symbols()}
+${topbar(null, 'blog')}
+
+<main class="hub" data-pagefind-body data-pagefind-filter="lib:blog" data-pagefind-meta="title:Blog">
+
+  <section class="hub-hero">
+    <span class="eyebrow">Sendline open source</span>
+    <h1>Blog</h1>
+    <p class="lead">How the libraries are built, what was measured, and what changed when real code moved onto them.
+      <a href="/blog/feed.xml">Atom feed</a></p>
+  </section>
+
+  <div class="post-cards post-list">
+    ${posts.map(postCard).join('\n    ')}
+  </div>
+
+</main>
+${footer(null, null)}
+${tail(null, assets)}`;
+
+export const blogPostPage = ({ post, html, toc, assets, mermaid }) => {
+  const sections = toc.map((entry) => `<li><a href="#${esc(entry.id)}">${esc(entry.text)}</a></li>`).join('');
+  const lib = post.libraries.length === 1 ? post.libraries[0] : null;
+  const article = `${feedLink}
+  <meta name="author" content="${esc(post.author)}"/>
+  <meta property="article:published_time" content="${post.date}"/>`;
+  return `${head({ title: `${post.title} · ${site.title}`, description: post.description, path: `/blog/${post.slug}/`, lib, assets, extra: article, type: 'article', image: post.image ? `/blog/media/${post.image}` : null })}
+<body${mermaid ? ' data-mermaid' : ''}>
+${symbols()}
+${topbar(null, 'blog')}
+
+<div class="shell blog-shell">
+  <main class="content" data-pagefind-body data-pagefind-filter="lib:blog" data-pagefind-meta="title:${esc(post.title)}">
+
+    ${sections ? `<details class="page-sections" data-pagefind-ignore>
+      <summary>On this page</summary>
+      <ul>${sections}</ul>
+    </details>` : ''}
+    <div class="crumbs"><a href="/">open source</a> / <a href="/blog/">blog</a></div>
+    <h1 class="doc-title" id="top">${post.titleHtml}</h1>
+    <p class="post-meta post-byline"><time datetime="${post.date}">${postDate(post.date)}</time><span>${esc(post.author)}</span>${post.libraries.map((l) => `<a class="post-lib" href="/${l.id}/" data-lib="${l.id}">${mark(l.id, { small: true, size: 14 })}${l.id}</a>`).join('')}</p>
+
+    <div class="prose">
+${html}
+    </div>
+
+    <div class="page-foot" data-pagefind-ignore>
+      <a href="/blog/">All posts</a>
+      <a href="https://github.com/${site.org}/oss.sendline.now/edit/main/${post.file}">edit this post on GitHub</a>
+    </div>
+
+  </main>
+
+  <aside class="toc" aria-label="On this page">${sections ? `
+    <h4>On this page</h4>
+    <ul>
+      ${sections}
+    </ul>` : ''}
+    <div class="toc-extra">
+      ${post.libraries.map((l) => `<a href="/${l.id}/">${l.id} docs</a>`).join('\n      ')}
+      <a href="/blog/feed.xml">Atom feed</a>
+    </div>
+  </aside>
+
+</div>
+${footer(null, null)}
+${tail(null, assets)}`;
+};
+
+export const blogFeed = ({ posts, render: html }) => `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="${site.url}/">
+  <title>${esc(site.title)} blog</title>
+  <subtitle>Notes on building the Sendline Scala 3 libraries</subtitle>
+  <link href="${site.url}/blog/"/>
+  <link rel="self" href="${site.url}/blog/feed.xml"/>
+  <id>${site.url}/blog/</id>
+  <updated>${posts[0]?.date ?? '2026-01-01'}T00:00:00Z</updated>
+${posts.map((post) => `  <entry>
+    <title>${esc(post.title)}</title>
+    <link href="${site.url}/blog/${post.slug}/"/>
+    <id>${site.url}/blog/${post.slug}/</id>
+    <published>${post.date}T00:00:00Z</published>
+    <updated>${post.date}T00:00:00Z</updated>
+    <author><name>${esc(post.author)}</name></author>
+    <summary>${esc(post.description)}</summary>
+    <content type="html">${esc(html(post))}</content>
+  </entry>`).join('\n')}
+</feed>
+`;

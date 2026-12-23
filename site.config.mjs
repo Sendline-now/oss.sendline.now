@@ -7,6 +7,8 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
+  // The public site token of Cloudflare Web Analytics, which counts visits without cookies. Empty: no counter.
+  analytics: '59b12478e9734dfeaaffabc98283a679',
   description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s and testkit4s.',
 };
 

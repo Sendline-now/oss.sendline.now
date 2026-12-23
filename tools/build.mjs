@@ -13,7 +13,8 @@ import { checkIndexing } from './check-indexing.mjs';
 import { dropBackLinks, headingsOf, idsOf, parseDocument, promote, render, renderInline, splitIntro, summary } from './lib/docs.mjs';
 import { local, readFacts, sourceDir } from './lib/sources.mjs';
 import { llmsText } from './lib/llms.mjs';
-import { hubPage, libraryPage, movedPage, notFoundPage } from './lib/templates.mjs';
+import { readPosts } from './lib/blog.mjs';
+import { blogFeed, blogIndexPage, blogPostPage, hubPage, libraryPage, movedPage, notFoundPage } from './lib/templates.mjs';
 
 const out = 'site';
 const problems = [];
@@ -194,6 +195,25 @@ const describe = (lib, page) => {
   return text.includes(lib.id) ? text : `${lib.id}: ${summary(page.tokens, 160 - lib.id.length - 2)}`;
 };
 
+// ---------- blog: posts in blog/, with their pictures beside them ----------
+
+const blog = await readPosts();
+problems.push(...blog.problems);
+const postAssets = new Set();
+
+const blogResolver = (post) => (href, { asset = false } = {}) => {
+  if (!href || /^(mailto|tel|data):/i.test(href) || href.startsWith('#')) return href;
+  if (href.startsWith(`${site.url}/`)) return href.slice(site.url.length);
+  if (/^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith('/')) return href;
+  const path = posix.normalize(decodeURI(href)).replace(/^\.\//, '');
+  if (asset) {
+    postAssets.add(path);
+    return `/blog/media/${encodeURI(path)}`;
+  }
+  problems.push(`${post.file}: links to ${href}; link to a page by its address on this site`);
+  return href;
+};
+
 // ---------- write ----------
 
 await rm(out, { recursive: true, force: true });
@@ -237,7 +257,7 @@ for (const plan of plans.values()) {
     const path = `/${lib.id}/${page.slug ? `${page.slug}/` : ''}`;
     urls.push(path);
     page.meta = describe(lib, page);
-    await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, description: page.meta, assets, legacy, mermaid: env.mermaid }));
+    await write(`${path}index.html`, libraryPage({ lib, facts, page, pages, html, toc, overview, description: page.meta, assets, legacy, mermaid: env.mermaid, posts: blog.posts }));
   }
 
   // A page that is gone stays as a redirect, out of the sitemap and the search index.
@@ -268,10 +288,33 @@ for (const selection of [hub.demo.map((id) => plans.get(id)), ...all.map((plan) 
     await write(`examples/${name}`, source);
   }
 }
-await write('index.html', hubPage({ all, assets }));
+for (const post of blog.posts) {
+  const env = { resolve: blogResolver(post), mermaid: false };
+  if (post.image) postAssets.add(post.image);
+  post.html = render(post.tokens, env);
+  const path = `/blog/${post.slug}/`;
+  urls.push(path);
+  await write(`${path}index.html`, blogPostPage({ post, html: post.html, toc: headingsOf(post.tokens, 'h2'), assets, mermaid: env.mermaid }));
+}
+for (const asset of postAssets) {
+  if (!existsSync(join('blog', asset))) {
+    problems.push(`blog: image ${asset} is not in blog/`);
+    continue;
+  }
+  await mkdir(dirname(join(out, 'blog/media', asset)), { recursive: true });
+  await copyFile(join('blog', asset), join(out, 'blog/media', asset));
+}
+if (blog.posts.length) {
+  urls.push('/blog/');
+  await write('blog/index.html', blogIndexPage({ posts: blog.posts, assets }));
+  await write('blog/feed.xml', blogFeed({ posts: blog.posts, render: (post) => post.html }));
+}
+console.log(`blog: ${blog.posts.length} post${blog.posts.length === 1 ? '' : 's'}`);
+
+await write('index.html', hubPage({ all, assets, posts: blog.posts }));
 await write('404.html', notFoundPage({ assets }));
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
-await write('llms.txt', llmsText({ site, runtimes, plans: all }));
+await write('llms.txt', llmsText({ site, runtimes, plans: all, posts: blog.posts }));
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `  <url><loc>${site.url}${url}</loc></url>`).join('\n')}

@@ -1,4 +1,5 @@
 import { dependencies, installation } from '../../theme/dependencies.js';
+import { blogDescription } from './blog.mjs';
 import { spec } from './examples.mjs';
 
 // /llms.txt (https://llmstxt.org): the site as one Markdown file for a language model that is asked about a library,
@@ -29,7 +30,14 @@ ${pages.map((page) => `- [${line(page.label)}](${url(page)}): ${line(page.meta)}
 `;
 };
 
-export const llmsText = ({ site, runtimes, plans }) => `# ${site.title}
+const blog = ({ site, posts }) => !posts.length ? '' : `
+## Blog
+
+- [All posts](${site.url}/blog/): ${blogDescription}
+${posts.map((post) => `- [${line(post.title)}](${site.url}/blog/${post.slug}/): ${line(post.description)}`).join('\n')}
+`;
+
+export const llmsText = ({ site, runtimes, plans, posts = [] }) => `# ${site.title}
 
 > ${site.description}
 
@@ -37,7 +45,7 @@ Every library is Scala 3 only and runs on ${list(runtimes.map(({ label }) => lab
 snippets below use ${runtimes[0].label}: for another runtime, change the \`-${runtimes[0].id}\` suffix to ${list(runtimes.slice(1).map(({ id }) => `\`-${id}\``))}, and the import
 as the library's overview page shows.
 
-${plans.map(section({ site, runtimes })).join('\n')}`;
+${plans.map(section({ site, runtimes })).join('\n')}${blog({ site, posts })}`;
 
 // Every page of the site but the home page, listed once.
 export const llmsLinks = (text) => [...text.matchAll(/^- \[[^\]]+\]\((\S+)\): \S/gm)].map(([, url]) => url);
