@@ -19,7 +19,8 @@ runnable examples and a sign-in demo that combines mongo4s, logging4s, metrics4s
 | `tools/build.mjs`           | the build: plan pages, resolve links, render, search index, link check                     |
 | `tools/lib/docs.mjs`        | markdown: GitHub heading ids, sections, Shiki highlighting, mermaid blocks                 |
 | `tools/lib/sources.mjs`     | where the docs are read from, and the facts read from each `build.sbt`                     |
-| `tools/lib/templates.mjs`   | the hub, the library pages and the 404                                                     |
+| `blog/`, `tools/lib/blog.mjs` | the posts, one markdown file each, and how they are read                                 |
+| `tools/lib/templates.mjs`   | the hub, the library pages, the blog and the 404                                           |
 | `tools/lib/widgets.mjs`     | runtime selection, card previews, install snippets and the project builder                |
 | `theme/dependencies.js`      | module selection, JDK requirements, imports and sbt, Scala CLI and Mill 1.x syntax        |
 | `tools/lib/examples.mjs`    | Scala CLI downloads for each library and the combined sign-in demo                         |
@@ -59,6 +60,9 @@ The build fails on anything that would publish a broken page: a section named in
 longer has, a link to a heading that does not exist, an image missing from the repository, an old address in `moved.mjs`
 or `legacy` that points nowhere, or a release tag whose `build.sbt` says a different version.
 
+Visits are counted by Cloudflare Web Analytics, without cookies: `analytics` in `site.config.mjs` holds its public site
+token, and an empty value takes the counter out of every page.
+
 ## How a library's docs become pages
 
 - **Pages.** `site.config.mjs` names, per library, which document or which H2 sections of the README make each page.
@@ -93,6 +97,30 @@ until the next tag.
 
 While a library builds from `main`, every page says so along with the commit it was built from, and a push to the
 library's `main` reaches the site on the next run of the Pages workflow (Actions → Pages → Run workflow).
+
+## Writing a post
+
+A post is `blog/<slug>.md`, and the slug is its address: `/blog/<slug>/`. It starts with front matter, then markdown
+with one H1 that says the same as `title`:
+
+```markdown
+---
+title: "How I read 24 MB from MongoDB and allocated 10 GB"
+description: "50 to 200 characters: the meta description and the text on the cards."
+author: Alexandr Oshlakov
+date: 2026-12-23
+libraries: mongo4s
+---
+
+# How I read 24 MB from MongoDB and allocated 10 GB
+```
+
+`libraries` is optional, a comma-separated list of library ids: the post links to each library, and each library's
+pages link back to it. `image` is optional too: a 1200 by 630 picture for shared links. Pictures sit in a folder beside
+the post and are linked by a relative path. Link to the site's own pages by their address, such as
+`/mongo4s/benchmarks/`; links to GitHub stay as written, so a post can point at the exact commit its numbers came
+from. The build lists the posts newest first on `/blog/`, the three newest on the home page, and all of them in
+`/blog/feed.xml` and `/llms.txt`.
 
 ## Deployment
 
