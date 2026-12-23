@@ -5,6 +5,7 @@ author: shadowsmind
 date: 2026-12-23
 libraries: mongo4s
 image: 24-mb/cover.jpg
+thumb: 24-mb/thumb.jpg
 ---
 
 # How I read 24 MB from MongoDB and allocated 10 GB
@@ -336,6 +337,10 @@ This is a separate run, so the numbers for `toSnakeCase` differ slightly from th
 
 That's how much less the stream allocates when the names come from a `Map`.
 
+Wait, didn't I only add 7.3 GB?
+
+That was October versus November. With the field names precomputed, the November build allocates less than October did.
+
 And the stopwatch says three seconds again. I have seen that number somewhere.
 
 The hundred thousand `unsafeRunSync` calls in `onNext` have not gone anywhere.
@@ -624,7 +629,7 @@ I went back to my harness and gave both paths the same `WireCodec[Event]`. My Ja
 
 On localhost, the Java driver took 80 ± 1 ms and allocated 137 MB. With mongo4s I got 81 ± 3 ms and 141 MB. I can live with that. Just keep the word "localhost" in mind.
 
-ZIO and Kyo, which the other teams had asked for, are in the open benchmark. The same stream took 250 ms on ZIO, 252 ms on Kyo and 260 ms on rapid. I wouldn't choose a runtime by those ten milliseconds.
+Back to the 100,000 orders. That stream took 256 ms on cats-effect, 250 ms on ZIO, 252 ms on Kyo and 260 ms on rapid. I wouldn't choose a runtime by those ten milliseconds.
 
 </details>
 

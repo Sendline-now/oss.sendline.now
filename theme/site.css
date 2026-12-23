@@ -1068,6 +1068,10 @@ a.post-lib:hover, .post-author:hover { color: var(--tx); }
 .post-card:hover { background: var(--panel-2); border-color: var(--line-2); }
 .post-card b { font: 600 20px/1.25 var(--f-cond); }
 .post-card .post-blurb { color: var(--tx-2); font-size: 15px; line-height: 1.45; }
+.post-card.has-thumb { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 20px; padding: 0 18px 0 0; }
+.post-thumb { grid-row: 1 / -1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-card.has-thumb .post-meta { padding-top: 16px; }
+.post-card.has-thumb .post-blurb { padding-bottom: 16px; }
 
 @media (max-width: 1180px) {
   .shell.blog-shell { grid-template-columns: minmax(0, 1fr); }
@@ -1075,6 +1079,9 @@ a.post-lib:hover, .post-author:hover { color: var(--tx); }
 
 @media (max-width: 640px) {
   .top-link { display: none; }
+  .post-card.has-thumb { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 0 16px; }
+  .post-card.has-thumb > :not(.post-thumb) { padding: 0 18px; }
+  .post-thumb { grid-row: auto; height: auto; margin-bottom: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

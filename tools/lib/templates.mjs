@@ -492,7 +492,7 @@ ${posts.length ? `
       <p><a href="/blog/">All posts</a></p>
     </div>
     <div class="post-cards">
-      ${posts.slice(0, 3).map(postCard).join('\n      ')}
+      ${posts.slice(0, 3).map((post) => postCard(post)).join('\n      ')}
     </div>
   </section>
 ` : ''}
@@ -523,7 +523,8 @@ ${tail(null, assets)}`;
 
 const postLibs = (post) => post.libraries.map((lib) => `<span class="post-lib" data-lib="${lib.id}">${mark(lib.id, { small: true, size: 14 })}${lib.id}</span>`).join('');
 
-const postCard = (post) => `<a class="post-card" href="/blog/${post.slug}/">
+const postCard = (post, { picture = false } = {}) => `<a class="post-card${picture && post.thumb ? ' has-thumb' : ''}" href="/blog/${post.slug}/">${picture && post.thumb ? `
+        <img class="post-thumb" src="/blog/media/${post.thumb}" width="640" height="336" alt=""/>` : ''}
         <span class="post-meta"><time datetime="${post.date}">${postDate(post.date)}</time>${postLibs(post)}</span>
         <b>${esc(post.title)}</b>
         <span class="post-blurb">${esc(post.description)}</span>
@@ -546,7 +547,7 @@ ${topbar(null, 'blog')}
   </section>
 
   <div class="post-cards post-list">
-    ${posts.map(postCard).join('\n    ')}
+    ${posts.map((post) => postCard(post, { picture: true })).join('\n    ')}
   </div>
 
 </main>

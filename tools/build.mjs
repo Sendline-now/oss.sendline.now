@@ -291,6 +291,7 @@ for (const selection of [hub.demo.map((id) => plans.get(id)), ...all.map((plan) 
 for (const post of blog.posts) {
   const env = { resolve: blogResolver(post), mermaid: false };
   if (post.image) postAssets.add(post.image);
+  if (post.thumb) postAssets.add(post.thumb);
   post.html = render(post.tokens, env);
   const path = `/blog/${post.slug}/`;
   urls.push(path);
