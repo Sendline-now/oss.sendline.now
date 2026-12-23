@@ -573,7 +573,7 @@ ${topbar(null, 'blog')}
     </details>` : ''}
     <div class="crumbs"><a href="/">open source</a> / <a href="/blog/">blog</a></div>
     <h1 class="doc-title" id="top">${post.titleHtml}</h1>
-    <p class="post-meta post-byline"><time datetime="${post.date}">${postDate(post.date)}</time><span>${esc(post.author)}</span>${post.libraries.map((l) => `<a class="post-lib" href="/${l.id}/" data-lib="${l.id}">${mark(l.id, { small: true, size: 14 })}${l.id}</a>`).join('')}</p>
+    <p class="post-meta post-byline"><time datetime="${post.date}">${postDate(post.date)}</time><a class="post-author" href="https://github.com/${esc(post.author)}" rel="author" aria-label="${esc(post.author)} on GitHub"><svg width="15" height="15" aria-hidden="true"><use href="#i-github"/></svg>${esc(post.author)}</a>${post.libraries.map((l) => `<a class="post-lib" href="/${l.id}/" data-lib="${l.id}">${mark(l.id, { small: true, size: 14 })}${l.id}</a>`).join('')}</p>
 
     <div class="prose">
 ${html}
@@ -616,7 +616,7 @@ ${posts.map((post) => `  <entry>
     <id>${site.url}/blog/${post.slug}/</id>
     <published>${post.date}T00:00:00Z</published>
     <updated>${post.date}T00:00:00Z</updated>
-    <author><name>${esc(post.author)}</name></author>
+    <author><name>${esc(post.author)}</name><uri>https://github.com/${esc(post.author)}</uri></author>
     <summary>${esc(post.description)}</summary>
     <content type="html">${esc(html(post))}</content>
   </entry>`).join('\n')}

@@ -107,7 +107,7 @@ with one H1 that says the same as `title`:
 ---
 title: "How I read 24 MB from MongoDB and allocated 10 GB"
 description: "50 to 200 characters: the meta description and the text on the cards."
-author: Alexandr Oshlakov
+author: shadowsmind
 date: 2026-12-23
 libraries: mongo4s
 ---
@@ -115,8 +115,8 @@ libraries: mongo4s
 # How I read 24 MB from MongoDB and allocated 10 GB
 ```
 
-`libraries` is optional, a comma-separated list of library ids: the post links to each library, and each library's
-pages link back to it. `image` is optional too: a 1200 by 630 picture for shared links. Pictures sit in a folder beside
+`author` is a GitHub username: the post shows it with a link to the profile. `libraries` is optional, a comma-separated
+list of library ids: the post links to each library, and each library's pages link back to it. `image` is optional too: a 1200 by 630 picture for shared links. Pictures sit in a folder beside
 the post and are linked by a relative path. Link to the site's own pages by their address, such as
 `/mongo4s/benchmarks/`; links to GitHub stay as written, so a post can point at the exact commit its numbers came
 from. The build lists the posts newest first on `/blog/`, the three newest on the home page, and all of them in
