@@ -884,7 +884,7 @@ export const hub = {
       url: 'https://sendline.now',
       logo: { dark: '/brand/sendline/small-mark-full-dark-120.svg', light: '/brand/sendline/small-mark-full-light-120.svg' },
       about: 'Sendline builds these libraries for its action sports catalog, which covers gear, places, riders and results.',
-      libraries: ['testkit4s', 'logging4s', 'metrics4s', 'mongo4s', 'clickhouse4s', 'opensearch4s', 'errand4s', 'limits4s', 'oauth4s'],
+      libraries: ['testkit4s', 'logging4s', 'metrics4s', 'mongo4s', 'clickhouse4s', 'errand4s', 'limits4s', 'oauth4s'],
     },
   ],
   principles: [
