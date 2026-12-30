@@ -144,7 +144,7 @@ test('each download matches its visible source, Scala version and run command', 
       const href = panel.querySelector('a[download]').getAttribute('href');
       assert.equal(href, `/examples/${filename}`);
       const source = await readFile('site' + href, 'utf8');
-      const selection = id === 'service' ? libs.filter((lib) => hub.demo.includes(lib.id)) : libs.filter((lib) => lib.id === id);
+      const selection = id === 'service' ? hub.demo.map((demo) => libs.find((lib) => lib.id === demo)) : libs.filter((lib) => lib.id === id);
       const { modules, jdk, scala } = installation(selection, rt, 'console');
       assert.ok(source.startsWith(`//> using scala ${scala}\n${dependencies(unscoped(modules), 'cli')}\n`));
       assert.ok(panel.querySelector('.run-row').text.includes(`JDK ${jdk}+`));

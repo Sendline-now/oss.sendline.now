@@ -429,7 +429,7 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
         <h2>Run a sign-in demo</h2>
       </div>
     </div>
-    ${starter(all.filter(({ lib }) => hub.demo.includes(lib.id)))}
+    ${starter(hub.demo.map((id) => all.find(({ lib }) => lib.id === id)))}
   </section>
 
   <section class="band" id="compatibility">
