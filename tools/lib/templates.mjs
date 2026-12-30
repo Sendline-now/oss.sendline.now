@@ -1,5 +1,5 @@
-import { hub, libraries, runtimes, site } from '../../site.config.mjs';
-import { builder, install, runtimePicker, sample, starter, variants } from './widgets.mjs';
+import { hub, libraries, runtimes, runtimesOf, site } from '../../site.config.mjs';
+import { builder, install, orMissing, runtimePicker, sample, starter, variants } from './widgets.mjs';
 import { codeBlock, esc } from './docs.mjs';
 import { integrations } from './examples.mjs';
 import { marks, patch, rim } from './marks.mjs';
@@ -82,7 +82,7 @@ const topbar = (lib, current = null) => `
     </button>` : ''}
     <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/lockup-horizontal-full-dark-512.svg" width="179" height="56" alt=""/><img class="lockup art-light" src="/brand/sendline/lockup-horizontal-full-light-512.svg" width="179" height="56" alt=""/><span class="brand-sub">oss</span></a>
     <nav class="libs" aria-label="Libraries">
-      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
+      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}" aria-label="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}<span>${l.id.slice(0, -2)}<span class="shared">4s</span></span></a>`).join('\n      ')}
     </nav>
     <div class="topbar-tools">
       <a class="top-link" href="/blog/"${current === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
@@ -213,7 +213,7 @@ const overviewHead = (lib, facts, overview) => `
     </ul>
 
     <section class="quick-path">
-      ${runtimePicker()}
+      ${runtimePicker(runtimesOf(lib))}
       ${heading('install', 'Install')}
       ${install(lib, facts)}
       <p class="install-note">Your runtime selection applies to every library. ${lib.installNote}</p>
@@ -377,7 +377,7 @@ const matrix = (all) => `
           <td class="mono">${esc(facts.version)}</td>
           <td class="mono">${esc(facts.scala)}</td>
           <td>${jdk(lib)} <span class="note">· ${esc(jdkNotes(lib))}</span></td>
-          ${runtimes.map((runtime) => `<td class="mono" data-runtime-column="${runtime.id}">${esc(facts.runtimes[runtime.id])}</td>`).join('')}
+          ${runtimes.map((runtime) => `<td class="mono" data-runtime-column="${runtime.id}">${facts.runtimes[runtime.id] ? esc(facts.runtimes[runtime.id]) : '<span class="note" title="No module">—</span>'}</td>`).join('')}
         </tr>`).join('\n        ')}
         </tbody>
       </table>
@@ -437,7 +437,7 @@ ${all.map(({ lib, facts }) => lane(lib, facts)).join('\n')}
         <h2>Run a sign-in demo</h2>
       </div>
     </div>
-    ${starter(all.filter(({ lib }) => hub.demo.includes(lib.id)))}
+    ${starter(hub.demo.map((id) => all.find(({ lib }) => lib.id === id)))}
   </section>
 
   <section class="band" id="compatibility">
@@ -469,6 +469,24 @@ ${matrix(all)}
         <span class="eyebrow">Better together</span>
         <h2>Libraries that use each other</h2>
       </div>
+      <p>Each works alone. The modules that join two of them are separate dependencies.</p>
+    </div>
+    <div class="base" data-lib="${hub.base.id}">
+      ${mark(hub.base.id)}
+      <div>
+        <h3><a href="/${hub.base.id}/">${hub.base.id}</a> <span>${esc(hub.base.title)}</span></h3>
+        <p>${esc(hub.base.text)}</p>
+        <ul class="adopter-libs" aria-label="Libraries on ${hub.base.id}">
+          ${hub.base.on.map((id) => `<li><a href="/${id}/" data-lib="${id}">${mark(id, { small: true, size: 14 })}${id}</a></li>`).join('')}
+        </ul>
+      </div>
+    </div>
+    <div class="links">
+      ${hub.links.map((link) => `<a class="link-card" href="${link.href}" data-lib="${link.id}">
+        <b>${[link.id, ...link.with].map((id) => `<span data-lib="${id}">${mark(id, { small: true, size: 18 })}${id}</span>`).join('<i>+</i>')}</b>
+        <span>${esc(link.text)}</span>
+        <code>${link.module}</code>
+      </a>`).join('\n      ')}
     </div>
     ${hub.together.map(({ pair, title, text, link, example }) => `<div class="together">
       <div>
@@ -478,7 +496,7 @@ ${matrix(all)}
         <p><a href="${link.href}">${link.text} →</a></p>
       </div>
       <div data-pagefind-ignore>
-        ${variants((runtime) => codeBlock(integrations[example].snippet(runtime), 'scala', `Scala · ${runtime.label}`))}
+        ${variants(orMissing(`${pair[0]} has`, runtimesOf(libraries.find(({ id }) => id === pair[0])), (runtime) => codeBlock(integrations[example].snippet(runtime), 'scala', `Scala · ${runtime.label}`)))}
       </div>
     </div>`).join('\n    ')}
   </section>

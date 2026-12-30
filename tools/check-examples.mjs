@@ -4,13 +4,14 @@ import { join } from 'node:path';
 
 import { parse } from 'node-html-parser';
 
-import { hub, libraries, runtimes } from '../site.config.mjs';
+import { hub, libraries, runtimes, runtimesOf } from '../site.config.mjs';
 import { integrations } from './lib/examples.mjs';
 
 const ids = ['service', ...libraries.map(({ id }) => id)];
-const examples = ids.flatMap((id) => runtimes.map((runtime) => `${id}-${runtime.id}.scala`));
+const supported = (names) => runtimes.filter((runtime) => names.every((name) => runtimesOf(libraries.find(({ id }) => id === name)).includes(runtime)));
+const examples = ids.flatMap((id) => supported(id === 'service' ? hub.demo : [id]).map((runtime) => `${id}-${runtime.id}.scala`));
 // The snippets of the hub's "Better together" band have no server to run against, so they are only compiled.
-const snippets = Object.keys(integrations).flatMap((id) => runtimes.map((runtime) => `integration-${id}-${runtime.id}.scala`));
+const snippets = Object.keys(integrations).flatMap((id) => supported(['metrics4s', 'errand4s']).map((runtime) => `integration-${id}-${runtime.id}.scala`));
 const selected = process.argv.slice(2);
 for (const name of selected) {
   if (!examples.includes(name) && !snippets.includes(name)) throw new Error(`Unknown example: ${name}`);
@@ -26,6 +27,8 @@ const markers = {
   opensearch4s: /^Dune\r?$/m,
   errand4s: /^sending to ada@example\.com\r?\nSome\(Done\)\r?$/m,
   testkit4s: /^one container: true\r?$/m,
+  limits4s: /^refused by letters-per-address\r?$/m,
+  bridge4s: /^from the replica\r?$/m,
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');

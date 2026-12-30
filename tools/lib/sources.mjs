@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
+import { runtimesOf } from '../../site.config.mjs';
+
 // CI builds from sources/<id>, a checkout of the library at its tag (tools/fetch-sources.mjs). Locally, OSS_SOURCES can
 // point at a folder holding working copies instead, so a docs change can be previewed before it is tagged.
 export const local = Boolean(process.env.OSS_SOURCES);
@@ -23,6 +25,12 @@ const builtFrom = (lib, dir) => {
   return `${lib.ref} (${commit})`;
 };
 
+const pinned = (deps) => {
+  const versions = {};
+  for (const [, name, value] of deps.matchAll(/^\s*val\s+(\w+)\s*=\s*"([^"]+)"\s*$/gm)) versions[name] ??= value;
+  return versions;
+};
+
 // The facts every page shows come from the build itself: version and organization from build.sbt, and every pinned
 // version from the Versions object in project/Dependencies.scala, keyed by its val name.
 export const readFacts = async (lib) => {
@@ -35,8 +43,12 @@ export const readFacts = async (lib) => {
     build.match(/currentOrganization\s*=\s*"([^"]+)"/)?.[1] ?? build.match(/^\s*organization\s*:=\s*"([^"]+)"/m)?.[1];
   if (!version || !organization) throw new Error(`${lib.id}: no version or organization in build.sbt`);
 
-  const versions = {};
-  for (const [, name, value] of deps.matchAll(/^\s*val\s+(\w+)\s*=\s*"([^"]+)"\s*$/gm)) versions[name] ??= value;
+  const versions = pinned(deps);
+  // `bridge4s.zio` is a version the library gets from bridge4s and does not pin itself.
+  if (Object.values(lib.versions).some((key) => key.startsWith('bridge4s.'))) {
+    const bridge = pinned(await read(join(root, 'bridge4s'), 'project/Dependencies.scala'));
+    for (const [name, value] of Object.entries(bridge)) versions[`bridge4s.${name}`] = value;
+  }
 
   const pick = (key) => {
     if (!versions[key]) throw new Error(`${lib.id}: no val ${key} in project/Dependencies.scala`);
@@ -49,7 +61,7 @@ export const readFacts = async (lib) => {
     ref: lib.ref,
     builtFrom: local ? 'the working tree' : builtFrom(lib, dir),
     scala: pick(lib.versions.scala),
-    runtimes: Object.fromEntries(['cats', 'zio', 'kyo', 'rapid'].map((id) => [id, pick(lib.versions[id])])),
+    runtimes: Object.fromEntries(runtimesOf(lib).map(({ id }) => [id, pick(lib.versions[id])])),
     all: versions,
   };
 };

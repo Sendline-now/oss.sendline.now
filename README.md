@@ -4,7 +4,8 @@ The site for Sendline's open-source Scala 3 libraries: [mongo4s](https://github.
 [surreal4s](https://github.com/Sendline-now/surreal4s), [opensearch4s](https://github.com/Sendline-now/opensearch4s),
 [clickhouse4s](https://github.com/Sendline-now/clickhouse4s), [logging4s](https://github.com/Sendline-now/logging4s),
 [metrics4s](https://github.com/Sendline-now/metrics4s), [errand4s](https://github.com/Sendline-now/errand4s),
-[oauth4s](https://github.com/Sendline-now/oauth4s) and [testkit4s](https://github.com/Sendline-now/testkit4s). It is a
+[oauth4s](https://github.com/Sendline-now/oauth4s), [testkit4s](https://github.com/Sendline-now/testkit4s),
+[limits4s](https://github.com/Sendline-now/limits4s) and [bridge4s](https://github.com/Sendline-now/bridge4s). It is a
 static site on GitHub Pages, built by a small Node generator from each library's own markdown at the ref
 `site.config.mjs` names.
 Release versions and Scala and runtime versions come from each library's build. The site adds a dependency builder,

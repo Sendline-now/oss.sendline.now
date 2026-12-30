@@ -76,7 +76,10 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
 
   function updateBuild() {
     if (!builder) return;
-    const selected = [...builder.querySelectorAll('input:checked')].map((input) => input.value);
+    const choice = config.runtimes.find((r) => r.id === runtime);
+    const missing = config.libs.filter((lib) => !lib.runtimes[runtime]).map((lib) => lib.id);
+    builder.querySelectorAll('[name=lib]').forEach((input) => { input.disabled = missing.includes(input.value); });
+    const selected = [...builder.querySelectorAll('[name=lib]:checked:enabled')].map((input) => input.value);
     const libs = config.libs.filter((lib) => selected.includes(lib.id));
     const backend = builder.querySelector('[name=backend]');
     const tool = builder.querySelector('[name=tool]').value;
@@ -88,13 +91,12 @@ import { buildFiles, dependencies, installation } from './dependencies.js';
       status.textContent = 'Choose at least one library.';
       return;
     }
-    const choice = config.runtimes.find((r) => r.id === runtime);
     const { modules, imports, jdk, scala: version } = installation(libs, choice, backend.value);
     const [build, scala] = output.querySelectorAll('pre code');
     renderBuildCode(build, dependencies(modules, tool));
     renderBuildCode(scala, imports);
     output.querySelector('.code-lang').textContent = buildFiles[tool];
-    status.textContent = `Scala ${version} · JDK ${jdk}+ · ${modules.length} module${modules.length === 1 ? '' : 's'}`;
+    status.textContent = `Scala ${version} · JDK ${jdk}+ · ${modules.length} module${modules.length === 1 ? '' : 's'}${missing.length ? ` · ${missing.length} libraries have no ${choice.label} module` : ''}`;
   }
 
   const selectRuntime = (id) => {

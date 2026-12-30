@@ -283,7 +283,7 @@ for (const plan of plans.values()) {
 
 const all = [...plans.values()];
 for (const selection of [hub.demo.map((id) => plans.get(id)), ...all.map((plan) => [plan])]) {
-  for (const runtime of runtimes) {
+  for (const runtime of runtimes.filter(({ id }) => selection.every(({ facts }) => facts.runtimes[id]))) {
     const { name, source } = example(selection.map(spec), runtime);
     await write(`examples/${name}`, source);
   }

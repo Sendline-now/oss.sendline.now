@@ -226,6 +226,8 @@
   --opensearch4s: #43cdbd;
   --errand4s: #b7d653;
   --testkit4s: #d68bea;
+  --limits4s: #f4856b;
+ --bridge4s: #b4bec9;
 }
 
 :root,
@@ -238,8 +240,8 @@ html[data-theme='light'] {
   --acc: #ff5f2e; --acc-hi: #ff7d55; --acc-tx: #b3370a; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #7a5200; --diff-bg: #fff3bf;
   --scrim: rgba(17, 21, 26, .55); --shade: rgba(17, 21, 26, .18);
-  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b; --testkit4s-tx: #84479a;
-  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b; --testkit4s-bar: #84479a;
+  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b; --testkit4s-tx: #84479a; --limits4s-tx: #a2412b; --bridge4s-tx: #4d5b69;
+  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b; --testkit4s-bar: #84479a; --limits4s-bar: #a2412b; --bridge4s-bar: #4d5b69;
   --syn-string: #196b30; --syn-constant: #945107; --syn-type: #006967;
   --syn-keyword: #8b278b; --syn-function: #154da2; --syn-package: #364e78; --syn-binding: #814009;
   --ok: #146c3a;
@@ -255,8 +257,8 @@ html[data-theme='light'] {
     --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
     --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
     --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea;
-    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea;
+    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea; --limits4s-tx: #f4856b; --bridge4s-tx: #b4bec9;
+    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea; --limits4s-bar: #f4856b; --bridge4s-bar: #b4bec9;
     --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
     --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
     --ok: #7bd88f;
@@ -272,8 +274,8 @@ html[data-theme='dark'] {
   --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
   --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea;
-  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea;
+  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea; --limits4s-tx: #f4856b; --bridge4s-tx: #b4bec9;
+  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea; --limits4s-bar: #f4856b; --bridge4s-bar: #b4bec9;
   --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
   --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
   --ok: #7bd88f;
@@ -290,6 +292,8 @@ html[data-theme='dark'] {
 [data-lib='opensearch4s'], html:root[data-lib='opensearch4s'] { --acc: var(--opensearch4s); --acc-hi: var(--opensearch4s); --acc-tx: var(--opensearch4s-tx); --acc-bar: var(--opensearch4s-bar); }
 [data-lib='errand4s'], html:root[data-lib='errand4s'] { --acc: var(--errand4s); --acc-hi: var(--errand4s); --acc-tx: var(--errand4s-tx); --acc-bar: var(--errand4s-bar); }
 [data-lib='testkit4s'], html:root[data-lib='testkit4s'] { --acc: var(--testkit4s); --acc-hi: var(--testkit4s); --acc-tx: var(--testkit4s-tx); --acc-bar: var(--testkit4s-bar); }
+[data-lib='limits4s'], html:root[data-lib='limits4s'] { --acc: var(--limits4s); --acc-hi: var(--limits4s); --acc-tx: var(--limits4s-tx); --acc-bar: var(--limits4s-bar); }
+[data-lib='bridge4s'], html:root[data-lib='bridge4s'] { --acc: var(--bridge4s); --acc-hi: var(--bridge4s); --acc-tx: var(--bridge4s-tx); --acc-bar: var(--bridge4s-bar); }
 
 /* Shared token colors for static examples and the dependency builder. */
 :root {
@@ -600,6 +604,7 @@ html:has(.hub-runtime) { scroll-padding-top: calc(var(--top) + 62px); }
 .choices input { margin: 0; accent-color: var(--acc-tx); width: 18px; height: 18px; }
 
 .gate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gate > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .lane { container: lane / inline-size; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); box-shadow: inset 0 3px 0 var(--acc-bar); }
 .lane-plate { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
@@ -700,6 +705,25 @@ td .lib .mark { width: 20px; height: 20px; }
   letter-spacing: .02em;
 }
 .adopter-libs a:hover { color: var(--tx); border-color: var(--acc-bar); background: var(--panel-2); }
+
+.base { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 18px 20px; border: 1px solid var(--line); border-top: 3px solid var(--acc-bar); background: var(--panel); }
+.base > .mark { width: 44px; height: 44px; }
+.base h3 { margin: 0 0 6px; font: 700 21px/1.2 var(--f-cond); letter-spacing: .01em; }
+.base h3 span { margin-left: 6px; color: var(--tx-2); font-weight: 600; }
+.base h3 a:hover { color: var(--acc-tx); }
+.base p { margin: 0 0 12px; color: var(--tx-2); }
+.links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 40px; }
+.link-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--tx-2); font-size: 14px; line-height: 1.45; }
+.link-card:hover { border-color: var(--acc-bar); }
+.link-card b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--tx); font: 700 16px/1.2 var(--f-cond); letter-spacing: .01em; }
+.link-card b span { display: inline-flex; align-items: center; gap: 5px; }
+.link-card b i { color: var(--tx-3); font: 400 13px/1 var(--f-mono); }
+.link-card code { margin-top: auto; color: var(--tx-3); font-size: 13px; }
+.no-module { display: grid; place-content: center; gap: 6px; min-height: 160px; height: 100%; padding: 20px; border: 1px dashed var(--line-2); color: var(--tx-2); font-size: 14px; text-align: center; }
+.no-module b { color: var(--tx); font: 700 18px/1.2 var(--f-cond); letter-spacing: .01em; }
+.sample .no-module { border: 0; }
+.sample:has([data-snippet-panel]:not([hidden]) > [data-runtime-panel]:not([hidden]) .no-module) .copy { visibility: hidden; }
+.choices label:has(input:disabled) { opacity: .45; }
 
 .together { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
 .together + .together { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--line); }
@@ -919,14 +943,15 @@ td .lib .mark { width: 20px; height: 20px; }
 
 /* ---------- responsive ---------- */
 
-/* The names fill the frame, so only the current library shows its mark. */
-@media (min-width: 1301px) {
-  .libs a:not([aria-current='page']) .mark { display: none; }
+/* Eleven names fill the frame, so only the current library shows its mark and the 4s that all of them share. */
+@media (min-width: 1321px) {
+  .libs a { padding: 0 8px; }
+  .libs a:not([aria-current='page']) :is(.mark, .shared) { display: none; }
 }
 
 /* The names no longer fit: each library keeps its mark, and the current one its name. */
-@media (max-width: 1300px) {
-  .libs a { padding: 0 14px; }
+@media (max-width: 1320px) {
+  .libs a { padding: 0 clamp(4px, calc((100vw - 780px) / 24), 14px); }
   .libs a:not([aria-current='page']) { font-size: 0; gap: 0; }
   .libs a .mark { width: 20px; height: 20px; }
 }
@@ -953,6 +978,7 @@ td .lib .mark { width: 20px; height: 20px; }
 
 @media (max-width: 1000px) {
   .builder, .together { grid-template-columns: minmax(0, 1fr); }
+  .links { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
   .together { gap: 0; }
   .intro .lead { font-size: 16px; }
   .intro .shortcuts { font-size: 14px; }
