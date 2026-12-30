@@ -697,6 +697,22 @@ td .lib .mark { width: 20px; height: 20px; }
 }
 .adopter-libs a:hover { color: var(--tx); border-color: var(--acc-bar); background: var(--panel-2); }
 
+.base { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 18px 20px; border: 1px solid var(--line); border-top: 3px solid var(--acc-bar); background: var(--panel); }
+.base > .mark { width: 44px; height: 44px; }
+.base h3 { margin: 0 0 6px; font: 700 21px/1.2 var(--f-cond); letter-spacing: .01em; }
+.base h3 span { margin-left: 6px; color: var(--tx-2); font-weight: 600; }
+.base h3 a:hover { color: var(--acc-tx); }
+.base p { margin: 0 0 12px; color: var(--tx-2); }
+.links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 40px; }
+.link-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--tx-2); font-size: 14px; line-height: 1.45; }
+.link-card:hover { border-color: var(--acc-bar); }
+.link-card b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--tx); font: 700 16px/1.2 var(--f-cond); letter-spacing: .01em; }
+.link-card b span { display: inline-flex; align-items: center; gap: 5px; }
+.link-card b i { color: var(--tx-3); font: 400 13px/1 var(--f-mono); }
+.link-card code { margin-top: auto; color: var(--tx-3); font-size: 13px; }
+.stand-in { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--tx-2); font-size: 13px; line-height: 1.4; }
+.choices label:has(input:disabled) { opacity: .45; }
+
 .together { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
 .together + .together { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--line); }
 .together h3 { margin: 0 0 8px; font: 700 24px/1.2 var(--f-cond); letter-spacing: .01em; }
@@ -943,6 +959,7 @@ td .lib .mark { width: 20px; height: 20px; }
 
 @media (max-width: 1000px) {
   .builder, .together { grid-template-columns: minmax(0, 1fr); }
+  .links { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
   .together { gap: 0; }
   .intro .lead { font-size: 16px; }
   .intro .shortcuts { font-size: 14px; }

@@ -126,7 +126,64 @@ const kyoTypes = {
 
 const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] ?? effects.kyo.imports[0] : effects[runtime.id].imports[0];
 
-export const cardExample = (id, runtime) =>
+// ox has no effect value: a method takes the scope and returns its result.
+const direct = {
+  mongo4s: {
+    imports: ['ox.Ox'],
+    method: `def save(user: User)(using Ox): Option[User] =
+  val key = Field.of[User, String](_.subject)
+  val _   = users.insertOne(user)
+  users.find(key.equalTo(user.subject)).first`,
+    program: {
+      testkit: true,
+      local: ['mongo4s.Field', 'mongo4s.ox.{Direct, DirectFlow}', 'mongo4s.bson.direct.WireCodec', 'mongo4s.testkit.FakeMongoCollection'],
+      setup: `final case class User(issuer: String, subject: String) derives WireCodec
+
+val user  = User("https://example.org", "user-1")
+val users = FakeMongoCollection.direct[Direct, DirectFlow, User]()`,
+      run: 'val saved = save(user)\nrequire(saved.contains(user))\nprintln(saved)',
+    },
+  },
+  bridge4s: {
+    imports: ['ox.Ox'],
+    method: `def fastest[F[*]: AsyncEffect, A](a: F[A], b: F[A]): F[A] =
+  for
+    first <- AsyncEffect[F].race(a, b)
+  yield first.merge
+
+def answer(using Ox): String =
+  fastest[Direct, String](primary, replica)`,
+    program: {
+      java: ['scala.concurrent.duration.{DurationInt, FiniteDuration}'],
+      ox: ['ox.sleep'],
+      local: ['bridge4s.syntax.*', 'bridge4s.{AsyncEffect, Direct}'],
+      setup: `def ask(from: String, delay: FiniteDuration)(using Ox): String =
+  sleep(delay)
+  s"from the $from"
+
+def primary(using Ox): String = ask("primary", 2.seconds)
+def replica(using Ox): String = ask("replica", 50.millis)`,
+      run: 'println(answer)',
+    },
+  },
+};
+
+const directCard = (id) => `${block(direct[id].imports)}\n\n${direct[id].method}`;
+
+function directExample(lib, runtime) {
+  const { modules: scoped, imports, jdk, scala } = installation([lib], runtime);
+  const modules = unscoped(scoped);
+  const { imports: thirdParty, method, program: { testkit, java = [], ox = [], local, setup, run } } = direct[lib.id];
+  if (testkit) modules.push({ name: `${lib.id}-testkit`, organization: lib.organization, version: lib.version });
+  const source = [
+    `//> using scala ${scala}\n${dependencies(modules, 'cli')}`,
+    java.length && block(java), block([...thirdParty, ...ox, 'ox.supervised']), block(local), imports,
+    setup, method, `@main def demo(): Unit =\n  supervised {\n${indent(run, 4)}\n  }`,
+  ].filter(Boolean).join('\n\n') + '\n';
+  return { name: `${lib.id}-${runtime.id}.scala`, source, jdk };
+}
+
+export const cardExample = (id, runtime) => runtime.id === 'ox' ? directCard(id) :
   `import ${effectImport(id, runtime)}\n\n${methods[id](effects[runtime.id].type, runtime)}`;
 
 const reportingClient = (runtime) => `import ${effectImport('metrics4s', runtime)}
@@ -206,6 +263,7 @@ export const integrations = {
 };
 
 export function example(libraries, runtime) {
+  if (runtime.id === 'ox') return directExample(libraries[0], runtime);
   const ids = libraries.map((lib) => lib.id);
   const id = ids.length === 1 ? ids[0] : 'service';
   const mongo = ids.includes('mongo4s');

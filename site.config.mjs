@@ -15,7 +15,11 @@ export const runtimes = [
   { id: 'zio', label: 'ZIO', object: 'ZioInstances' },
   { id: 'kyo', label: 'Kyo', object: 'KyoInstances' },
   { id: 'rapid', label: 'rapid', object: 'RapidInstances' },
+  { id: 'ox', label: 'ox', object: 'OxInstances' },
 ];
+
+// A library has a module for a runtime when its `versions` name the runtime.
+export const runtimesOf = (lib) => runtimes.filter(({ id }) => lib.versions[id]);
 
 // A page is one of:
 //   { slug, file }                       a whole document; its H1 is the title
@@ -26,8 +30,8 @@ export const runtimes = [
 // Addresses that moved are in moved.mjs.
 // `aliases` sends links to README sections that have no page of their own somewhere that does. `legacy` maps the
 // anchors of the library's old single-page site, which its old domain now redirects to /<id>/, onto the new pages.
-// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in, then tests and rate limits, and last
-// the layer the others are built on.
+// Two to a row on the home page: for authors and for tests, then logs and metrics, then the databases, then what runs on top
+// of them. An odd one at the end takes the whole row.
 export const libraries = [
   {
     id: 'bridge4s',
@@ -35,8 +39,8 @@ export const libraries = [
     repo: 'Sendline-now/bridge4s',
     ref: 'main',
     description: 'Write a Scala 3 library once and let its users run it on cats-effect, ZIO, Kyo, rapid or ox, with the streams of that runtime.',
-    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
-    chips: (v) => [['fs2', v.fs2], ['ox', v.ox]],
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
+    chips: (v) => [['fs2', v.fs2]],
     jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'bridge4s-{rt}', modules: [], import: 'bridge4s' },
     installNote: 'A library depends on <code>bridge4s-core</code> alone, and its users bring the runtime. Streams are in <code>bridge4s-fs2</code> and <code>bridge4s-zio-streams</code>; the Kyo, rapid and ox modules include them. <code>bridge4s-ox</code> needs JDK 21 and <code>bridge4s-kyo</code> JDK 25; every other module runs on JDK 17.',
@@ -311,14 +315,14 @@ export const libraries = [
     repo: 'Sendline-now/mongo4s',
     ref: 'main',
     description: 'Effect-agnostic MongoDB client and repository layer for Scala 3: any runtime, any BSON codec, AST-free by default.',
-    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: (v) => [['driver', v.mongo]],
     jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'mongo4s-{rt}', modules: [], import: 'mongo4s.{rt}' },
     installNote: '<code>mongo4s-ox</code> is the module for ox, without an effect type. It needs JDK 21, and <code>mongo4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'mongo4s-core_3',
     lane: {
-      text: 'Effect-agnostic MongoDB client and repository layer. Any runtime, any BSON codec, <strong>AST-free by default</strong>, and every repository testable against an in-memory fake.',
+      text: 'MongoDB client and repository layer for five runtimes, direct-style ox among them. Any BSON codec, <strong>AST-free by default</strong>, and every repository testable against an in-memory fake.',
       chips: (v) => [`driver ${v.mongo}`, 'MongoDB 7.0, 8.2 and 9.0 tested'],
       third: { title: 'Changelog', slug: 'changelog' },
     },
@@ -774,7 +778,7 @@ export const libraries = [
           { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every limits4s module: the core, four runtimes, two stores for Valkey and Redis, tapir, http4s, metrics and the testkit, with the limits.' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
-          { slug: 'how-it-compares', file: 'README.md', section: 'How it compares', description: 'limits4s next to Bucket4j, the http4s Throttle middleware and upperbound: where the count lives, algorithms, several limits at once and outages.' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'limits4s next to Bucket4j, the http4s Throttle middleware and upperbound: where the count lives, algorithms, several limits at once and outages.' },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every limits4s release, newest first: what was added, changed and fixed, starting with 1.0.0, the first public release.' },
           { slug: 'roadmap', file: 'ROADMAP.md' },
         ],
@@ -880,20 +884,36 @@ export const hub = {
       url: 'https://sendline.now',
       logo: { dark: '/brand/sendline/small-mark-full-dark-120.svg', light: '/brand/sendline/small-mark-full-light-120.svg' },
       about: 'Sendline builds these libraries for its action sports catalog, which covers gear, places, riders and results.',
-      libraries: ['mongo4s', 'surreal4s', 'opensearch4s', 'clickhouse4s', 'logging4s', 'metrics4s', 'errand4s', 'oauth4s'],
+      libraries: ['testkit4s', 'logging4s', 'metrics4s', 'mongo4s', 'clickhouse4s', 'opensearch4s', 'errand4s', 'limits4s', 'oauth4s'],
     },
   ],
   principles: [
     // each library's README, first paragraph: "core depends on neither" / "no dependency on any of them" / "depends on nothing"
     // / oauth4s "`core` depends on nothing" / clickhouse4s-core and surreal4s-core POMs: only the library's own codec module
     // / opensearch4s README: its only third-party dependency is jsoniter-scala / errand4s-core "depends on neither Mongo nor an effect library"
-    ['The core picks no runtime', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
+    ['The core picks no runtime', 'No cats-effect, ZIO, Kyo, rapid or ox in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
     // .github/workflows/ci.yml in all eleven runs mimaReportBinaryIssues; testkit4s 0.1.0 starts with Set.empty and has no docs check yet; limits4s and bridge4s 1.0.0 start with Set.empty and their ExamplesSpec matches every Scala block of the README and guides to a compiled source; the majors of 2026-12-31 start with Set.empty; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
     // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0 and errand4s 0.2.0, clickhouse4s and opensearch4s 0.1.0, surreal4s 0.2.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
     ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Eight of the eleven also check the code in their docs against the code itself.'],
+  ],
+  // What the libraries stand on: `on` depend on bridge4s in their build.
+  base: {
+    id: 'bridge4s',
+    title: 'One layer under eight libraries',
+    text: 'Effects, streams and cancellation come from bridge4s, so they behave the same in every library, and a fix there reaches all of them. Your code does not import it.',
+    on: ['metrics4s', 'mongo4s', 'clickhouse4s', 'surreal4s', 'opensearch4s', 'errand4s', 'limits4s', 'oauth4s'],
+  },
+  // Integration modules, each a dependency of its own; `with` are the libraries on the other side.
+  links: [
+    { id: 'errand4s', with: ['metrics4s'], text: 'The age of the oldest waiting job, attempts, retries and run time, with a Grafana dashboard.', module: 'errand4s-metrics4s', href: '/errand4s/observability/' },
+    { id: 'errand4s', with: ['logging4s'], text: 'Every step of a job in your own logger, without its payload.', module: 'errand4s-logging4s', href: '/errand4s/observability/#logging' },
+    { id: 'limits4s', with: ['metrics4s'], text: 'Allowed and refused calls, store errors and latency, with a Grafana dashboard.', module: 'limits4s-metrics4s', href: '/limits4s/observability/' },
+    { id: 'clickhouse4s', with: ['metrics4s'], text: 'Time and outcome of every operation, the wait for a connection and the insert buffers.', module: 'clickhouse4s-metrics4s', href: '/clickhouse4s/observation/#logging4s-and-metrics4s' },
+    { id: 'clickhouse4s', with: ['logging4s'], text: 'Failures at Warn, everything else at Debug, with the ClickHouse error code.', module: 'clickhouse4s-logging4s', href: '/clickhouse4s/observation/#logging4s-and-metrics4s' },
+    { id: 'testkit4s', with: ['mongo4s', 'clickhouse4s', 'limits4s'], text: 'Real MongoDB, ClickHouse and Valkey for your tests, one container for the whole run.', module: 'testkit4s-testcontainers', href: '/testkit4s/services/' },
   ],
   together: [
     {

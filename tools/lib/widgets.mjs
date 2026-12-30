@@ -1,18 +1,24 @@
-import { runtimes } from '../../site.config.mjs';
+import { runtimes, runtimesOf } from '../../site.config.mjs';
 import { backends, buildFiles, dependencies, installation } from '../../theme/dependencies.js';
 import { codeBlock, esc, highlight } from './docs.mjs';
 import { cardExample, descriptions, example, spec } from './examples.mjs';
 
-export const runtimePicker = () => `
+export const runtimePicker = (offered = runtimes) => `
   <div class="runtime-picker" data-pagefind-ignore>
     <span>Runtime</span>
     <div class="tabs" role="group" aria-label="Runtime">
-      ${runtimes.map(({ id, label }, i) => `<button type="button" data-runtime-tab="${id}" aria-pressed="${!i}">${label}</button>`).join('')}
+      ${offered.map(({ id, label }, i) => `<button type="button" data-runtime-tab="${id}" aria-pressed="${!i}">${label}</button>`).join('')}
     </div>
   </div>`;
 
-export const variants = (render) => runtimes.map((runtime, i) =>
+export const variants = (render, offered = runtimes) => offered.map((runtime, i) =>
   `<div data-runtime-panel="${runtime.id}"${i ? ' hidden' : ''}>${render(runtime)}</div>`).join('\n');
+
+// The home page offers every runtime. Where a library has no module for the selected one, the first runtime stands in
+// and the code says so.
+export const standIn = (names, supported, render) => (runtime) => supported.some(({ id }) => id === runtime.id)
+  ? render(runtime)
+  : `<p class="stand-in">${names} no ${runtime.label} module. Shown with ${supported[0].label}.</p>${render(supported[0])}`;
 
 function installCode(lib, facts, runtime) {
   const { modules, imports } = installation([spec({ lib, facts })], runtime);
@@ -21,7 +27,7 @@ function installCode(lib, facts, runtime) {
 
 export const install = (lib, facts) => `
   <div data-pagefind-ignore>
-    ${variants((runtime) => codeBlock(installCode(lib, facts, runtime), 'scala', 'build.sbt + Scala imports'))}
+    ${variants((runtime) => codeBlock(installCode(lib, facts, runtime), 'scala', 'build.sbt + Scala imports'), runtimesOf(lib))}
   </div>`;
 
 const logRecord = JSON.stringify({
@@ -39,31 +45,34 @@ export const sample = (lib, facts) => `
       </div>
       <button class="copy" type="button">Copy</button>
     </div>
-    <div data-snippet-panel="example">${variants((runtime) => highlight(cardExample(lib.id, runtime), 'scala'))}</div>
+    <div data-snippet-panel="example">${variants(standIn(`${lib.id} has`, runtimesOf(lib), (runtime) => highlight(cardExample(lib.id, runtime), 'scala')))}</div>
     ${lib.id === 'logging4s' ? `<div data-snippet-panel="output" hidden>${highlight(logRecord, 'json')}</div>` : ''}
     <div data-snippet-panel="install" hidden>
-      ${variants((runtime) => highlight(installCode(lib, facts, runtime), 'scala'))}
+      ${variants(standIn(`${lib.id} has`, runtimesOf(lib), (runtime) => highlight(installCode(lib, facts, runtime), 'scala')))}
     </div>
   </div>`;
 
 export function starter(plans) {
   const libs = plans.map(spec);
   const demo = libs.length > 1;
+  const supported = runtimes.filter(({ id }) => libs.every((lib) => lib.runtimes[id]));
+  const missing = (runtime) => libs.filter((lib) => !lib.runtimes[runtime.id]).map(({ id }) => id);
+  const render = (runtime) => {
+    const { name, source, jdk } = example(libs, runtime);
+    return `<div class="run-row">
+      <a href="/examples/${name}" download>Download ${name} ↓</a>
+      <span>Scala CLI · JDK ${jdk}+</span>
+    </div>
+    ${codeBlock(`scala-cli run ${name}`, 'bash', 'Terminal')}
+    <details class="source-code"${demo ? '' : ' open'}>
+      <summary>${demo ? 'View demo source' : 'Example source'} · ${runtime.label}</summary>
+      ${codeBlock(source, 'scala', name)}
+    </details>`;
+  };
   return `<div class="starter">
     <p>${esc(descriptions[demo ? 'service' : libs[0].id])}</p>
     <div data-pagefind-ignore>
-      ${variants((runtime) => {
-        const { name, source, jdk } = example(libs, runtime);
-        return `<div class="run-row">
-          <a href="/examples/${name}" download>Download ${name} ↓</a>
-          <span>Scala CLI · JDK ${jdk}+</span>
-        </div>
-        ${codeBlock(`scala-cli run ${name}`, 'bash', 'Terminal')}
-        <details class="source-code"${demo ? '' : ' open'}>
-          <summary>${demo ? 'View demo source' : 'Example source'} · ${runtime.label}</summary>
-          ${codeBlock(source, 'scala', name)}
-        </details>`;
-      })}
+      ${demo ? variants((runtime) => standIn(`${missing(runtime).join(', ')} have`, supported, render)(runtime)) : variants(render, supported)}
     </div>
   </div>`;
 }

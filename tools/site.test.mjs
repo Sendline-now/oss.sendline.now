@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { parse } from 'node-html-parser';
 
-import { hub, libraries, runtimes } from '../site.config.mjs';
+import { hub, libraries, runtimes, runtimesOf } from '../site.config.mjs';
 import { backends, dependencies, installation, unscoped } from '../theme/dependencies.js';
 
 const page = async (path) => parse(await readFile(`site/${path}index.html`, 'utf8'), {
@@ -12,11 +12,15 @@ const page = async (path) => parse(await readFile(`site/${path}index.html`, 'utf
 const home = await page('');
 const { libs } = JSON.parse(home.querySelector('[data-builder]').getAttribute('data-builder'));
 
+const supported = (...some) => runtimes.filter((runtime) => some.every(({ id }) => runtimesOf(libraries.find((lib) => lib.id === id)).includes(runtime)));
+
 test('the builder covers every library selection, runtime, backend and build tool', () => {
   assert.deepEqual(libs.map((l) => l.id), libraries.map((l) => l.id));
   for (let mask = 1; mask < 2 ** libs.length; mask++) {
-    const selection = libs.filter((_, i) => mask & (1 << i));
+    const chosen = libs.filter((_, i) => mask & (1 << i));
     for (const rt of runtimes) {
+      const selection = chosen.filter((lib) => lib.runtimes[rt.id]);
+      if (!selection.length) continue;
       for (const backend of Object.keys(backends)) {
         const { modules, jdk, scala, imports } = installation(selection, rt, backend);
         const expectedJdk = Math.max(...selection.map(({ java }) => Number(java[rt.id] ?? java.base)));
@@ -61,6 +65,23 @@ test('the builder covers every library selection, runtime, backend and build too
   }
 });
 
+test('a runtime without a module is named where another stands in', () => {
+  for (const lib of libs) {
+    const card = home.querySelector(`.lane[data-lib="${lib.id}"]`);
+    for (const rt of runtimes) {
+      const note = card.querySelector(`[data-snippet-panel="example"] [data-runtime-panel="${rt.id}"] .stand-in`);
+      assert.equal(Boolean(note), !supported(lib).includes(rt), `${lib.id} on ${rt.id}`);
+      if (note) assert.ok(note.text.startsWith(`${lib.id} has no ${rt.label} module`));
+    }
+  }
+});
+
+test('the home page links the libraries as their builds do', () => {
+  assert.deepEqual(home.querySelectorAll('.link-card code').map((code) => code.text), hub.links.map((link) => link.module));
+  assert.equal(hub.base.on.length, 8);
+  for (const { id } of hub.links) assert.ok(libs.some((lib) => lib.id === id));
+});
+
 test('a selection takes the newest Scala version of its libraries', () => {
   const [first, second] = libs;
   const pick = (a, b) => installation([{ ...first, scala: a }, { ...second, scala: b }], runtimes[0]).scala;
@@ -76,7 +97,7 @@ test('all install snippets use the same dependencies as the project builder', as
     assert.equal(doc.querySelectorAll('#quick-start').length, 1);
     assert.equal(doc.querySelectorAll('#cats-example').length, 1);
     assert.ok(doc.querySelector('.page-sections a[href="#quick-start"]'));
-    for (const rt of runtimes) {
+    for (const rt of supported(lib)) {
       const panel = `[data-runtime-panel="${rt.id}"]`;
       const { modules, imports } = installation([lib], rt);
       const snippet = `${dependencies(modules, 'sbt')}\n\n${imports}`;
@@ -110,13 +131,14 @@ test('one runtime picker controls every example on a page', async () => {
     assert.equal(doc.querySelectorAll('.runtime-picker').length, 1);
     const card = home.querySelector(`.lane[data-lib="${lib.id}"]`);
     const seen = new Set();
-    for (const rt of runtimes) {
+    assert.deepEqual(doc.querySelectorAll('[data-runtime-tab]').map((tab) => tab.getAttribute('data-runtime-tab')), supported(lib).map(({ id }) => id));
+    for (const rt of supported(lib)) {
       const panel = `[data-runtime-panel="${rt.id}"]`;
       const example = card.querySelector(`[data-snippet-panel="example"] ${panel} pre`);
       const [effect, , ...lines] = example.text.split('\n');
       const method = lines.join('\n');
       assert.ok(effect.startsWith('import '));
-      assert.match(method, /\n  for\n    [^\n]+ <- .+\n  yield /s);
+      if (rt.id !== 'ox') assert.match(method, /\n  for\n    [^\n]+ <- .+\n  yield /s);
       for (const color of ['--shiki-token-keyword', '--syn-type', '--shiki-token-function']) {
         assert.ok(example.innerHTML.includes(color), `${lib.id}/${rt.id} missing ${color}`);
       }
@@ -128,7 +150,7 @@ test('one runtime picker controls every example on a page', async () => {
       assert.ok(source.includes(method.replace(/^.+/gm, (line) => padding + line)));
       seen.add(example.text);
     }
-    assert.equal(seen.size, runtimes.length);
+    assert.equal(seen.size, supported(lib).length);
   }
 });
 
@@ -137,8 +159,9 @@ test('each download matches its visible source, Scala version and run command', 
   for (const id of ['service', ...libs.map((lib) => lib.id)]) {
     const doc = id === 'service' ? home : await page(id + '/');
     const starter = doc.querySelector('.starter');
-    assert.equal(starter.querySelectorAll('a[download]').length, runtimes.length);
-    for (const rt of runtimes) {
+    const offered = supported(...(id === 'service' ? hub.demo : [id]).map((name) => libs.find((lib) => lib.id === name)));
+    assert.equal(starter.querySelectorAll('[data-runtime-panel]').length, id === 'service' ? runtimes.length : offered.length);
+    for (const rt of offered) {
       const panel = starter.querySelector(`[data-runtime-panel="${rt.id}"]`);
       const filename = `${id}-${rt.id}.scala`;
       const href = panel.querySelector('a[download]').getAttribute('href');
