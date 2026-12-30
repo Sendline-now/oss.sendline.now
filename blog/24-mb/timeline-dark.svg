@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="739" height="320" viewBox="0 0 739 320">
+<g font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+<path d="M112 24 V272" stroke="#3a4654" stroke-width="3"/>
+<circle cx="112" cy="24" r="8" fill="#75879a" stroke="#11151a" stroke-width="3"/>
+<text x="92" y="30" text-anchor="end" font-size="16" fill="#a9b4bf">Feb 2023</text>
+<text x="134" y="30" font-size="18" font-weight="bold" fill="#f1f3f5">mongo4cats + circe</text>
+<text x="134" y="54" font-size="17" fill="#a9b4bf">The same codecs for services and database, two ASTs per document</text>
+<circle cx="112" cy="86" r="8" fill="#75879a" stroke="#11151a" stroke-width="3"/>
+<text x="92" y="92" text-anchor="end" font-size="16" fill="#a9b4bf">Jun 2023</text>
+<text x="134" y="92" font-size="18" font-weight="bold" fill="#f1f3f5">mongo4cats + <tspan font-family="Consolas, monospace" fill="#9ccbee">toJson</tspan></text>
+<text x="134" y="116" font-size="17" fill="#a9b4bf">Log the bad document and keep reading</text>
+<circle cx="112" cy="148" r="8" fill="#e0843a" stroke="#11151a" stroke-width="3"/>
+<text x="92" y="154" text-anchor="end" font-size="16" fill="#a9b4bf">Nov 2025</text>
+<text x="134" y="154" font-size="18" font-weight="bold" fill="#f1f3f5">in-house library + medeia</text>
+<text x="134" y="178" font-size="17" fill="#a9b4bf">The codecs work with BSON, no more JSON strings</text>
+<circle cx="112" cy="210" r="8" fill="#3f9be8" stroke="#11151a" stroke-width="3"/>
+<text x="92" y="216" text-anchor="end" font-size="16" fill="#a9b4bf">Sep 2026</text>
+<text x="134" y="216" font-size="18" font-weight="bold" fill="#f1f3f5">mongo4s 2.0.0</text>
+<text x="134" y="240" font-size="17" fill="#a9b4bf">Strict reads with no intermediate AST</text>
+<circle cx="112" cy="272" r="8" fill="#3f9be8" stroke="#11151a" stroke-width="3"/>
+<text x="92" y="278" text-anchor="end" font-size="16" fill="#a9b4bf">Dec 2026</text>
+<text x="134" y="278" font-size="18" font-weight="bold" fill="#f1f3f5">mongo4s 7.2.1</text>
+<text x="134" y="302" font-size="17" fill="#a9b4bf">Start at 256 documents per request, then double up to 4,096</text>
+</g></svg>

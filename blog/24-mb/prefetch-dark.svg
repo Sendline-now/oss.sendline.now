@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="739" height="422" viewBox="0 0 739 422">
+<title>When getMore is sent</title>
+<g font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="10" y="32" font-size="21" fill="#f1f3f5" font-weight="700" text-anchor="start">When getMore is sent</text>
+<text x="729" y="31" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="end">Time  →</text>
+<text x="10" y="74" font-size="19" fill="#f1f3f5" font-weight="700" text-anchor="start">mongo4s 2.0.0</text>
+<text x="729" y="74" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="end">0 unread documents when getMore is sent</text>
+<text x="10" y="120" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="start">Reader</text>
+<text x="10" y="164" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="start">Driver</text>
+<rect x="108" y="96" width="253" height="36" rx="5" fill="#1f6fb5"/>
+<text x="234.5" y="120" font-size="17" fill="white" font-weight="700" text-anchor="middle">Reads a batch</text>
+<rect x="363" y="96" width="140" height="36" rx="5" fill="#4a3018"/>
+<text x="433.0" y="120" font-size="17" fill="#f3b17c" font-weight="700" text-anchor="middle">Waits</text>
+<rect x="505" y="96" width="224" height="36" rx="5" fill="#1f6fb5"/>
+<text x="617.0" y="120" font-size="17" fill="white" font-weight="700" text-anchor="middle">Reads the next one</text>
+<path d="M363 88v86 M503 88v86" fill="none" stroke="#75879a" stroke-dasharray="4 4" stroke-width="1.5"/>
+<rect x="363" y="140" width="140" height="36" rx="5" fill="#2b3a4a"/>
+<text x="433.0" y="164" font-size="17" fill="#f1f3f5" font-weight="700" text-anchor="middle">getMore</text>
+<text x="10" y="229" font-size="19" fill="#f1f3f5" font-weight="700" text-anchor="start">mongo4cats 0.8.0</text>
+<text x="729" y="229" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="end">771 unread documents on average when getMore is sent</text>
+<text x="10" y="275" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="start">Reader</text>
+<text x="10" y="319" font-size="17" fill="#a9b4bf" font-weight="400" text-anchor="start">Driver</text>
+<rect x="108" y="251" width="253" height="36" rx="5" fill="#1f6fb5"/>
+<text x="234.5" y="275" font-size="17" fill="white" font-weight="700" text-anchor="middle"></text>
+<text x="164" y="275" font-size="16" fill="white" font-weight="700" text-anchor="middle">Reads a batch</text>
+<rect x="363" y="251" width="366" height="36" rx="5" fill="#1f6fb5"/>
+<text x="546.0" y="275" font-size="17" fill="white" font-weight="700" text-anchor="middle">Reads the next batch</text>
+<path d="M221 243v86 M361 243v86" fill="none" stroke="#75879a" stroke-dasharray="4 4" stroke-width="1.5"/>
+<rect x="221" y="295" width="140" height="36" rx="5" fill="#2b3a4a"/>
+<text x="291.0" y="319" font-size="17" fill="#f1f3f5" font-weight="700" text-anchor="middle">getMore</text>
+<path d="M10 355H729" stroke="#333d48"/>
+<text x="10" y="380" font-size="16" fill="#a9b4bf" font-weight="400" text-anchor="start">Reading through a proxy, +1 ms per trip to the database. 4 µs of work per document.</text>
+<text x="10" y="403" font-size="16" fill="#a9b4bf" font-weight="400" text-anchor="start">The mongo4s batch is fixed at 256. Bar lengths are schematic, see the table above for the times.</text>
+</g></svg>

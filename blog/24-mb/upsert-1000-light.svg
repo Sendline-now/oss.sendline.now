@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="739" height="449" viewBox="0 0 739 449">
+<title>Bulk upsert of 1,000 events</title>
+<g font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="10" y="27" font-size="20" fill="#142e46" font-weight="700" text-anchor="start">Bulk upsert of 1,000 events</text>
+<text x="10" y="53" font-size="15" fill="#435d76" font-weight="400" text-anchor="start">1,000 replaceOne operations with upsert by key. One field changes per document.</text>
+<text x="729" y="27" font-size="14" fill="#435d76" font-weight="400" text-anchor="end">Lower is better</text>
+<rect x="0" y="71" width="739" height="33" rx="4" fill="#edf3f8"/>
+<text x="10" y="93" font-size="15" fill="#435d76" font-weight="700" text-anchor="start">Service build</text>
+<path d="M10 302.0 H729" stroke="#d5e0e9"/>
+<path d="M10 352.0 H729" stroke="#d5e0e9"/>
+<text x="10" y="130.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="start">Jun 28, 2023 · mongo4cats 0.6.13</text>
+<text x="10" y="168.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="start">Jun 29, 2023 · mongo4cats 0.6.13</text>
+<text x="10" y="206.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="start">Oct 2025 · mongo4cats 0.7.13</text>
+<rect x="0" y="222.0" width="739" height="34" rx="4" fill="#fff2e6"/>
+<rect x="0" y="222.0" width="4" height="34" rx="2" fill="#bc631d"/>
+<text x="10" y="244.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="start">Nov 5, 2025 · in-house library + medeia</text>
+<text x="10" y="282.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="start">Sep 2026 · in-house library + medeia</text>
+<text x="10" y="332.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="start">October 2025 code on mongo4cats 0.8.0</text>
+<text x="10" y="382.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="start">Sep 2026 · mongo4s 2.0.0</text>
+<text x="10" y="420.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="start">Dec 2026 · mongo4s 7.2.1</text>
+<text x="334" y="93" font-size="15" fill="#435d76" font-weight="700" text-anchor="start">Time</text>
+<rect x="334" y="117.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="117.0" width="71.843" height="16" rx="3" fill="#879bb1"/>
+<text x="521" y="130.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">31.03 ms</text>
+<rect x="334" y="155.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="155.0" width="74.870" height="16" rx="3" fill="#879bb1"/>
+<text x="521" y="168.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">32.34 ms</text>
+<rect x="334" y="193.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="193.0" width="75.118" height="16" rx="3" fill="#879bb1"/>
+<text x="521" y="206.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">32.44 ms</text>
+<rect x="334" y="231.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="231.0" width="100.000" height="16" rx="3" fill="#bc631d"/>
+<text x="521" y="244.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="end">43.19 ms</text>
+<rect x="334" y="269.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="269.0" width="95.356" height="16" rx="3" fill="#879bb1"/>
+<text x="521" y="282.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">41.19 ms</text>
+<rect x="334" y="319.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="319.0" width="66.437" height="16" rx="3" fill="#879bb1"/>
+<text x="521" y="332.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">28.69 ms</text>
+<rect x="334" y="369.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="369.0" width="66.269" height="16" rx="3" fill="#528dc4"/>
+<text x="521" y="382.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="end">28.62 ms</text>
+<rect x="334" y="407.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="334" y="407.0" width="66.061" height="16" rx="3" fill="#0b64b4"/>
+<text x="521" y="420.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="end">28.53 ms</text>
+<text x="542" y="93" font-size="15" fill="#435d76" font-weight="700" text-anchor="start">Bytes allocated</text>
+<rect x="542" y="117.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="117.0" width="10.183" height="16" rx="3" fill="#879bb1"/>
+<text x="729" y="130.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">9.08 MB</text>
+<rect x="542" y="155.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="155.0" width="10.222" height="16" rx="3" fill="#879bb1"/>
+<text x="729" y="168.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">9.12 MB</text>
+<rect x="542" y="193.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="193.0" width="9.662" height="16" rx="3" fill="#879bb1"/>
+<text x="729" y="206.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">8.62 MB</text>
+<rect x="542" y="231.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="231.0" width="100.000" height="16" rx="3" fill="#bc631d"/>
+<text x="729" y="244.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="end">89.18 MB</text>
+<rect x="542" y="269.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="269.0" width="99.934" height="16" rx="3" fill="#879bb1"/>
+<text x="729" y="282.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">89.12 MB</text>
+<rect x="542" y="319.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="319.0" width="9.497" height="16" rx="3" fill="#879bb1"/>
+<text x="729" y="332.0" font-size="15" fill="#142e46" font-weight="400" text-anchor="end">8.47 MB</text>
+<rect x="542" y="369.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="369.0" width="2.642" height="16" rx="3" fill="#528dc4"/>
+<text x="729" y="382.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="end">2.36 MB</text>
+<rect x="542" y="407.0" width="100" height="16" rx="3" fill="#f0f4f8"/>
+<rect x="542" y="407.0" width="2.645" height="16" rx="3" fill="#0b64b4"/>
+<text x="729" y="420.0" font-size="15" fill="#142e46" font-weight="700" text-anchor="end">2.36 MB</text>
+</g>
+</svg>

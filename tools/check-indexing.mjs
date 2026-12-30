@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { site } from '../site.config.mjs';
+import { llmsLinks } from './lib/llms.mjs';
 import { disallowsAll, duplicates, internalRoute, pageRules, reachable, readPage, readSitemap, sitemapLine } from './lib/indexing.mjs';
 
 // What the built site tells a search engine, checked before it is published: robots.txt, a sitemap that lists exactly
@@ -52,6 +53,11 @@ export const checkIndexing = async (root) => {
   for (const url of expected) if (!inSitemap.has(url)) fail(url, 'in the sitemap', 'listed', 'missing');
   for (const url of inSitemap) if (!expected.has(url)) fail(url, 'in the sitemap', 'only pages the build wrote', 'listed but not built');
   if (inSitemap.size !== listed.length) fail('/sitemap.xml', 'no duplicates', `${inSitemap.size} entries`, `${listed.length} entries`);
+
+  const llms = existsSync(join(root, 'llms.txt')) ? llmsLinks(await readFile(join(root, 'llms.txt'), 'utf8')) : [];
+  const wanted = [...expected].filter((url) => url !== `${site.url}/`);
+  for (const url of wanted) if (llms.filter((link) => link === url).length !== 1) fail(url, 'in llms.txt', 'listed once with a description', 'missing or repeated');
+  for (const url of llms) if (!expected.has(url)) fail(url, 'in llms.txt', 'only pages the build wrote', 'listed but not built');
 
   const pages = new Map();
   for (const route of routes) {

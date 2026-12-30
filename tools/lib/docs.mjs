@@ -49,12 +49,12 @@ const md = new MarkdownIt({ html: true, linkify: true });
 
 md.renderer.rules.fence = (tokens, idx, options, env) => {
   const token = tokens[idx];
-  const lang = token.info.trim().split(/\s+/)[0];
+  const [lang, name] = token.info.trim().split(/\s+/);
   if (lang === 'mermaid') {
     env.mermaid = true;
     return `<figure class="diagram" data-pagefind-ignore><pre class="mermaid">${esc(token.content)}</pre></figure>\n`;
   }
-  return codeBlock(token.content, lang, lang || null);
+  return codeBlock(token.content, lang, name || lang || null);
 };
 
 md.renderer.rules.code_block = (tokens, idx) => codeBlock(tokens[idx].content, 'text', null);
@@ -103,7 +103,16 @@ const schemes = (html) =>
       [['dark', dark], ['light', light]].map(([scheme, src]) => `<img class="scheme art-${scheme}" src="${src}"${rest} loading="lazy"/>`).join(''),
   );
 
-md.renderer.rules.html_block = (tokens, idx, options, env) => schemes(rewriteHtml(tokens[idx].content, env));
+// Two versions of the same code stand side by side on GitHub in a table with one block per cell, the only layout it
+// has for that. Here they are a grid, which puts one under the other when there is no room for both, and each block
+// carries its own name, the second word of its fence.
+const pairs = (html) =>
+  html
+    .replace(/^<table>\s*<tr>(?:<th[^>]*>[^<]*<\/th>){2}<\/tr>\s*<tr><td[^>]*>\s*$/, '<div class="pair"><div>\n')
+    .replace(/^<\/td><td[^>]*>\s*$/, '</div><div>\n')
+    .replace(/^<\/td><\/tr>\s*<\/table>\s*$/, '</div></div>\n');
+
+md.renderer.rules.html_block = (tokens, idx, options, env) => pairs(schemes(rewriteHtml(tokens[idx].content, env)));
 md.renderer.rules.html_inline = (tokens, idx, options, env) => rewriteHtml(tokens[idx].content, env);
 
 md.renderer.rules.table_open = () => '<div class="table-wrap"><table>\n';

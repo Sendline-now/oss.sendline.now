@@ -7,6 +7,8 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
+  // The public site token of Cloudflare Web Analytics, which counts visits without cookies. Empty: no counter.
+  analytics: '59b12478e9734dfeaaffabc98283a679',
   description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s, testkit4s, limits4s and bridge4s.',
 };
 
@@ -334,7 +336,7 @@ export const libraries = [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime or codec' },
           { slug: 'connecting', file: 'docs/connecting.md' },
-          { slug: 'coming-from-mongo4cats', file: 'docs/coming-from-mongo4cats.md', description: 'Moving a Scala 3 service from mongo4cats to mongo4s: the same Java driver, codecs you already have, and the calls side by side.' },
+          { slug: 'coming-from-mongo4cats', file: 'docs/coming-from-mongo4cats.md', description: 'Moving a Scala 3 service from mongo4cats to mongo4s: codecs that match the data circe stored, the calls side by side, and one collection at a time.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every mongo4s guide and when to read it: fields and filters, updates, queries, aggregation, codecs, repositories, transactions, change streams and testing.' },
         ],
       },

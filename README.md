@@ -20,7 +20,8 @@ runnable examples and a sign-in demo that combines mongo4s, logging4s, metrics4s
 | `tools/build.mjs`           | the build: plan pages, resolve links, render, search index, link check                     |
 | `tools/lib/docs.mjs`        | markdown: GitHub heading ids, sections, Shiki highlighting, mermaid blocks                 |
 | `tools/lib/sources.mjs`     | where the docs are read from, and the facts read from each `build.sbt`                     |
-| `tools/lib/templates.mjs`   | the hub, the library pages and the 404                                                     |
+| `blog/`, `tools/lib/blog.mjs` | the posts, one markdown file each, and how they are read                                 |
+| `tools/lib/templates.mjs`   | the hub, the library pages, the blog and the 404                                           |
 | `tools/lib/widgets.mjs`     | runtime selection, card previews, install snippets and the project builder                |
 | `theme/dependencies.js`      | module selection, JDK requirements, imports and sbt, Scala CLI and Mill 1.x syntax        |
 | `tools/lib/examples.mjs`    | Scala CLI downloads for each library and the combined sign-in demo                         |
@@ -60,6 +61,9 @@ The build fails on anything that would publish a broken page: a section named in
 longer has, a link to a heading that does not exist, an image missing from the repository, an old address in `moved.mjs`
 or `legacy` that points nowhere, or a release tag whose `build.sbt` says a different version.
 
+Visits are counted by Cloudflare Web Analytics, without cookies: `analytics` in `site.config.mjs` holds its public site
+token, and an empty value takes the counter out of every page.
+
 ## How a library's docs become pages
 
 - **Pages.** `site.config.mjs` names, per library, which document or which H2 sections of the README make each page.
@@ -95,6 +99,31 @@ until the next tag.
 While a library builds from `main`, every page says so along with the commit it was built from, and a push to the
 library's `main` reaches the site on the next run of the Pages workflow (Actions → Pages → Run workflow).
 
+## Writing a post
+
+A post is `blog/<slug>.md`, and the slug is its address: `/blog/<slug>/`. It starts with front matter, then markdown
+with one H1 that says the same as `title`:
+
+```markdown
+---
+title: "How I read 24 MB from MongoDB and allocated 10 GB"
+description: "50 to 200 characters: the meta description and the text on the cards."
+author: shadowsmind
+date: 2026-12-23
+libraries: mongo4s
+---
+
+# How I read 24 MB from MongoDB and allocated 10 GB
+```
+
+`author` is a GitHub username: the post shows it with a link to the profile. `libraries` is optional, a comma-separated
+list of library ids: the post links to each library, and each library's pages link back to it. `image` is optional too: a 1200 by
+630 picture for shared links, and so is `thumb`, the same picture at 640 by 336 for the list on `/blog/`. Pictures sit
+in a folder beside the post and are linked by a relative path. Link to the site's own pages by their address, such as
+`/mongo4s/benchmarks/`; links to GitHub stay as written, so a post can point at the exact commit its numbers came
+from. The build lists the posts newest first on `/blog/`, the three newest on the home page, and all of them in
+`/blog/feed.xml` and `/llms.txt`.
+
 ## Deployment
 
 `.github/workflows/pages.yml` builds on every push and pull request and deploys `main` to GitHub Pages. The repository's
@@ -108,6 +137,7 @@ its sitemap entry and every internal link to it.
 
 - **Before a deploy.** `npm run build` ends with `tools/check-indexing.mjs`: robots.txt names the sitemap and allows
   everything; the sitemap lists exactly the pages the build wrote, read from `site/` rather than from the sitemap code;
+  llms.txt lists the same pages, but for the home page, each once and with its description;
   each page has `lang="en"`, one self canonical, a matching `og:url`, no `noindex`, one title and one description of
   50–200 characters that no other page shares, the same in `og:title` and `og:description`, one `h1`, text in
   `<main>`, and a path of plain links from the home page; no link points at an `index.html`; the 404 page is `noindex`.
@@ -118,6 +148,8 @@ its sitemap entry and every internal link to it.
 - **Descriptions.** A page's meta description is its own opening prose, prefixed with the library's name when the
   prose does not say it. A page whose opening says too little, or that matters most in search, has a `description` of
   its own in `site.config.mjs`.
+- **llms.txt.** The site for a language model, as <https://llmstxt.org> describes it: each library's version, build
+  snippet and pages. `tools/lib/llms.mjs` writes it from the same facts and descriptions as the pages.
 - **lastmod.** Left out of the sitemap: a page is built from a section of a file at a tag, and nothing records when
   that section last changed, so any date would be a guess.
 
