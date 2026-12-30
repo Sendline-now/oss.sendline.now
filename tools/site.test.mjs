@@ -65,13 +65,15 @@ test('the builder covers every library selection, runtime, backend and build too
   }
 });
 
-test('a runtime without a module is named where another stands in', () => {
+test('a card says when a library has no module for the runtime, and shows no code of another', () => {
   for (const lib of libs) {
     const card = home.querySelector(`.lane[data-lib="${lib.id}"]`);
     for (const rt of runtimes) {
-      const note = card.querySelector(`[data-snippet-panel="example"] [data-runtime-panel="${rt.id}"] .stand-in`);
+      const note = card.querySelector(`[data-snippet-panel="example"] [data-runtime-panel="${rt.id}"] .no-module`);
       assert.equal(Boolean(note), !supported(lib).includes(rt), `${lib.id} on ${rt.id}`);
-      if (note) assert.ok(note.text.startsWith(`${lib.id} has no ${rt.label} module`));
+      if (!note) continue;
+      assert.ok(note.text.startsWith(`${lib.id} has no ${rt.label} module`));
+      assert.equal(note.parentNode.querySelectorAll('pre').length, 0);
     }
   }
 });

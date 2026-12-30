@@ -710,7 +710,10 @@ td .lib .mark { width: 20px; height: 20px; }
 .link-card b span { display: inline-flex; align-items: center; gap: 5px; }
 .link-card b i { color: var(--tx-3); font: 400 13px/1 var(--f-mono); }
 .link-card code { margin-top: auto; color: var(--tx-3); font-size: 13px; }
-.stand-in { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--tx-2); font-size: 13px; line-height: 1.4; }
+.no-module { display: grid; place-content: center; gap: 6px; min-height: 160px; height: 100%; padding: 20px; border: 1px dashed var(--line-2); color: var(--tx-2); font-size: 14px; text-align: center; }
+.no-module b { color: var(--tx); font: 700 18px/1.2 var(--f-cond); letter-spacing: .01em; }
+.sample .no-module { border: 0; }
+.sample:has([data-snippet-panel]:not([hidden]) > [data-runtime-panel]:not([hidden]) .no-module) .copy { visibility: hidden; }
 .choices label:has(input:disabled) { opacity: .45; }
 
 .together { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }

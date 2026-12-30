@@ -1,5 +1,5 @@
 import { hub, libraries, runtimes, runtimesOf, site } from '../../site.config.mjs';
-import { builder, install, runtimePicker, sample, standIn, starter, variants } from './widgets.mjs';
+import { builder, install, orMissing, runtimePicker, sample, starter, variants } from './widgets.mjs';
 import { codeBlock, esc } from './docs.mjs';
 import { integrations } from './examples.mjs';
 import { marks, patch, rim } from './marks.mjs';
@@ -488,7 +488,7 @@ ${matrix(all)}
         <p><a href="${link.href}">${link.text} →</a></p>
       </div>
       <div data-pagefind-ignore>
-        ${variants(standIn(`${pair[0]} has`, runtimesOf(libraries.find(({ id }) => id === pair[0])), (runtime) => codeBlock(integrations[example].snippet(runtime), 'scala', `Scala · ${runtime.label}`)))}
+        ${variants(orMissing(`${pair[0]} has`, runtimesOf(libraries.find(({ id }) => id === pair[0])), (runtime) => codeBlock(integrations[example].snippet(runtime), 'scala', `Scala · ${runtime.label}`)))}
       </div>
     </div>`).join('\n    ')}
   </section>

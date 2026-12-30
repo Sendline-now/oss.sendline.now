@@ -14,11 +14,11 @@ export const runtimePicker = (offered = runtimes) => `
 export const variants = (render, offered = runtimes) => offered.map((runtime, i) =>
   `<div data-runtime-panel="${runtime.id}"${i ? ' hidden' : ''}>${render(runtime)}</div>`).join('\n');
 
-// The home page offers every runtime. Where a library has no module for the selected one, the first runtime stands in
-// and the code says so.
-export const standIn = (names, supported, render) => (runtime) => supported.some(({ id }) => id === runtime.id)
+// The home page offers every runtime. Where a library has no module for the selected one, the panel says so and names
+// the runtimes it has.
+export const orMissing = (names, supported, render) => (runtime) => supported.some(({ id }) => id === runtime.id)
   ? render(runtime)
-  : `<p class="stand-in">${names} no ${runtime.label} module. Shown with ${supported[0].label}.</p>${render(supported[0])}`;
+  : `<div class="no-module"><b>${names} no ${runtime.label} module</b><span>Runs on ${supported.map(({ label }) => label).join(', ')}.</span></div>`;
 
 function installCode(lib, facts, runtime) {
   const { modules, imports } = installation([spec({ lib, facts })], runtime);
@@ -45,10 +45,10 @@ export const sample = (lib, facts) => `
       </div>
       <button class="copy" type="button">Copy</button>
     </div>
-    <div data-snippet-panel="example">${variants(standIn(`${lib.id} has`, runtimesOf(lib), (runtime) => highlight(cardExample(lib.id, runtime), 'scala')))}</div>
+    <div data-snippet-panel="example">${variants(orMissing(`${lib.id} has`, runtimesOf(lib), (runtime) => highlight(cardExample(lib.id, runtime), 'scala')))}</div>
     ${lib.id === 'logging4s' ? `<div data-snippet-panel="output" hidden>${highlight(logRecord, 'json')}</div>` : ''}
     <div data-snippet-panel="install" hidden>
-      ${variants(standIn(`${lib.id} has`, runtimesOf(lib), (runtime) => highlight(installCode(lib, facts, runtime), 'scala')))}
+      ${variants(orMissing(`${lib.id} has`, runtimesOf(lib), (runtime) => highlight(installCode(lib, facts, runtime), 'scala')))}
     </div>
   </div>`;
 
@@ -72,7 +72,7 @@ export function starter(plans) {
   return `<div class="starter">
     <p>${esc(descriptions[demo ? 'service' : libs[0].id])}</p>
     <div data-pagefind-ignore>
-      ${demo ? variants((runtime) => standIn(`${missing(runtime).join(', ')} have`, supported, render)(runtime)) : variants(render, supported)}
+      ${demo ? variants((runtime) => orMissing(`${missing(runtime).join(', ')} have`, supported, render)(runtime)) : variants(render, supported)}
     </div>
   </div>`;
 }
