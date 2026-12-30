@@ -161,11 +161,11 @@ export const libraries = [
     repo: 'Sendline-now/logging4s',
     ref: 'main',
     description: 'Structured logging for Scala 3: describe how a type renders once with Loggable, and log values directly.',
-    versions: { scala: 'scalaLTS', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scalaLTS', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: () => [],
-    jdk: { base: '17', notes: [['kyo', '25']] },
+    jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'logging4s-{rt}', modules: ['logging4s-{backend}'], import: 'logging4s.{rt}' },
-    installNote: 'A backend goes next to the runtime: logback here, or log4j2, slf4j or the console. <code>logging4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
+    installNote: 'A backend goes next to the runtime: logback here, or log4j2, slf4j or the console. <code>logging4s-ox</code> needs JDK 21 and <code>logging4s-kyo</code> JDK 25; every other module runs on JDK 17.',
     javadoc: 'logging4s-core_3',
     lane: {
       text: 'Structured logging. Describe how a type renders once with <strong><code>Loggable[A]</code></strong>, log values directly, and get JSON and a readable message from the same call.',
@@ -209,7 +209,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every logging4s module: the core, four logging backends, four runtimes and eleven JSON libraries, and the Scala and Java versions they need.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every logging4s module: the core, four logging backends, five runtimes and eleven JSON libraries, and the Scala and Java versions they need.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'migration', file: 'COMPATIBILITY.md', title: 'Compatibility & migration', description: 'How to move logging4s up a version, from 1.x to 7.x: what each release changes in your code and in the records it writes, and what to do about it.' },
@@ -242,11 +242,11 @@ export const libraries = [
     repo: 'Sendline-now/metrics4s',
     ref: 'main',
     description: 'Typed, effect-agnostic metrics for Scala 3 on the native Prometheus Java client: a badly named metric is a compile error.',
-    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: (v) => [['Prometheus client', v.prometheus]],
-    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    jdk: { base: '17', notes: [['rapid', '21'], ['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'metrics4s-{rt}', modules: ['metrics4s-prometheus'], import: 'metrics4s.runtime.{rt}' },
-    installNote: '<code>metrics4s-rapid</code> needs JDK 21 and <code>metrics4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    installNote: '<code>metrics4s-rapid</code> and <code>metrics4s-ox</code> need JDK 21, <code>metrics4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'metrics4s-core_3',
     lane: {
       text: 'Typed metrics on the native Prometheus Java client. <strong>A badly named metric is a compile error</strong>, a unit is a type, and every series with enumerated labels exists from the first scrape.',
@@ -289,7 +289,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every metrics4s module and what it depends on: a core with no dependencies, the Prometheus backend, four runtimes, testkit, Grafana, HTTP and MongoDB.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every metrics4s module and what it depends on: a core with no dependencies, the Prometheus backend, five runtimes, testkit, Grafana, HTTP and MongoDB.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'migration', file: 'MIGRATION.md', title: 'Migration to 2.0', description: 'Moving metrics4s from 1.x to 2.0.0: the renamed sttp series, checked byte counts and ratios, series limits, scoped registration, dashboards and alert rules.' },
@@ -438,11 +438,11 @@ export const libraries = [
     repo: 'Sendline-now/clickhouse4s',
     ref: 'main',
     description: 'ClickHouse client for Scala 3: typed SQL parameters, streaming rows and inserts over Native TCP or HTTP, on any runtime.',
-    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: () => [['ClickHouse', '26.3 · 26.8']],
-    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    jdk: { base: '17', notes: [['rapid', '21'], ['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'clickhouse4s-{rt}', modules: ['clickhouse4s-native'], import: 'clickhouse4s.runtime.{rt}' },
-    installNote: 'A transport goes next to the runtime: Native TCP here, or HTTP over Apache HttpClient, http4s or sttp. <code>clickhouse4s-rapid</code> needs JDK 21 and <code>clickhouse4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    installNote: 'A transport goes next to the runtime: Native TCP here, or HTTP over Apache HttpClient, http4s or sttp. <code>clickhouse4s-rapid</code> and <code>clickhouse4s-ox</code> need JDK 21, <code>clickhouse4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'clickhouse4s-core_3',
     lane: {
       text: 'ClickHouse client over Native TCP or HTTP. Values are bound, never spliced, <strong>rows are checked against the result header</strong>, and a failed insert says whether data may have reached the server.',
@@ -480,7 +480,7 @@ export const libraries = [
       {
         title: 'Runtime and errors',
         pages: [
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'The same clickhouse4s query on cats-effect, ZIO, Kyo and rapid: how each one acquires the client, streams rows and releases the connection.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'The same clickhouse4s query on cats-effect, ZIO, Kyo, rapid and ox: how each one acquires the client, streams rows and releases the connection.' },
           { slug: 'observation', file: 'docs/observing.md' },
           { slug: 'errors', file: 'docs/errors.md', description: 'Errors in clickhouse4s: server codes, protocol and codec failures, timeouts, the outcome of a failed insert, and what is safe to write to a log.' },
         ],
@@ -488,7 +488,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every clickhouse4s module: the core, codecs for two wire formats, Native TCP, three HTTP adapters, four runtimes and two testkits, and what they run on.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every clickhouse4s module: the core, codecs for two wire formats, Native TCP, three HTTP adapters, five runtimes and two testkits, and what they run on.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
@@ -513,11 +513,11 @@ export const libraries = [
     repo: 'Sendline-now/surreal4s',
     ref: 'main',
     description: 'Pure-JVM SurrealDB 4.x client for Scala 3: compiler-checked graph queries, live queries and transactions on any runtime.',
-    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: () => [['SurrealDB', '4.x']],
-    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    jdk: { base: '17', notes: [['rapid', '21'], ['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'surreal4s-{rt}', modules: [], import: 'surreal4s.runtime.{rt}' },
-    installNote: '<code>surreal4s-rapid</code> needs JDK 21 and <code>surreal4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    installNote: '<code>surreal4s-rapid</code> and <code>surreal4s-ox</code> need JDK 21, <code>surreal4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'surreal4s-core_3',
     lane: {
       text: 'SurrealDB 4.x client on the JDK’s own WebSocket, with no JNI. <strong>A graph hop that does not fit is a compile error</strong>, and live queries, transactions and sessions keep to one connection.',
@@ -555,7 +555,7 @@ export const libraries = [
         title: 'Codecs, runtimes and errors',
         pages: [
           { slug: 'cbor-codecs', file: 'docs/codecs.md', description: 'CBOR codecs in surreal4s: deriving SurrealCodec for case classes, enums and sealed traits, SurrealDB 4.0 types, Option and Nullable, and field naming.' },
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'surreal4s on cats-effect, ZIO, Kyo and rapid: the import for each, how it acquires the client, where they differ, and how to add a runtime of your own.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'surreal4s on cats-effect, ZIO, Kyo, rapid and ox: the import for each, how it acquires the client, where they differ, and how to add a runtime of your own.' },
           { slug: 'errors', file: 'docs/errors.md' },
           { slug: 'testing', file: 'docs/testing.md' },
         ],
@@ -563,7 +563,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every surreal4s module: a codec and a core with no dependencies, four runtimes and the testkit, and the Scala, Java and SurrealDB versions they need.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every surreal4s module: a codec and a core with no dependencies, five runtimes and the testkit, and the Scala, Java and SurrealDB versions they need.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
@@ -587,12 +587,12 @@ export const libraries = [
     what: 'OpenSearch for Scala 3',
     repo: 'Sendline-now/opensearch4s',
     ref: 'main',
-    description: 'OpenSearch client for Scala 3: typed indexes, queries and aggregations on cats-effect, ZIO, Kyo or rapid.',
-    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    description: 'OpenSearch client for Scala 3: typed indexes, queries and aggregations on cats-effect, ZIO, Kyo, rapid or ox.',
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: () => [['OpenSearch', '2.19 · 3']],
-    jdk: { base: '17', notes: [['kyo', '25']] },
+    jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'opensearch4s-{rt}', modules: [], import: 'opensearch4s.runtime.{rt}' },
-    installNote: '<code>opensearch4s-kyo</code> needs JDK 25; every other module runs on JDK 17. <code>opensearch4s-rapid</code> is better on 21, where rapid uses virtual threads.',
+    installNote: '<code>opensearch4s-ox</code> needs JDK 21 and <code>opensearch4s-kyo</code> JDK 25; every other module runs on JDK 17. <code>opensearch4s-rapid</code> is better on 21, where rapid uses virtual threads.',
     javadoc: 'opensearch4s-core_3',
     lane: {
       text: 'OpenSearch client that describes an index once, next to its document. <strong>Queries and aggregations use its typed fields</strong>, and what OpenSearch would answer with silence does not compile.',
@@ -605,7 +605,7 @@ export const libraries = [
         title: 'Start',
         pages: [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
-          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'Installing, and the quick start on each runtime', description: 'Getting started with opensearch4s: which modules to add, the quick start on cats-effect, ZIO, Kyo and rapid, and when a saved document can be found.' },
+          { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'Installing, and the quick start on each runtime', description: 'Getting started with opensearch4s: which modules to add, the quick start on cats-effect, ZIO, Kyo, rapid and ox, and when a saved document can be found.' },
           { slug: 'connecting', file: 'docs/connecting.md', description: 'Connecting opensearch4s to a cluster: several nodes, authentication, TLS, Amazon OpenSearch Service, timeouts, retries and a backend of your own.' },
           { slug: 'coming-from-elastic4s', file: 'docs/coming-from-elastic4s.md', description: 'Moving a Scala 3 service on OpenSearch from elastic4s to opensearch4s: codecs that match the documents already indexed, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every opensearch4s guide and when to read it: connecting, index definitions, JSON codecs, documents, queries, searching, aggregations and testing.' },
@@ -630,7 +630,7 @@ export const libraries = [
       {
         title: 'Runtime and errors',
         pages: [
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'opensearch4s on cats-effect, ZIO, Kyo and rapid: the client, effect and stream of each, what cancellation does, and writing a runtime of your own.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'opensearch4s on cats-effect, ZIO, Kyo, rapid and ox: the client, effect and stream of each, what cancellation does, and writing a runtime of your own.' },
           { slug: 'errors', file: 'docs/errors.md', description: 'Errors in opensearch4s: every case of OpenSearchError, when it is raised, and which failures leave the outcome of a write unknown.' },
           { slug: 'testing', file: 'docs/testing.md', description: 'Testing code that uses opensearch4s without a server: FakeBackend answers with what you prepared and records every request the client sent.' },
         ],
@@ -638,7 +638,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every opensearch4s module: JSON codecs, the core, four runtimes, circe and zio-json bridges, AWS request signing and the testkit, and what they run on.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every opensearch4s module: JSON codecs, the core, five runtimes, circe and zio-json bridges, AWS request signing and the testkit, and what they run on.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
@@ -662,12 +662,12 @@ export const libraries = [
     what: 'Durable jobs for Scala 3',
     repo: 'Sendline-now/errand4s',
     ref: 'main',
-    description: 'Durable jobs and a transactional outbox for Scala 3 on MongoDB, with cats-effect, ZIO, Kyo or rapid.',
-    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    description: 'Durable jobs and a transactional outbox for Scala 3 on MongoDB, with cats-effect, ZIO, Kyo, rapid or ox.',
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: () => [['MongoDB', '6.0+']],
-    jdk: { base: '17', notes: [['kyo', '25']] },
+    jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'errand4s-{rt}', modules: ['errand4s-mongo4s'], import: 'errand4s.runtime.{rt}' },
-    installNote: 'The MongoDB client comes from <a href="/mongo4s/">mongo4s</a>: add its module for the same runtime. <code>errand4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
+    installNote: 'The MongoDB client comes from <a href="/mongo4s/">mongo4s</a>: add its module for the same runtime. <code>errand4s-ox</code> needs JDK 21 and <code>errand4s-kyo</code> JDK 25; every other module runs on JDK 17.',
     javadoc: 'errand4s-core_3',
     lane: {
       text: 'Durable background jobs on the MongoDB you already have. <strong>A job joins your transaction</strong>, so it exists exactly when your data does, and a run whose worker died is picked up again.',
@@ -700,7 +700,7 @@ export const libraries = [
         title: 'Storage and runtime',
         pages: [
           { slug: 'mongodb', file: 'docs/mongodb.md', description: 'How errand4s uses MongoDB: the documents, the indexes, the atomic operations, server time, measured query plans and the versions it supports.' },
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'errand4s on cats-effect, ZIO, Kyo and rapid: the import for each, why there are two Effect instances, and writing a runtime of your own.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'errand4s on cats-effect, ZIO, Kyo, rapid and ox: the import for each, why there are two Effect instances, and writing a runtime of your own.' },
           { slug: 'observability', file: 'docs/observability.md', description: 'Observing errand4s: metrics for runs and queues, a Grafana dashboard built from their definitions, and log records that leave payloads out.' },
           { slug: 'errors', file: 'docs/errors.md', description: 'Errors in errand4s: codec failures, Permanent, a lease that was lost, the results of changing a run, and the errors of the MongoDB store.' },
           { slug: 'testing', file: 'docs/testing.md', description: 'Testing errand4s without a server: the in-memory store, a clock you move by hand, a real codec, and the conformance suite for a store of your own.' },
@@ -709,7 +709,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Limitations'], description: 'Every errand4s module: the core, the MongoDB store, four runtimes, the testkit and the metrics, Grafana and logging integrations, and the limits.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Limitations'], description: 'Every errand4s module: the core, the MongoDB store, five runtimes, the testkit and the metrics, Grafana and logging integrations, and the limits.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
@@ -734,11 +734,11 @@ export const libraries = [
     repo: 'Sendline-now/limits4s',
     ref: 'main',
     description: 'Rate limiting for Scala 3 that holds across every copy of a backend: several limits in one decision, in memory or in Valkey and Redis.',
-    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'bridge4s.zio', kyo: 'bridge4s.kyo', rapid: 'bridge4s.rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'bridge4s.zio', kyo: 'bridge4s.kyo', rapid: 'bridge4s.rapid', ox: 'bridge4s.ox' },
     chips: () => [['Valkey', '8.1'], ['Redis', '7.4, 8.2']],
-    jdk: { base: '17', notes: [['kyo', '25']] },
+    jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'limits4s-{rt}', modules: ['limits4s-lettuce'], import: 'limits4s.runtime.{rt}' },
-    installNote: 'Leave <code>limits4s-lettuce</code> out for limits that live in one process, and take <code>limits4s-zio-redis</code> in its place for a <code>zio-redis</code> connection. <code>limits4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
+    installNote: 'Leave <code>limits4s-lettuce</code> out for limits that live in one process, and take <code>limits4s-zio-redis</code> in its place for a <code>zio-redis</code> connection. <code>limits4s-ox</code> needs JDK 21 and <code>limits4s-kyo</code> JDK 25; every other module runs on JDK 17.',
     javadoc: 'limits4s-core_3',
     lane: {
       text: 'Rate limits that hold across every copy of a backend. <strong>One call decides several limits together</strong>, in memory or in Valkey and Redis, and says which limit refused and when to retry.',
@@ -760,7 +760,7 @@ export const libraries = [
         pages: [
           { slug: 'limits', file: 'docs/limits-and-algorithms.md', blurb: 'Token bucket, sliding window or fixed window, costs, and several checks in one call', description: 'Limits in limits4s: token bucket, sliding window and fixed window, how each counts, costs, several checks in one call and reading a decision.' },
           { slug: 'stores', file: 'docs/stores.md', blurb: 'Memory, or Valkey and Redis through the connection you already have', description: 'Stores in limits4s: memory, Valkey and Redis through Lettuce, a redis4cats connection or zio-redis, a client of your own, timeouts and clusters.' },
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'limits4s on cats-effect, ZIO, Kyo and rapid: the module and the import for each runtime, with the shared store on a Lettuce connection.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'limits4s on cats-effect, ZIO, Kyo, rapid and ox: the module and the import for each runtime, with the shared store on a Lettuce connection.' },
         ],
       },
       {
@@ -775,7 +775,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every limits4s module: the core, four runtimes, two stores for Valkey and Redis, tapir, http4s, metrics and the testkit, with the limits.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every limits4s module: the core, five runtimes, two stores for Valkey and Redis, tapir, http4s, metrics and the testkit, with the limits.' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
           { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'limits4s next to Bucket4j, the http4s Throttle middleware and upperbound: where the count lives, algorithms, several limits at once and outages.' },
@@ -799,11 +799,11 @@ export const libraries = [
     repo: 'Sendline-now/oauth4s',
     ref: 'main',
     description: 'OAuth 2.0 / 2.1 and OpenID Connect client for Scala 3, with Google, Microsoft, Apple and five more providers ready to use.',
-    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: () => [],
-    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    jdk: { base: '17', notes: [['rapid', '21'], ['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'oauth4s-{rt}', modules: ['oauth4s-http-jdk', 'oauth4s-providers'], import: 'oauth4s.runtime.{rt}' },
-    installNote: 'An HTTP client goes next to the runtime: <code>java.net.http</code> here, or http4s or sttp. <code>oauth4s-rapid</code> needs JDK 21 and <code>oauth4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    installNote: 'An HTTP client goes next to the runtime: <code>java.net.http</code> here, or http4s or sttp. <code>oauth4s-rapid</code> and <code>oauth4s-ox</code> need JDK 21, <code>oauth4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'oauth4s-core_3',
     lane: {
       text: 'OAuth 2.0 / 2.1 and OpenID Connect client. <strong>PKCE is on unless you turn it off</strong>, the state is checked where the callback arrives, and an ID token is verified before it is read.',
@@ -840,7 +840,7 @@ export const libraries = [
       {
         title: 'In your application',
         pages: [
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'oauth4s on cats-effect, ZIO, Kyo, rapid, or scala.util.Try with no effect system, and how to write a runtime of your own.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'oauth4s on cats-effect, ZIO, Kyo, rapid, ox, or scala.util.Try with no effect system, and how to write a runtime of your own.' },
           { slug: 'http-clients', file: 'docs/http-clients.md' },
           { slug: 'json-codecs', file: 'docs/json-codecs.md' },
           { slug: 'testing', file: 'docs/testing.md' },
@@ -850,7 +850,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every oauth4s module and its dependencies: a dependency-free core, JWT, OpenID Connect, eight providers, four runtimes, three HTTP clients, three JSON codecs.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every oauth4s module and its dependencies: a dependency-free core, JWT, OpenID Connect, eight providers, five runtimes, three HTTP clients, three JSON codecs.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md', description: 'What oauth4s promises between releases, how to move from 1.x to 2.0.0, the versions it is tested against and the specifications it implements.' },

@@ -93,7 +93,8 @@ def logUser(user: User): ${F}[Unit] =
     second <- valkey
   yield first == second`,
   limits4s: (F) => `def deliver(address: String): ${F}[Decision] =
-  val perAddress = Limit.slidingWindow("letters-per-address", 2, 1.hour)
+  val perAddress =
+    Limit.slidingWindow("letters-per-address", 2, 1.hour)
   for
     decision <- limiter.attempt(perAddress.forKey(address))
   yield decision`,
@@ -126,6 +127,21 @@ const kyoTypes = {
 
 const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] ?? effects.kyo.imports[0] : effects[runtime.id].imports[0];
 
+const discover = `val client = OidcClient.discover[Direct](
+  server.issuer,
+  server.clientId,
+  ClientAuthentication.SecretBasic(server.clientSecret)
+)`;
+
+const scrape = `val exporter = PrometheusExporter.allocated[Direct]("127.0.0.1", 0, registry).toScope
+val url      = URI.create(s"http://127.0.0.1:\${exporter.port}/metrics").toURL
+val sample   = Using.resource(Source.fromURL(url)) { input =>
+  input.getLines()
+    .find(_.startsWith("sign_ins_total "))
+    .getOrElse(sys.error("Missing counter"))
+}
+println(sample)`;
+
 // ox has no effect value: a method takes the scope and returns its result.
 const direct = {
   mongo4s: {
@@ -135,7 +151,7 @@ const direct = {
   val _   = users.insertOne(user)
   users.find(key.equalTo(user.subject)).first`,
     program: {
-      testkit: true,
+      testkits: ['mongo4s'],
       local: ['mongo4s.Field', 'mongo4s.ox.{Direct, DirectFlow}', 'mongo4s.bson.direct.WireCodec', 'mongo4s.testkit.FakeMongoCollection'],
       setup: `final case class User(issuer: String, subject: String) derives WireCodec
 
@@ -166,27 +182,238 @@ def replica(using Ox): String = ask("replica", 50.millis)`,
       run: 'println(answer)',
     },
   },
+  logging4s: {
+    imports: ['ox.Ox'],
+    method: `final case class User(id: Int, name: String) derives Loggable
+
+def logUser(user: User)(using Ox): Unit =
+  val log = Logging.create[Direct]("Users")
+  log.info("user created", user)`,
+    program: { local: ['logging4s.ox.Direct', 'logging4s.core.{Loggable, Logging}'], run: 'logUser(User(1, "John"))' },
+  },
+  metrics4s: {
+    imports: ['ox.Ox'],
+    method: `def recordSignIn(using Ox): Unit =
+  val total = Counter("sign_ins", "Successful sign-ins")
+  val count = metrics.register(total)
+  count.inc()`,
+    program: {
+      java: ['java.net.URI', 'scala.io.Source', 'scala.util.Using'],
+      ox: ['io.prometheus.metrics.model.registry.PrometheusRegistry'],
+      local: ['metrics4s.Counter', 'metrics4s.runtime.ox.Direct', 'metrics4s.prometheus.{PrometheusExporter, PrometheusMetrics}'],
+      givens: ['metrics4s.runtime.ox.syntax.given'],
+      setup: `val registry = PrometheusRegistry()
+val metrics  = PrometheusMetrics[Direct](registry)`,
+      run: `recordSignIn\n${scrape}`,
+    },
+  },
+  oauth4s: {
+    imports: ['ox.Ox'],
+    method: `def signIn(client: OidcClient[Direct])(using Ox): String =
+  val flow     = client.authorize(redirect)
+  val url      = server.approve(flow.url)
+  val callback = AuthorizationCallback.fromUrl(url)
+  client.complete(flow, callback).identity.subject`,
+    program: {
+      testkits: ['oauth4s'],
+      local: ['oauth4s.{AuthorizationCallback, ClientAuthentication, RedirectUri}', 'oauth4s.runtime.ox.Direct', 'oauth4s.http.HttpClient',
+        'oauth4s.http.jdk.JdkHttpClient', 'oauth4s.oidc.OidcClient', 'oauth4s.testkit.FakeAuthorizationServer'],
+      setup: `given HttpClient[Direct] = JdkHttpClient[Direct]()
+
+val redirect = RedirectUri("http://127.0.0.1/callback")
+val server   = FakeAuthorizationServer.start()`,
+      run: `${discover}\nprintln(signIn(client))`,
+      close: 'server.close()',
+    },
+  },
+  clickhouse4s: {
+    imports: ['ox.Ox'],
+    method: `def countVisitors(using Ox): UInt64 =
+  val query = sql"SELECT uniq(visitor) AS visitors FROM page_views"
+  client.query[Stats](query).one.visitors`,
+    program: {
+      testkits: ['clickhouse4s'],
+      local: ['clickhouse4s.sql.*', 'clickhouse4s.codec.{RowDecoder, UInt64}', 'clickhouse4s.testkit.NativePeer',
+        'clickhouse4s.backend.native.{Native, NativeSettings}', 'clickhouse4s.runtime.ox.ClickHouseClientResource'],
+      setup: `final case class Stats(visitors: UInt64) derives RowDecoder
+
+def answer(peer: NativePeer): Unit =
+  peer.request()
+  peer.data("visitors", "UInt64", Some(42L))
+  peer.end()`,
+      around: ['NativePeer.serve(answer) { port =>', '}'],
+      open: `val backend = Native(NativeSettings("127.0.0.1", port = port, tls = false))
+val client  = ClickHouseClientResource.fromBackend(backend)`,
+      run: 'println(countVisitors.decimalString)',
+    },
+  },
+  surreal4s: {
+    imports: ['ox.Ox'],
+    method: `def machinesOf(rider: RecordId[Rider])(using Ox): Vector[String] =
+  val rode = Edge[Rider, Rode, Machine]("rode")
+  client.select(rider -> rode -> machines).all.map(_.value.model)`,
+    program: {
+      testkits: ['surreal4s'],
+      local: ['surreal4s.*', 'surreal4s.codec.SurrealCodec', 'surreal4s.testkit.ScriptedTransport', 'surreal4s.runtime.ox.{Direct, DirectFlow}'],
+      setup: `final case class Rider(name: String) derives SurrealCodec
+final case class Machine(model: String) derives SurrealCodec
+final case class Rode(season: Int) derives SurrealCodec
+
+val riders   = Table[Rider]("rider")
+val machines = Table[Machine]("machine")
+
+val transport = ScriptedTransport()
+val client    = transport.client[Direct, DirectFlow]()`,
+      run: `transport.onMethod("query") { _ =>
+  val machine = SurrealValue.obj(
+    "id"    -> SurrealValue.RecordIdVal("machine", RecordKey.Str("crf450")),
+    "model" -> SurrealValue.Str("CRF450R")
+  )
+  Right(ScriptedTransport.okQueryResult(SurrealValue.arr(machine)))
+}
+println(machinesOf(riders.id("jett")))`,
+    },
+  },
+  opensearch4s: {
+    imports: ['ox.Ox'],
+    method: `def booksSince(year: Int)(using Ox): List[Book] =
+  val query = Books.tags === "sf" && Books.year.gte(year)
+  books.search(query).sort(Books.year.desc).run.documents`,
+    program: {
+      testkits: ['opensearch4s'],
+      local: ['opensearch4s.Index', 'opensearch4s.json.{JsonCodec, RawJson}', 'opensearch4s.testkit.{Answer, FakeBackend}',
+        'opensearch4s.runtime.ox.OpenSearchClientResource'],
+      setup: `final case class Book(id: String, title: String, year: Int, tags: List[String]) derives JsonCodec
+
+object Books extends Index[Book, String]("books", _.id):
+  val title = field.text(_.title)
+  val year  = field.number(_.year)
+  val tags  = field.keyword(_.tags)
+
+val dune    = Book("1", "Dune", 1965, List("sf"))
+val backend = FakeBackend.inOrder(Answer.hits(RawJson.of(dune).text))`,
+      open: `val client = OpenSearchClientResource.fromBackend(FakeBackend.Settings, backend)
+val books  = client.index(Books)`,
+      run: 'booksSince(1960).foreach(book => println(book.title))',
+    },
+  },
+  errand4s: {
+    imports: ['ox.Ox'],
+    method: `def welcome(email: String)(using Ox): RunId =
+  errands.enqueueAuto(sendLetter(email)).id`,
+    program: {
+      testkits: ['errand4s'],
+      java: ['scala.concurrent.duration.DurationInt'],
+      ox: ['ox.{forkDiscard, sleep}'],
+      local: ['errand4s.{Errand, RunId, Runner}', 'errand4s.runtime.ox.Direct', 'errand4s.testkit.{InMemoryErrands, ManualClock}'],
+      givens: ['errand4s.testkit.InMemoryInstances.given'],
+      setup: `val errands    = InMemoryErrands[Direct, Any](ManualClock())
+val sendLetter = Errand[String]("send-letter")
+
+val runner = Runner(errands)
+  .handle(sendLetter)(run => println(s"sending to \${run.payload}"))
+  .pollEvery(50.millis)`,
+      run: `val id = welcome("ada@example.com")
+forkDiscard(runner.run)
+sleep(1.second)
+println(errands.inspect(id).map(_.state))`,
+    },
+  },
+  limits4s: {
+    imports: ['ox.Ox'],
+    method: `def deliver(address: String)(using Ox): Decision =
+  val perAddress =
+    Limit.slidingWindow("letters-per-address", 2, 1.hour)
+  limiter.attempt(perAddress.forKey(address))`,
+    program: {
+      java: ['scala.concurrent.duration.DurationInt'],
+      local: ['limits4s.{Decision, Limit, Limiter}', 'limits4s.runtime.ox.Direct'],
+      setup: 'val limiter = Limiter.inMemory[Direct]',
+      run: `val decisions = List.fill(3)(deliver("ada@example.com"))
+decisions.last match
+  case no: Decision.Refused => println(s"refused by \${no.blocker.limit.name}")
+  case _: Decision.Allowed  => println("allowed")`,
+    },
+  },
+  service: {
+    imports: ['ox.Ox'],
+    method: `def signIn(client: OidcClient[Direct])(using Ox): User =
+  val flow     = client.authorize(redirect, AuthorizationOptions.scoped("email"))
+  val callback = AuthorizationCallback.fromUrl(server.approve(flow.url))
+  val identity = client.complete(flow, callback).identity
+  val user     = User(identity.issuer, identity.subject)
+
+  val _ = users.insertOne(user)
+  Logging.create[Direct]("SignIn").info("user signed in", user)
+  metrics.register(Counter("sign_ins", "Successful sign-ins")).inc()
+  user`,
+    program: {
+      testkits: ['mongo4s', 'oauth4s'],
+      java: ['java.net.URI', 'scala.io.Source', 'scala.util.Using'],
+      ox: ['io.prometheus.metrics.model.registry.PrometheusRegistry'],
+      local: ['mongo4s.Field', 'mongo4s.ox.{Direct, DirectFlow}', 'mongo4s.bson.direct.WireCodec', 'mongo4s.testkit.FakeMongoCollection',
+        'logging4s.core.{Loggable, Logging}', 'metrics4s.Counter', 'metrics4s.prometheus.{PrometheusExporter, PrometheusMetrics}',
+        'oauth4s.{AuthorizationCallback, AuthorizationOptions, ClientAuthentication, RedirectUri}', 'oauth4s.http.HttpClient',
+        'oauth4s.http.jdk.JdkHttpClient', 'oauth4s.oidc.OidcClient', 'oauth4s.testkit.FakeAuthorizationServer'],
+      givens: ['metrics4s.runtime.ox.syntax.given'],
+      setup: `final case class User(issuer: String, subject: String) derives WireCodec, Loggable
+
+given HttpClient[Direct] = JdkHttpClient[Direct]()
+
+val redirect = RedirectUri("http://127.0.0.1/callback")
+val server   = FakeAuthorizationServer.start()
+val users    = FakeMongoCollection.direct[Direct, DirectFlow, User]()
+val registry = PrometheusRegistry()
+val metrics  = PrometheusMetrics[Direct](registry)`,
+      run: `${discover}
+val user  = signIn(client)
+val key   = Field.of[User, String](_.subject)
+val saved = users.find(key.equalTo(user.subject)).first
+require(saved.contains(user))
+println(saved)
+println(user.subject)
+${scrape}`,
+      close: 'server.close()',
+    },
+  },
 };
 
 const directCard = (id) => `${block(direct[id].imports)}\n\n${direct[id].method}`;
 
-function directExample(lib, runtime) {
-  const { modules: scoped, imports, jdk, scala } = installation([lib], runtime);
+function directExample(libraries, runtime) {
+  const id = libraries.length === 1 ? libraries[0].id : 'service';
+  const { modules: scoped, imports, jdk, scala } = installation(libraries, runtime, 'console');
   const modules = unscoped(scoped);
-  const { imports: thirdParty, method, program: { testkit, java = [], ox = [], local, setup, run } } = direct[lib.id];
-  if (testkit) modules.push({ name: `${lib.id}-testkit`, organization: lib.organization, version: lib.version });
+  const { imports: own, method, program } = direct[id];
+  const { testkits = [], java = [], ox = [], givens = [], around, open, close, run } = program;
+  for (const { id: name, organization, version } of libraries.filter((lib) => testkits.includes(lib.id))) {
+    modules.push({ name: `${name}-testkit`, organization, version });
+  }
+  const isOurs = (name) => libraries.some((lib) => name.startsWith(`${lib.id}.`));
+  const local = [...new Set([...own.filter(isOurs), ...program.local])];
+  // A method that needs the client of its scope is defined inside it.
+  const inside = `supervised {\n${indent(open ? `${open}\n\n${method}\n\n${run}` : run, 2)}\n}`;
+  const held = around ? `${around[0]}\n${indent(inside, 2)}\n${around[1]}` : inside;
+  const body = close ? `try\n${indent(held, 2)}\nfinally ${close}` : held;
   const source = [
     `//> using scala ${scala}\n${dependencies(modules, 'cli')}`,
-    java.length && block(java), block([...thirdParty, ...ox, 'ox.supervised']), block(local), imports,
-    setup, method, `@main def demo(): Unit =\n  supervised {\n${indent(run, 4)}\n  }`,
+    java.length && block(java), block([...own.filter((name) => !isOurs(name)), ...ox, 'ox.supervised']), block(local),
+    [...imports.split('\n'), ...givens.map((name) => `import ${name}`)].sort((a, b) => a.length - b.length).join('\n'),
+    program.setup, !open && method, `@main def demo(): Unit =\n${indent(body, 2)}`,
   ].filter(Boolean).join('\n\n') + '\n';
-  return { name: `${lib.id}-${runtime.id}.scala`, source, jdk };
+  return { name: `${id}-${runtime.id}.scala`, source, jdk };
 }
 
 export const cardExample = (id, runtime) => runtime.id === 'ox' ? directCard(id) :
   `import ${effectImport(id, runtime)}\n\n${methods[id](effects[runtime.id].type, runtime)}`;
 
-const reportingClient = (runtime) => `import ${effectImport('metrics4s', runtime)}
+const reportingClient = (runtime) => runtime.id === 'ox' ? `import metrics4s.runtime.ox.Direct
+
+val collections = List("users", "events")
+val listeners = MongoMetrics(collections).register[Direct]
+val settings =
+  val builder = MongoClientSettings.builder()
+  listeners.applyTo(builder).build()` : `import ${effectImport('metrics4s', runtime)}
 
 val collections = List("users", "events")
 val settings = MongoMetrics(collections)
@@ -210,13 +437,19 @@ import metrics4s.mongo.MongoMetrics
 
 ${imports}
 
-def demo(using Metrics[${effectImport('metrics4s', runtime)}]) =
+def demo(using ${runtime.id === 'ox' ? 'Metrics[metrics4s.runtime.ox.Direct], ox.Ox' : `Metrics[${effectImport('metrics4s', runtime)}]`}) =
 ${indent(reportingClient(runtime), 2)}
   settings
 `;
 };
 
-const jobInTransaction = (runtime) => `import ${effectImport('errand4s', runtime)}
+const jobInTransaction = (runtime) => runtime.id === 'ox' ? `import ox.Ox
+
+def place(order: Order)(using Ox): RunId =
+  client.withTransaction {
+    val _ = orders.insertOne(order)
+    errands.enqueue(sendReceipt(order.id)).id
+  }` : `import ${effectImport('errand4s', runtime)}
 
 def place(order: Order): ${effects[runtime.id].type}[RunId] =
   client.withTransaction {
@@ -226,18 +459,18 @@ def place(order: Order): ${effects[runtime.id].type}[RunId] =
     yield queued.id
   }`;
 
-const mongoStreams = { cats: 'CatsStream[IO]', zio: 'ZioStream', kyo: 'KStream', rapid: 'RapidStream' };
+const mongoStreams = { cats: 'CatsStream[IO]', zio: 'ZioStream', kyo: 'KStream', rapid: 'RapidStream', ox: 'DirectFlow' };
 
 const jobInTransactionProgram = (libs, runtime) => {
   const { modules, imports, scala } = installation([libs.mongo4s, libs.errand4s], runtime);
-  const F = effects[runtime.id].type;
+  const F = effects[runtime.id]?.type ?? 'Direct';
   const stream = mongoStreams[runtime.id];
   return `//> using scala ${scala}
 ${dependencies(modules, 'cli')}
 
 import mongo4s.bson.direct.WireCodec
 import mongo4s.{MongoClient, MongoCollection}
-import mongo4s.${runtime.id}.${stream.replace(/\[.*/, '')}
+import mongo4s.${runtime.id}.${runtime.id === 'ox' ? '{Direct, DirectFlow}' : stream.replace(/\[.*/, '')}
 
 import errand4s.{Errand, RunId}
 import errand4s.mongo.MongoErrands
@@ -263,7 +496,7 @@ export const integrations = {
 };
 
 export function example(libraries, runtime) {
-  if (runtime.id === 'ox') return directExample(libraries[0], runtime);
+  if (runtime.id === 'ox') return directExample(libraries, runtime);
   const ids = libraries.map((lib) => lib.id);
   const id = ids.length === 1 ? ids[0] : 'service';
   const mongo = ids.includes('mongo4s');
