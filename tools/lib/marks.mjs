@@ -8,6 +8,7 @@ export const rim = 'M60 15 L96 30 L103 69 L79 100 H41 L17 69 L24 30 Z';
 
 export const letters = {
   A: 'M4 48 L17 6 L30 48 M8.5 34 H25.5',
+  B: 'M4 27 H19 C27 27 28 6 18 6 H4 V48 H19 C31 48 31 27 19 27',
   C: 'M30 6 H12 C4 6 2 14 2 27 C2 40 4 48 12 48 H30',
   D: 'M4 6 V48 H16 C28 48 32 40 32 27 C32 14 28 6 16 6 Z',
   E: 'M30 6 H4 V48 H30 M4 27 H25',
@@ -124,6 +125,15 @@ export const marks = {
     small: ['M28 74 a32 32 0 0 1 64 0', 'M60 74 L78 50'],
     smallStroke: 14,
   },
+  bridge4s: {
+    word: 'BRIDGE4S',
+    colour: '#b4bec9',
+    ink: '#0d141b',
+    stroke: 7,
+    glyph: ['M28 71 H92', 'M45 35 V85', 'M75 35 V85', 'M45 38 C50 63 70 63 75 38', 'M45 38 C42 54 37 64 28 71', 'M75 38 C78 54 83 64 92 71'],
+    small: ['M22 78 H98', 'M42 30 V94', 'M78 30 V94', 'M42 34 C48 66 72 66 78 34'],
+    smallStroke: 11,
+  },
 };
 
 export const advance = 42;
@@ -140,7 +150,7 @@ export const markBody = (mark, { inverted = false } = {}) => {
 
   return `<path fill="${fill}" d="${patch}"/>
     <path fill="none" stroke="${line}" stroke-width="4" opacity="0.85" d="${rim}"/>
-    <g fill="none" stroke="${line}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke="${line}" stroke-width="${mark.stroke ?? 10}" stroke-linecap="round" stroke-linejoin="round">
 ${mark.glyph.map((d) => `      <path d="${d}"/>`).join('\n')}
     </g>`;
 };

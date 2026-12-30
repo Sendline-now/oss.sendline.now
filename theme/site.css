@@ -227,6 +227,7 @@
   --errand4s: #b7d653;
   --testkit4s: #d68bea;
   --limits4s: #f4856b;
+ --bridge4s: #b4bec9;
 }
 
 :root,
@@ -239,8 +240,8 @@ html[data-theme='light'] {
   --acc: #ff5f2e; --acc-hi: #ff7d55; --acc-tx: #b3370a; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #7a5200; --diff-bg: #fff3bf;
   --scrim: rgba(17, 21, 26, .55); --shade: rgba(17, 21, 26, .18);
-  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b; --testkit4s-tx: #84479a; --limits4s-tx: #a2412b;
-  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b; --testkit4s-bar: #84479a; --limits4s-bar: #a2412b;
+  --mongo4s-tx: #367148; --logging4s-tx: #7c6228; --metrics4s-tx: #306b8a; --oauth4s-tx: #6a5c97; --clickhouse4s-tx: #75600f; --surreal4s-tx: #94486a; --opensearch4s-tx: #256c64; --errand4s-tx: #576a1b; --testkit4s-tx: #84479a; --limits4s-tx: #a2412b; --bridge4s-tx: #4d5b69;
+  --mongo4s-bar: #367148; --logging4s-bar: #7c6228; --metrics4s-bar: #306b8a; --oauth4s-bar: #6a5c97; --clickhouse4s-bar: #75600f; --surreal4s-bar: #94486a; --opensearch4s-bar: #256c64; --errand4s-bar: #576a1b; --testkit4s-bar: #84479a; --limits4s-bar: #a2412b; --bridge4s-bar: #4d5b69;
   --syn-string: #196b30; --syn-constant: #945107; --syn-type: #006967;
   --syn-keyword: #8b278b; --syn-function: #154da2; --syn-package: #364e78; --syn-binding: #814009;
   --ok: #146c3a;
@@ -256,8 +257,8 @@ html[data-theme='light'] {
     --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
     --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
     --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea; --limits4s-tx: #f4856b;
-    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea; --limits4s-bar: #f4856b;
+    --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea; --limits4s-tx: #f4856b; --bridge4s-tx: #b4bec9;
+    --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea; --limits4s-bar: #f4856b; --bridge4s-bar: #b4bec9;
     --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
     --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
     --ok: #7bd88f;
@@ -273,8 +274,8 @@ html[data-theme='dark'] {
   --acc: #ff5f2e; --acc-hi: #ff8a61; --acc-tx: #ff8a61; --acc-ink: #0c0f12; --acc-bar: #ff5f2e;
   --diff: #ffd23f; --diff-tx: #ffd23f; --diff-bg: rgba(255, 210, 63, .1);
   --scrim: rgba(5, 7, 10, .8); --shade: rgba(0, 0, 0, .45);
-  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea; --limits4s-tx: #f4856b;
-  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea; --limits4s-bar: #f4856b;
+  --mongo4s-tx: #5bbf7a; --logging4s-tx: #e5b54a; --metrics4s-tx: #52b6ea; --oauth4s-tx: #a892f0; --clickhouse4s-tx: #ffcb38; --surreal4s-tx: #f27fa5; --opensearch4s-tx: #43cdbd; --errand4s-tx: #b7d653; --testkit4s-tx: #d68bea; --limits4s-tx: #f4856b; --bridge4s-tx: #b4bec9;
+  --mongo4s-bar: #5bbf7a; --logging4s-bar: #e5b54a; --metrics4s-bar: #52b6ea; --oauth4s-bar: #a892f0; --clickhouse4s-bar: #ffcb38; --surreal4s-bar: #f27fa5; --opensearch4s-bar: #43cdbd; --errand4s-bar: #b7d653; --testkit4s-bar: #d68bea; --limits4s-bar: #f4856b; --bridge4s-bar: #b4bec9;
   --syn-string: #a7dc8a; --syn-constant: #ffbd83; --syn-type: #62d9cc;
   --syn-keyword: #d7a1ff; --syn-function: #82bfff; --syn-package: #b3c5e7; --syn-binding: #ffcb82;
   --ok: #7bd88f;
@@ -292,6 +293,7 @@ html[data-theme='dark'] {
 [data-lib='errand4s'], html:root[data-lib='errand4s'] { --acc: var(--errand4s); --acc-hi: var(--errand4s); --acc-tx: var(--errand4s-tx); --acc-bar: var(--errand4s-bar); }
 [data-lib='testkit4s'], html:root[data-lib='testkit4s'] { --acc: var(--testkit4s); --acc-hi: var(--testkit4s); --acc-tx: var(--testkit4s-tx); --acc-bar: var(--testkit4s-bar); }
 [data-lib='limits4s'], html:root[data-lib='limits4s'] { --acc: var(--limits4s); --acc-hi: var(--limits4s); --acc-tx: var(--limits4s-tx); --acc-bar: var(--limits4s-bar); }
+[data-lib='bridge4s'], html:root[data-lib='bridge4s'] { --acc: var(--bridge4s); --acc-hi: var(--bridge4s); --acc-tx: var(--bridge4s-tx); --acc-bar: var(--bridge4s-bar); }
 
 /* Shared token colors for static examples and the dependency builder. */
 :root {
@@ -911,18 +913,15 @@ td .lib .mark { width: 20px; height: 20px; }
 
 /* ---------- responsive ---------- */
 
-/* Eight names fill the frame, so only the current library shows its mark. */
-@media (min-width: 1201px) {
-  .libs a:not([aria-current='page']) .mark { display: none; }
-}
-
-@media (max-width: 1300px) {
+/* Eleven names fill the frame, so only the current library shows its mark and the 4s that all of them share. */
+@media (min-width: 1321px) {
   .libs a { padding: 0 8px; }
+  .libs a:not([aria-current='page']) :is(.mark, .shared) { display: none; }
 }
 
 /* The names no longer fit: each library keeps its mark, and the current one its name. */
-@media (max-width: 1200px) {
-  .libs a { padding: 0 14px; }
+@media (max-width: 1320px) {
+  .libs a { padding: 0 clamp(4px, calc((100vw - 780px) / 24), 14px); }
   .libs a:not([aria-current='page']) { font-size: 0; gap: 0; }
   .libs a .mark { width: 20px; height: 20px; }
 }

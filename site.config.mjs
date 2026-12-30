@@ -7,7 +7,7 @@ export const site = {
   url: 'https://oss.sendline.now',
   org: 'Sendline-now',
   title: 'Sendline Open Source',
-  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s, testkit4s and limits4s.',
+  description: 'Effect-agnostic Scala 3 libraries from Sendline: mongo4s, surreal4s, opensearch4s, clickhouse4s, logging4s, metrics4s, errand4s, oauth4s, testkit4s, limits4s and bridge4s.',
 };
 
 export const runtimes = [
@@ -26,7 +26,8 @@ export const runtimes = [
 // Addresses that moved are in moved.mjs.
 // `aliases` sends links to README sections that have no page of their own somewhere that does. `legacy` maps the
 // anchors of the library's old single-page site, which its old domain now redirects to /<id>/, onto the new pages.
-// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in, then tests and rate limits.
+// Two to a row on the home page: the databases first, then logs and metrics, then jobs and sign-in, then tests and rate limits, and last
+// the layer the others are built on.
 export const libraries = [
   {
     id: 'mongo4s',
@@ -36,9 +37,9 @@ export const libraries = [
     description: 'Effect-agnostic MongoDB client and repository layer for Scala 3: any runtime, any BSON codec, AST-free by default.',
     versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
     chips: (v) => [['driver', v.mongo]],
-    jdk: { base: '17', notes: [['kyo', '25']] },
+    jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
     install: { runtime: 'mongo4s-{rt}', modules: [], import: 'mongo4s.{rt}' },
-    installNote: '<code>mongo4s-kyo</code> needs JDK 25 at runtime; every other module runs on JDK 17.',
+    installNote: '<code>mongo4s-ox</code> is the module for ox, without an effect type. It needs JDK 21, and <code>mongo4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'mongo4s-core_3',
     lane: {
       text: 'Effect-agnostic MongoDB client and repository layer. Any runtime, any BSON codec, <strong>AST-free by default</strong>, and every repository testable against an in-memory fake.',
@@ -53,6 +54,7 @@ export const libraries = [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime or codec' },
           { slug: 'connecting', file: 'docs/connecting.md' },
+          { slug: 'coming-from-mongo4cats', file: 'docs/coming-from-mongo4cats.md', description: 'Moving a Scala 3 service from mongo4cats to mongo4s: the same Java driver, codecs you already have, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every mongo4s guide and when to read it: fields and filters, updates, queries, aggregation, codecs, repositories, transactions, change streams and testing.' },
         ],
       },
@@ -88,7 +90,7 @@ export const libraries = [
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every mongo4s module: the core, four BSON codec backends, four runtimes, repositories and the testkit, and the Scala, Java and MongoDB versions they need.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Compatibility'], description: 'Every mongo4s module: the core, four BSON codec backends, five runtimes, repositories and the testkit, and the Scala, Java and MongoDB versions they need.' },
           { slug: 'benchmarks', file: 'BENCHMARKS.md' },
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md', title: 'Compatibility & migration' },
@@ -742,11 +744,11 @@ export const libraries = [
     repo: 'Sendline-now/limits4s',
     ref: 'main',
     description: 'Rate limiting for Scala 3 that holds across every copy of a backend: several limits in one decision, in memory or in Valkey and Redis.',
-    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'bridge4s.zio', kyo: 'bridge4s.kyo', rapid: 'bridge4s.rapid' },
     chips: () => [['Valkey', '8.1'], ['Redis', '7.4, 8.2']],
-    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    jdk: { base: '17', notes: [['kyo', '25']] },
     install: { runtime: 'limits4s-{rt}', modules: ['limits4s-lettuce'], import: 'limits4s.runtime.{rt}' },
-    installNote: 'Leave <code>limits4s-lettuce</code> out for limits that live in one process, and take <code>limits4s-zio-redis</code> in its place for a <code>zio-redis</code> connection. <code>limits4s-rapid</code> needs JDK 21 and <code>limits4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    installNote: 'Leave <code>limits4s-lettuce</code> out for limits that live in one process, and take <code>limits4s-zio-redis</code> in its place for a <code>zio-redis</code> connection. <code>limits4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'limits4s-core_3',
     lane: {
       text: 'Rate limits that hold across every copy of a backend. <strong>One call decides several limits together</strong>, in memory or in Valkey and Redis, and says which limit refused and when to retry.',
@@ -787,7 +789,7 @@ export const libraries = [
           { slug: 'design', file: 'DESIGN.md' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
           { slug: 'how-it-compares', file: 'README.md', section: 'How it compares', description: 'limits4s next to Bucket4j, the http4s Throttle middleware and upperbound: where the count lives, algorithms, several limits at once and outages.' },
-          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every limits4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every limits4s release, newest first: what was added, changed and fixed, starting with 1.0.0, the first public release.' },
           { slug: 'roadmap', file: 'ROADMAP.md' },
         ],
       },
@@ -801,11 +803,65 @@ export const libraries = [
     aliases: { documentation: 'docs/README.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
     legacy: {},
   },
+  {
+    id: 'bridge4s',
+    what: 'One interface for five runtimes',
+    repo: 'Sendline-now/bridge4s',
+    ref: 'main',
+    description: 'Write a Scala 3 library once and let its users run it on cats-effect, ZIO, Kyo, rapid or ox, with the streams of that runtime.',
+    versions: { scala: 'scala3', cats: 'catsEffect', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    chips: (v) => [['fs2', v.fs2], ['ox', v.ox]],
+    jdk: { base: '17', notes: [['ox', '21'], ['kyo', '25']] },
+    install: { runtime: 'bridge4s-{rt}', modules: [], import: 'bridge4s' },
+    installNote: 'A library depends on <code>bridge4s-core</code> alone, and its users bring the runtime. Streams are in <code>bridge4s-fs2</code> and <code>bridge4s-zio-streams</code>; the Kyo, rapid and ox modules include them. <code>bridge4s-ox</code> needs JDK 21 and <code>bridge4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    javadoc: 'bridge4s-core_3',
+    lane: {
+      text: 'For authors of libraries. <strong>Write the code once</strong>, and your users run it on cats-effect, ZIO, Kyo, rapid or ox, with the streams of that runtime. All of them pass one test suite.',
+      chips: (v) => ['Core without dependencies', `ox ${v.ox}`],
+      third: { title: 'Runtimes', slug: 'runtimes' },
+    },
+    next: ['effects', 'streams', 'runtimes', 'testing'],
+    groups: [
+      {
+        title: 'Start',
+        pages: [
+          { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'Give your users one import', 'Choose a runtime', 'Limitations'], title: 'Overview' },
+          { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every bridge4s guide and when to read it: effects, streams, what differs between runtimes, and testing or writing an instance.' },
+        ],
+      },
+      {
+        title: 'Guides',
+        pages: [
+          { slug: 'effects', file: 'docs/effects.md', blurb: 'Errors, timeouts, resources, fibers and blocking code', description: 'Effects in bridge4s: handling errors, timeouts, resources and finalizers, racing and fibers, Java futures and calls that block a thread.' },
+          { slug: 'streams', file: 'docs/streams.md', blurb: 'Return a native stream from a library, or read one in batches', description: 'Streams in bridge4s: turn a cursor or a paged query into an fs2, ZIO, Kyo, rapid or ox stream, and read a native stream in batches.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', blurb: 'What differs on ZIO, Kyo, rapid and ox', description: 'bridge4s on cats-effect, ZIO, Kyo, rapid and ox: what each runtime does in its own way, from cancellation to Java versions.' },
+          { slug: 'testing', file: 'docs/testing.md', blurb: 'A clock of your own, and an instance of your own', description: 'Testing with bridge4s: an effect with its own clock or sleep through DelegatingEffect, and what an instance of your own has to keep.' },
+        ],
+      },
+      {
+        title: 'Reference',
+        pages: [
+          { slug: 'design', file: 'DESIGN.md' },
+          { slug: 'compatibility', file: 'COMPATIBILITY.md' },
+          { slug: 'how-it-compares', file: 'README.md', section: 'How it compares', description: 'bridge4s next to cats.effect.Async and to one implementation per runtime: what each brings to the users of a library, and what it costs.' },
+          { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every bridge4s release, newest first: what was added, changed and fixed, starting with 1.0.0, the first public release.' },
+        ],
+      },
+      {
+        title: 'Project',
+        pages: [
+          { slug: 'contributing', file: 'CONTRIBUTING.md', title: 'Contributing' },
+        ],
+      },
+    ],
+    aliases: { documentation: 'docs/README.md', compatibility: 'COMPATIBILITY.md', contributing: 'CONTRIBUTING.md', license: 'LICENSE' },
+    legacy: {},
+  },
 ];
 
 // The hub's own copy. Every claim here has its source beside it.
 export const hub = {
-  lead: 'MongoDB, SurrealDB, OpenSearch, ClickHouse, structured logging, Prometheus metrics, durable jobs, OAuth, real services for tests and rate limits. Choose your runtime once across all ten libraries.',
+  lead: 'MongoDB, SurrealDB, OpenSearch, ClickHouse, structured logging, Prometheus metrics, durable jobs, OAuth, real services for tests, rate limits and the layer for writing such a library. Choose your runtime once across all eleven libraries.',
   // The libraries the downloadable sign-in demo combines.
   demo: ['mongo4s', 'logging4s', 'metrics4s', 'oauth4s'],
   // Companies that run the libraries in production, as each library's README lists them under Adopters.
@@ -825,11 +881,11 @@ export const hub = {
     // / opensearch4s README: its only third-party dependency is jsoniter-scala / errand4s-core "depends on neither Mongo nor an effect library"
     ['The core picks no runtime', 'No cats-effect, ZIO or Kyo in any <code>core</code> module. Runtimes, backends and codecs are separate modules you add.'],
     ['Swap a module, keep the code', 'Changing runtime means one dependency and one <code>given</code> import. The code between them stays the same.'],
-    // .github/workflows/ci.yml in all ten runs mimaReportBinaryIssues; testkit4s 0.1.0 starts with Set.empty and has no docs check yet; limits4s 0.1.0 starts with Set.empty and its ExamplesSpec matches every Scala block of the README and guides to a compiled source; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
+    // .github/workflows/ci.yml in all eleven runs mimaReportBinaryIssues; testkit4s 0.1.0 starts with Set.empty and has no docs check yet; limits4s and bridge4s 1.0.0 start with Set.empty and their ExamplesSpec matches every Scala block of the README and guides to a compiled source; the majors of 2026-12-31 start with Set.empty; build.sbt binaryCompatibleWith is 7.0.0 in mongo4s
     // 7.1.0 and logging4s 7.2.0, every release since 1.0.0 in metrics4s 2.1.0 and Set.empty in oauth4s 2.0.0 and errand4s 0.2.0, clickhouse4s and opensearch4s 0.1.0, surreal4s 0.2.0; mongo4s CONTRIBUTING.md "README.md is checked two ways", logging4s
     // ReadmeSnippets.scala and ReadmeReferencesSpec, metrics4s build.sbt compiles it/docs, oauth4s
     // CONTRIBUTING.md "DocsItSpec fails on a block that matches no example", surreal4s ReadmeReferencesSpec, opensearch4s project/DocSnippets.scala; clickhouse4s and errand4s have no such check yet
-    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Seven of the ten also check the code in their docs against the code itself.'],
+    ['Compatibility is checked, not promised', 'Every library runs MiMa in CI against the releases it has to stay compatible with; a first or a major release starts a new baseline. Eight of the eleven also check the code in their docs against the code itself.'],
   ],
   together: [
     {

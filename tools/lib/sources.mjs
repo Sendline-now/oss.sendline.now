@@ -23,6 +23,12 @@ const builtFrom = (lib, dir) => {
   return `${lib.ref} (${commit})`;
 };
 
+const pinned = (deps) => {
+  const versions = {};
+  for (const [, name, value] of deps.matchAll(/^\s*val\s+(\w+)\s*=\s*"([^"]+)"\s*$/gm)) versions[name] ??= value;
+  return versions;
+};
+
 // The facts every page shows come from the build itself: version and organization from build.sbt, and every pinned
 // version from the Versions object in project/Dependencies.scala, keyed by its val name.
 export const readFacts = async (lib) => {
@@ -35,8 +41,12 @@ export const readFacts = async (lib) => {
     build.match(/currentOrganization\s*=\s*"([^"]+)"/)?.[1] ?? build.match(/^\s*organization\s*:=\s*"([^"]+)"/m)?.[1];
   if (!version || !organization) throw new Error(`${lib.id}: no version or organization in build.sbt`);
 
-  const versions = {};
-  for (const [, name, value] of deps.matchAll(/^\s*val\s+(\w+)\s*=\s*"([^"]+)"\s*$/gm)) versions[name] ??= value;
+  const versions = pinned(deps);
+  // `bridge4s.zio` is a version the library gets from bridge4s and does not pin itself.
+  if (Object.values(lib.versions).some((key) => key.startsWith('bridge4s.'))) {
+    const bridge = pinned(await read(join(root, 'bridge4s'), 'project/Dependencies.scala'));
+    for (const [name, value] of Object.entries(bridge)) versions[`bridge4s.${name}`] = value;
+  }
 
   const pick = (key) => {
     if (!versions[key]) throw new Error(`${lib.id}: no val ${key} in project/Dependencies.scala`);

@@ -22,6 +22,7 @@ export const descriptions = {
   opensearch4s: 'Search an index by its typed fields and decode the documents found. A fake backend answers, so no OpenSearch server is required.',
   errand4s: 'Enqueue a job and let a Runner handle it. The store is in memory, so no MongoDB server is required.',
   limits4s: 'Send three letters to one address under a limit of two an hour, and see the third refused. The counters are in memory, so no Valkey or Redis server is required.',
+  bridge4s: 'Ask a slow primary and a replica at the same time and take the first answer. The method is written once for every runtime; nothing outside the program is required.',
   testkit4s: 'Ask for a Valkey twice and get one container, which stops when the program ends. This one starts a real container, so Docker has to be running.',
   service: 'Sign in with a local OpenID Connect provider, save the verified identity in memory, log the result and scrape the Prometheus counter. Both servers stop after one request cycle.',
 };
@@ -96,6 +97,12 @@ def logUser(user: User): ${F}[Unit] =
   for
     decision <- limiter.attempt(perAddress.forKey(address))
   yield decision`,
+  bridge4s: (F) => `def fastest[F[*]: AsyncEffect, A](a: F[A], b: F[A]): F[A] =
+  for
+    first <- AsyncEffect[F].race(a, b)
+  yield first.merge
+
+def answer: ${F}[String] = fastest(primary, replica)`,
 };
 
 // testkit4s has no effect type of its own: a service is acquired in the runtime's own terms.
@@ -114,7 +121,7 @@ const kyoTypes = {
   metrics4s: 'metrics4s.runtime.kyo.KIO', oauth4s: 'oauth4s.runtime.kyo.KIO',
   clickhouse4s: 'clickhouse4s.runtime.kyo.KIO', surreal4s: 'surreal4s.runtime.kyo.KIO',
   opensearch4s: 'opensearch4s.runtime.kyo.KIO', errand4s: 'errand4s.runtime.kyo.KIO',
-  limits4s: 'limits4s.runtime.kyo.KIO',
+  limits4s: 'limits4s.runtime.kyo.KIO', bridge4s: 'bridge4s.KIO',
 };
 
 const effectImport = (id, runtime) => runtime.id === 'kyo' ? kyoTypes[id] ?? effects.kyo.imports[0] : effects[runtime.id].imports[0];
@@ -304,7 +311,8 @@ _     <- count.inc()`
     id === 'surreal4s' && 'println(models)',
     id === 'errand4s' && 'println(run.map(_.state))',
     id === 'testkit4s' && 'println(s"one container: $same")',
-    id === 'limits4s' && 'third match\n  case no: Decision.Refused => println(s"refused by ${no.limit.name}")\n  case _: Decision.Allowed  => println("allowed")',
+    id === 'limits4s' && 'third match\n  case no: Decision.Refused => println(s"refused by ${no.blocker.limit.name}")\n  case _: Decision.Allowed  => println("allowed")',
+    id === 'bridge4s' && 'println(text)',
     metrics && 'println(sample)',
   ].filter(Boolean).join('\n');
   if (id === 'clickhouse4s') {
@@ -359,6 +367,18 @@ run     <- errands.inspect(id)`);
     steps.push(`_     <- deliver("ada@example.com")
 _     <- deliver("ada@example.com")
 third <- deliver("ada@example.com")`);
+  } else if (id === 'bridge4s') {
+    // bridge4s-cats needs only cats-effect-kernel, and a program that runs an IO needs the rest.
+    if (runtime.id === 'cats') modules.push({ name: 'cats-effect', organization: 'org.typelevel', version: libraries[0].runtimes.cats });
+    java.push('scala.concurrent.duration.{DurationInt, FiniteDuration}');
+    local.push('bridge4s.AsyncEffect', 'bridge4s.syntax.*');
+    setup.push(`val effect = AsyncEffect[${F}]
+def ask(from: String, delay: FiniteDuration): ${F}[String] =
+  effect.map(effect.sleep(delay))(_ => s"from the $from")
+val primary = ask("primary", 2.seconds)
+val replica = ask("replica", 50.millis)`);
+    setup.push(methods[id](F));
+    steps.push('text <- answer');
   } else if (!service) setup.push(methods[id](F));
   const logic = id === 'logging4s' ? 'logUser(User(1, "John"))'
     : id === 'opensearch4s' ? withClient('OpenSearchClientResource', 'FakeBackend.Settings, backend')[runtime.id](F, `val books = client.index(Books)\n\n${methods[id](F)}\n\nfor\n  found <- booksSince(1960)\nyield found.foreach(book => println(book.title))`)

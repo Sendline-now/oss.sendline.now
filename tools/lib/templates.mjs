@@ -78,7 +78,7 @@ const topbar = (lib) => `
     </button>` : ''}
     <a class="brand" href="/" aria-label="sendline oss, home"><img class="lockup art-dark" src="/brand/sendline/lockup-horizontal-full-dark-512.svg" width="179" height="56" alt=""/><img class="lockup art-light" src="/brand/sendline/lockup-horizontal-full-light-512.svg" width="179" height="56" alt=""/><span class="brand-sub">oss</span></a>
     <nav class="libs" aria-label="Libraries">
-      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}${l.id}</a>`).join('\n      ')}
+      ${libraries.map((l) => `<a href="/${l.id}/" data-lib="${l.id}" title="${l.id}" aria-label="${l.id}"${l.id === lib?.id ? ' aria-current="page"' : ''}>${mark(l.id, { small: true, size: 16 })}<span>${l.id.slice(0, -2)}<span class="shared">4s</span></span></a>`).join('\n      ')}
     </nav>
     <div class="topbar-tools">
       <button class="icon-btn" type="button" data-search-open aria-label="Search ${lib ? lib.id : 'all docs'}" title="Search ${lib ? lib.id : 'all docs'} (/)"><svg aria-hidden="true"><use href="#i-search"/></svg></button>

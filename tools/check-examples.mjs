@@ -27,6 +27,7 @@ const markers = {
   errand4s: /^sending to ada@example\.com\r?\nSome\(Done\)\r?$/m,
   testkit4s: /^one container: true\r?$/m,
   limits4s: /^refused by letters-per-address\r?$/m,
+  bridge4s: /^from the replica\r?$/m,
 };
 
 const builder = parse(await readFile('site/index.html', 'utf8')).querySelector('[data-builder]');
