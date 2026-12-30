@@ -177,6 +177,7 @@ export const libraries = [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime' },
           { slug: 'connecting', file: 'docs/connecting.md' },
+          { slug: 'coming-from-surrealdb-java', file: 'docs/coming-from-surrealdb-java.md', description: 'Moving a Scala service from the official SurrealDB Java SDK to surreal4s: records the SDK already stored, the calls side by side, and what behaves differently.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every surreal4s guide and when to read it: connecting, graph traversals, tables, SurrealQL, transactions, live queries, codecs, runtimes and testing.' },
         ],
       },
@@ -251,6 +252,7 @@ export const libraries = [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'Installing, and the quick start on each runtime', description: 'Getting started with opensearch4s: which modules to add, the quick start on cats-effect, ZIO, Kyo and rapid, and when a saved document can be found.' },
           { slug: 'connecting', file: 'docs/connecting.md', description: 'Connecting opensearch4s to a cluster: several nodes, authentication, TLS, Amazon OpenSearch Service, timeouts, retries and a backend of your own.' },
+          { slug: 'coming-from-elastic4s', file: 'docs/coming-from-elastic4s.md', description: 'Moving a Scala 3 service on OpenSearch from elastic4s to opensearch4s: codecs that match the documents already indexed, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every opensearch4s guide and when to read it: connecting, index definitions, JSON codecs, documents, queries, searching, aggregations and testing.' },
         ],
       },
@@ -326,6 +328,7 @@ export const libraries = [
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and which modules to choose' },
           { slug: 'connecting', file: 'docs/connecting.md', description: 'Connecting clickhouse4s to a server: Native TCP settings, TLS, credentials, the connection pool, health checks, timeouts and LZ4 compression.' },
           { slug: 'http-adapters', file: 'docs/http.md', description: 'clickhouse4s over HTTP: the Apache HttpClient, http4s and sttp adapters, which client owns the connection pool, and what each one depends on.' },
+          { slug: 'coming-from-jdbc', file: 'docs/coming-from-jdbc.md', description: 'Moving a Scala 3 service from ClickHouse JDBC and Doobie to clickhouse4s: types and time zones, streaming and batch inserts, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every clickhouse4s guide and when to read it: connecting, HTTP adapters, SQL, queries, inserts, row codecs, runtimes, observation, errors and testing.' },
         ],
       },
@@ -398,6 +401,7 @@ export const libraries = [
         pages: [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a backend', 'Choose a runtime'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, then another runtime, backend or JSON library' },
+          { slug: 'coming-from-log4cats', file: 'docs/coming-from-log4cats.md', description: 'Moving a Scala 3 service from log4cats to logging4s: both over one SLF4J backend, the field names your searches use, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every logging4s guide and when to read it: logging, context, Loggable, secrets, configuration, backends, runtimes and testing.' },
         ],
       },
@@ -480,6 +484,7 @@ export const libraries = [
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'A whole service, and what to check before production' },
           { slug: 'runtimes', file: 'docs/runtimes.md' },
           { slug: 'recipes', file: 'RECIPES.md', blurb: 'A ZIO service, labels known at startup, errors as a label, and more', description: 'metrics4s recipes: serving /metrics from your own routes, a ZIO service, labels known only at startup, errors as a label, dashboards kept in the repository.' },
+          { slug: 'coming-from-prometheus-java-client', file: 'docs/coming-from-prometheus-java-client.md', description: 'Moving a Scala 3 service from the Prometheus Java client to metrics4s: one registry, the same series names for dashboards, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every metrics4s guide and when to read it: definitions, labels, recording, Prometheus, dashboards, alerts, integrations, testing and errors.' },
         ],
       },
@@ -550,6 +555,7 @@ export const libraries = [
         pages: [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose a codec'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The quick start line by line, and the same program on another runtime', description: 'Getting started with errand4s: which modules to add, the quick start line by line, where things live, and other runtimes and codecs.' },
+          { slug: 'coming-from-jobrunr', file: 'docs/coming-from-jobrunr.md', description: 'Moving background jobs from JobRunr on MongoDB to errand4s: draining the jobs already queued, recurring jobs, retries, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every errand4s guide and when to read it: errands and retries, the Runner, transactions, schedules, keys, operations, MongoDB, testing and runtimes.' },
         ],
       },
@@ -620,6 +626,7 @@ export const libraries = [
         pages: [
           { slug: '', file: 'README.md', sections: ['', 'What you get', 'Quick start', 'A short tour', 'Choose a runtime', 'Choose an HTTP client', 'Choose a JSON codec'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'A first run without an account, and the quick start line by line' },
+          { slug: 'coming-from-sttp-oauth2', file: 'docs/coming-from-sttp-oauth2.md', description: 'Moving a Scala 3 service from sttp-oauth2 to oauth4s: the same sttp backend, tokens already stored, stricter defaults, and the calls side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every oauth4s guide and when to read it: providers, OpenID Connect, the authorization code flow, other grants, JWT, HTTP clients, JSON and testing.' },
         ],
       },
@@ -696,6 +703,7 @@ export const libraries = [
         pages: [
           { slug: '', file: 'README.md', sections: ['', 'Why', 'What you get', 'Quick start', 'When a service cannot start', 'Test frameworks', 'Runtimes'], title: 'Overview' },
           { slug: 'getting-started', file: 'docs/getting-started.md', blurb: 'The modules to add, the first suite line by line, and what happens when it runs', description: 'Getting started with testkit4s: which modules to add, why the tests are forked, the first suite line by line, and a second suite on the same container.' },
+          { slug: 'coming-from-testcontainers-scala', file: 'docs/coming-from-testcontainers-scala.md', description: 'Moving Scala 3 test suites from testcontainers-scala to testkit4s: one container for every suite, both in one build, and the suites side by side.' },
           { slug: 'guides', file: 'docs/README.md', title: 'All guides', description: 'Every testkit4s guide and when to read it: the ready-made services, your own container, lifetimes and sharing, failures, CI, test frameworks and runtimes.' },
         ],
       },
