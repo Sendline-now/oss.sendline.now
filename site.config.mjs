@@ -95,15 +95,15 @@ export const libraries = [
     repo: 'Sendline-now/testkit4s',
     ref: 'main',
     description: 'Real MongoDB, ClickHouse, Valkey or any container for Scala 3 tests, started once and shared by every suite, in scalatest, munit, weaver or zio-test.',
-    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid' },
+    versions: { scala: 'scala3', cats: 'catsEffect3', zio: 'zio', kyo: 'kyo', rapid: 'rapid', ox: 'ox' },
     chips: (v) => [['Testcontainers', v.testcontainers]],
-    jdk: { base: '17', notes: [['rapid', '21'], ['kyo', '25']] },
+    jdk: { base: '17', notes: [['rapid', '21'], ['ox', '21'], ['kyo', '25']] },
     // Its modules belong to the test configuration, and a runtime module is a package of extension methods.
     install: { runtime: 'testkit4s-{rt}', modules: ['testkit4s-testcontainers'], import: 'testkit4s.runtime.{rt}', syntax: true, scope: 'Test' },
-    installNote: 'Add the module for your test framework too: <code>testkit4s-scalatest</code>, <code>testkit4s-munit</code>, <code>testkit4s-weaver</code> or <code>testkit4s-zio-test</code>. A suite in <code>scalatest</code> or <code>munit</code> needs no runtime module. <code>testkit4s-rapid</code> needs JDK 21 and <code>testkit4s-kyo</code> JDK 25; every other module runs on JDK 17.',
+    installNote: 'Add the module for your test framework too: <code>testkit4s-scalatest</code>, <code>testkit4s-munit</code>, <code>testkit4s-weaver</code> or <code>testkit4s-zio-test</code>. A suite in <code>scalatest</code> or <code>munit</code> needs no runtime module. <code>testkit4s-rapid</code> and <code>testkit4s-ox</code> need JDK 21, <code>testkit4s-kyo</code> needs JDK 25; every other module runs on JDK 17.',
     javadoc: 'testkit4s-core_3',
     lane: {
-      text: 'Real services for your tests. A suite asks for MongoDB, ClickHouse, Valkey or any image, and <strong>every suite of the run shares one container</strong>. A service that cannot start fails the suite and says why.',
+      text: 'Real services for your tests. A suite asks for MongoDB, ClickHouse, Valkey, OpenSearch, SurrealDB or any image, and <strong>every suite of the run shares one container</strong>. A service that cannot start fails the suite and says why.',
       chips: (v) => [`Testcontainers ${v.testcontainers}`, 'scalatest, munit, weaver, zio-test'],
       third: { title: 'Failures', slug: 'failures' },
     },
@@ -121,7 +121,7 @@ export const libraries = [
       {
         title: 'Services',
         pages: [
-          { slug: 'services', file: 'docs/services.md', blurb: 'What MongoDB, ClickHouse and Valkey start, and what they hand to a suite', description: 'The ready-made services of testkit4s: MongoDB standalone or as a replica set, ClickHouse and Valkey, their default images and what each hands to a suite.' },
+          { slug: 'services', file: 'docs/services.md', blurb: 'What MongoDB, ClickHouse, Valkey, OpenSearch and SurrealDB start, and what they hand to a suite', description: 'The ready-made services of testkit4s: MongoDB alone or as a replica set, ClickHouse, Valkey, OpenSearch and SurrealDB, their images and what a suite gets.' },
           { slug: 'containers', file: 'docs/containers.md', blurb: 'Any image as a service: what to start and when it is ready', description: 'Your own container in testkit4s: ContainerSpec, the four ways to say a container is ready, preparing the value, and a service that is not a container.' },
           { slug: 'sharing', file: 'docs/sharing.md', description: 'Lifetimes and sharing in testkit4s: one registry per JVM, what makes two services the same, Lifetime.Run and Lifetime.Suite, shared data and forked tests.' },
           { slug: 'ci', file: 'docs/ci.md', description: 'testkit4s in CI: where Docker is found, using databases that already run with orExternal, GitHub Actions, Docker inside WSL, and what stays behind.' },
@@ -131,16 +131,16 @@ export const libraries = [
         title: 'Suites',
         pages: [
           { slug: 'frameworks', file: 'docs/frameworks.md', description: 'testkit4s in scalatest, munit, weaver and zio-test: ServiceSuite, ServiceFixture, ServiceIOSuite and ServiceSpec, with one service or several.' },
-          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'testkit4s on cats-effect, ZIO, Kyo and rapid: a service as a Resource, a scoped effect, a layer or a Task, and when a runtime module is needed.' },
+          { slug: 'runtimes', file: 'docs/runtimes.md', description: 'testkit4s on cats-effect, ZIO, Kyo, rapid and ox: a service as a Resource, a layer, a Task or a plain value in a scope, and when a runtime module is needed.' },
           { slug: 'failures', file: 'docs/failures.md', blurb: 'What a service that cannot start says, and how each framework reports it', description: 'Failures in testkit4s: the message for a missing Docker, an image that cannot be pulled, a container that exited or never got ready, in each test framework.' },
         ],
       },
       {
         title: 'Reference',
         pages: [
-          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every testkit4s module: the core, the containers, four runtimes and four test frameworks, what each depends on, the requirements and the limits.' },
+          { slug: 'modules', file: 'README.md', section: 'Modules', also: ['Requirements', 'Limitations'], description: 'Every testkit4s module: the core, the containers, five runtimes and four test frameworks, what each depends on, the requirements and the limits.' },
           { slug: 'compatibility', file: 'COMPATIBILITY.md' },
-          { slug: 'how-it-compares', file: 'README.md', section: 'How it compares', description: 'testkit4s next to testcontainers-scala and Testcontainers for Java used by hand: sharing between suites, test frameworks, runtimes and failure messages.' },
+          { slug: 'how-it-compares', file: 'README.md', sections: ['How it compares', 'Adopters'], title: 'How it compares', description: 'testkit4s next to testcontainers-scala and Testcontainers for Java used by hand: sharing between suites, test frameworks, runtimes and failure messages.' },
           { slug: 'changelog', file: 'CHANGELOG.md', description: 'Every testkit4s release, newest first: what was added, changed and fixed, starting with 0.1.0, the first public release.' },
         ],
       },
