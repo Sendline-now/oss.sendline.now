@@ -182,6 +182,14 @@ def replica(using Ox): String = ask("replica", 50.millis)`,
       run: 'println(answer)',
     },
   },
+  testkit4s: {
+    imports: ['ox.Ox'],
+    method: `def sameContainer(using Ox): Boolean =
+  val first  = ValkeyContainer.default.scoped()
+  val second = ValkeyContainer.default.scoped()
+  first == second`,
+    program: { local: ['testkit4s.testcontainers.ValkeyContainer'], run: 'println(s"one container: $sameContainer")' },
+  },
   logging4s: {
     imports: ['ox.Ox'],
     method: `final case class User(id: Int, name: String) derives Loggable
